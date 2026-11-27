@@ -23,14 +23,78 @@
           pays: pays || ""
         };
     };
-    const MobiliteProfessionnelle = globalScope.MobiliteProfessionnelle || Classes.MobiliteProfessionnelle || function (lieuxDisponibles, villes, departements, regions, distanceMaxKm, modesDisponibles) {
+const mobilite = new MobiliteProfessionnelle(
+    ["Sur site", "Hybride", "Télétravail"],
+
+    [
+        "Kingersheim",
+        "Mulhouse",
+        "Colmar",
+        "Strasbourg",
+        "Bâle",
+        "Liesberg",
+        "Genève",
+        "Lausanne",
+        "Neuchâtel",
+        "Fribourg",
+        "Delémont",
+        "Sion"
+    ],
+
+    [
+        "68 - Haut-Rhin",
+        "67 - Bas-Rhin",
+        "Suisse"
+    ],
+
+    [
+        "Grand Est",
+        "Suisse romande"
+    ],
+
+    90,
+
+    [
+        "Voiture",
+        "Transports en commun",
+        "Train"
+    ]
+);
+
+const MobiliteProfessionnelle =
+    globalScope.MobiliteProfessionnelle ||
+    Classes.MobiliteProfessionnelle ||
+    function (
+        lieuxDisponibles,
+        villes,
+        departements,
+        regions,
+        distanceMaxKm,
+        modesDisponibles
+    ) {
         return {
             lieuxDisponibles: lieuxDisponibles || [],
             villes: villes || [],
             departements: departements || [],
             regions: regions || [],
-            distanceMaxKm: distanceMaxKm || 30,
-            modesDisponibles: modesDisponibles || []
+            distanceMaxKm: distanceMaxKm || 90,
+            modesDisponibles: modesDisponibles || [],
+
+            zonesRayon: [
+                {
+                    centre: "Kingersheim",
+                    destination: "Strasbourg",
+                    distanceMaxKm: 90
+                },
+                {
+                    centre: "Bâle",
+                    destination: "Liesberg",
+                    distanceMaxKm: 22
+                }
+            ],
+
+            pays: ["France", "Suisse"],
+            zoneSuisse: "Suisse romande"
         };
     };
     const Diplomes = globalScope.Diplomes || Classes.Diplomes || function (liste) {
@@ -68,19 +132,6 @@
         "68260",
         "Kingersheim",
         "France"
-    );
-
-    // ============================================================
-    // 4. MOBILITÉ PROFESSIONNELLE (Valeurs d'exemple à modifier)
-    // ============================================================
-
-    const mobilite = new MobiliteProfessionnelle(
-        ["Sur site", "Hybride", "Télétravail"],
-        ["Lyon", "Villeurbanne", "Grenoble"],
-        ["69 - Rhône", "38 - Isère"],
-        ["Auvergne-Rhône-Alpes"],
-        45,
-        ["Voiture", "Transports en commun", "Train"]
     );
 
     // ============================================================
