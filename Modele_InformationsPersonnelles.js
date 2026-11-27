@@ -1,102 +1,180 @@
 /**
  * ============================================================
  * FICHIER : Modele_InformationsPersonnelles.js
- * RÔLE : CRÉATION DES OBJETS POO (Compatible file:// sans localhost)
+ * RÔLE : CRÉATION DES OBJETS POO
+ * Compatible file:// sans localhost
  * ============================================================
  */
 
 (function (globalScope) {
     "use strict";
 
-    // Récupération sécurisée des classes (avec repli si Classe_InformationsPersonnelles.js est absent)
+    // ============================================================
+    // 1. RÉCUPÉRATION DES CLASSES
+    // ============================================================
+
     const Classes = globalScope.PortfolioClasses || {};
-    const Identite = globalScope.Identite || Classes.Identite || function (prenom, nom, dateNaissance, nationalites) {
-        return { prenom: prenom || "", nom: nom || "", dateNaissance: dateNaissance || "", nationalites: nationalites || [] };
-    };
-    const Coordonnees = globalScope.Coordonnees || Classes.Coordonnees || function (email, telephone) {
-        return { email: email || "", telephone: telephone || "" };
-    };
-    const AdresseActuelle = globalScope.AdresseActuelle || Classes.AdresseActuelle || function (adresse, complement, codePostal, ville, pays) {
-        return {
-          codePostal: codePostal || "",
-          ville: ville || "",
-          pays: pays || ""
+
+    const Identite =
+        globalScope.Identite ||
+        Classes.Identite ||
+        function (prenom, nom, dateNaissance, nationalites) {
+            return {
+                prenom: prenom || "",
+                nom: nom || "",
+                dateNaissance: dateNaissance || "",
+                nationalites: nationalites || []
+            };
         };
-    };
-const mobilite = new MobiliteProfessionnelle(
-    ["Sur site", "Hybride", "Télétravail"],
 
-    [
-        "Kingersheim",
-        "Mulhouse",
-        "Colmar",
-        "Strasbourg",
-        "Bâle",
-        "Liesberg",
-        "Genève",
-        "Lausanne",
-        "Neuchâtel",
-        "Fribourg",
-        "Delémont",
-        "Sion"
-    ],
-
-    [
-        "68 - Haut-Rhin",
-        "67 - Bas-Rhin",
-        "Suisse"
-    ],
-
-    [
-        "Grand Est",
-        "Suisse romande"
-    ],
-
-    90,
-
-    [
-        "Voiture",
-        "Transports en commun",
-        "Train"
-    ]
-);
-
-const MobiliteProfessionnelle =
-    globalScope.MobiliteProfessionnelle ||
-    Classes.MobiliteProfessionnelle ||
-    function (
-        lieuxDisponibles,
-        villes,
-        departements,
-        regions,
-        distanceMaxKm,
-        modesDisponibles
-    ) {
-        return {
-            lieuxDisponibles: lieuxDisponibles || [],
-            villes: villes || [],
-            departements: departements || [],
-            regions: regions || [],
-            distanceMaxKm: distanceMaxKm || 90,
-            modesDisponibles: modesDisponibles || [],
-
-            zonesRayon: [
-                {
-                    centre: "Kingersheim",
-                    destination: "Strasbourg",
-                    distanceMaxKm: 90
-                },
-                {
-                    centre: "Bâle",
-                    destination: "Liesberg",
-                    distanceMaxKm: 22
-                }
-            ],
-
-            pays: ["France", "Suisse"],
-            zoneSuisse: "Suisse romande"
+    const Coordonnees =
+        globalScope.Coordonnees ||
+        Classes.Coordonnees ||
+        function (email, telephone) {
+            return {
+                email: email || "",
+                telephone: telephone || ""
+            };
         };
+
+    const AdresseActuelle =
+        globalScope.AdresseActuelle ||
+        Classes.AdresseActuelle ||
+        function (adresse, complement, codePostal, ville, pays) {
+            return {
+                codePostal: codePostal || "",
+                ville: ville || "",
+                pays: pays || ""
+            };
+        };
+
+    // ============================================================
+    // 2. MOBILITÉ PROFESSIONNELLE
+    // ============================================================
+
+    const MobiliteProfessionnelle =
+        globalScope.MobiliteProfessionnelle ||
+        Classes.MobiliteProfessionnelle ||
+        function (
+            lieuxDisponibles,
+            villes,
+            departements,
+            regions,
+            distanceMaxKm,
+            modesDisponibles,
+            zonesRayon,
+            pays
+        ) {
+            return {
+                lieuxDisponibles: lieuxDisponibles || [],
+                villes: villes || [],
+                departements: departements || [],
+                regions: regions || [],
+                distanceMaxKm: distanceMaxKm || 90,
+                modesDisponibles: modesDisponibles || [],
+                zonesRayon: zonesRayon || [],
+                pays: pays || []
+            };
+        };
+
+    // ============================================================
+    // 3. CRÉATION DE L'OBJET MOBILITÉ
+    // ============================================================
+
+    const mobilite = new MobiliteProfessionnelle(
+
+        // Types de travail
+        [
+            "Sur site",
+            "Hybride",
+            "Télétravail"
+        ],
+
+        // Villes couvertes
+        [
+            "Kingersheim",
+            "Mulhouse",
+            "Colmar",
+            "Strasbourg",
+            "Bâle",
+            "Liesberg",
+            "Genève",
+            "Lausanne",
+            "Neuchâtel",
+            "Fribourg",
+            "Delémont",
+            "Sion"
+        ],
+
+        // Départements et territoires
+        [
+            "68 - Haut-Rhin",
+            "67 - Bas-Rhin",
+            "Suisse"
+        ],
+
+        // Régions
+        [
+            "Grand Est",
+            "Suisse romande"
+        ],
+
+        // Distance générale maximale
+        90,
+
+        // Moyens de transport
+        [
+            "Voiture",
+            "Transports en commun",
+            "Train"
+        ],
+
+        // Zones géographiques avec rayons indépendants
+        [
+            {
+                centre: "Kingersheim",
+                destination: "Strasbourg",
+                distanceMaxKm: 90,
+                type: "rayon"
+            },
+            {
+                centre: "Bâle",
+                destination: "Liesberg",
+                distanceMaxKm: 22,
+                type: "rayon"
+            }
+        ],
+
+        // Pays accessibles
+        [
+            "France",
+            "Suisse"
+        ]
+    );
+
+    // ============================================================
+    // 4. EXPOSITION DU MODÈLE
+    // ============================================================
+
+    const modele = {
+        Identite,
+        Coordonnees,
+        AdresseActuelle,
+        MobiliteProfessionnelle,
+
+        mobilite
     };
+
+    globalScope.PortfolioModele = modele;
+    globalScope.mobiliteProfessionnelle = mobilite;
+
+    // Compatibilité CommonJS
+    if (typeof module !== "undefined" && module.exports) {
+        module.exports = modele;
+    }
+
+})(typeof globalThis !== "undefined" ? globalThis : window);
+
     const Diplomes = globalScope.Diplomes || Classes.Diplomes || function (liste) {
         return { liste: liste || [] };
     };
