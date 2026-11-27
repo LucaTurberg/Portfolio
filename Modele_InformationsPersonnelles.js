@@ -1,0 +1,131 @@
+/**
+ * ============================================================
+ * FICHIER : Modele_InformationsPersonnelles.js
+ * RÔLE : CRÉATION DES OBJETS POO (Compatible file:// sans localhost)
+ * ============================================================
+ */
+
+(function (globalScope) {
+    "use strict";
+
+    // Récupération sécurisée des classes (avec repli si Classe_InformationsPersonnelles.js est absent)
+    const Classes = globalScope.PortfolioClasses || {};
+    const Identite = globalScope.Identite || Classes.Identite || function (prenom, nom, dateNaissance, nationalites) {
+        return { prenom: prenom || "", nom: nom || "", dateNaissance: dateNaissance || "", nationalites: nationalites || [] };
+    };
+    const Coordonnees = globalScope.Coordonnees || Classes.Coordonnees || function (email, telephone) {
+        return { email: email || "", telephone: telephone || "" };
+    };
+    const AdresseActuelle = globalScope.AdresseActuelle || Classes.AdresseActuelle || function (adresse, complement, codePostal, ville, pays) {
+        return { adresse: adresse || "", complement: complement || "", codePostal: codePostal || "", ville: ville || "", pays: pays || "" };
+    };
+    const MobiliteProfessionnelle = globalScope.MobiliteProfessionnelle || Classes.MobiliteProfessionnelle || function (lieuxDisponibles, villes, departements, regions, distanceMaxKm, modesDisponibles) {
+        return {
+            lieuxDisponibles: lieuxDisponibles || [],
+            villes: villes || [],
+            departements: departements || [],
+            regions: regions || [],
+            distanceMaxKm: distanceMaxKm || 0,
+            modesDisponibles: modesDisponibles || []
+        };
+    };
+    const Diplomes = globalScope.Diplomes || Classes.Diplomes || function (liste) {
+        return { liste: liste || [] };
+    };
+    const Passions = globalScope.Passions || Classes.Passions || function (liste) {
+        return { liste: liste || [] };
+    };
+
+    // ============================================================
+    // 1. IDENTITÉ (Valeurs d'exemple à modifier avec vos infos)
+    // ============================================================
+
+    const identite = new Identite(
+        "Lucas",
+        "Martin",
+        "14/05/2001",
+        ["Française"]
+    );
+
+    // ============================================================
+    // 2. COORDONNÉES (Valeurs d'exemple à modifier avec vos infos)
+    // ============================================================
+
+    const coordonnees = new Coordonnees(
+        "lucas.martin@exemple.fr",
+        "+33 6 12 34 56 78"
+    );
+
+    // ============================================================
+    // 3. ADRESSE ACTUELLE (Valeurs d'exemple à modifier avec vos infos)
+    // ============================================================
+
+    const adresse = new AdresseActuelle(
+        "12 Rue de la République",
+        "Bâtiment B",
+        "69002",
+        "Lyon",
+        "France"
+    );
+
+    // ============================================================
+    // 4. MOBILITÉ PROFESSIONNELLE (Valeurs d'exemple à modifier)
+    // ============================================================
+
+    const mobilite = new MobiliteProfessionnelle(
+        ["Sur site", "Hybride", "Télétravail"],
+        ["Lyon", "Villeurbanne", "Grenoble"],
+        ["69 - Rhône", "38 - Isère"],
+        ["Auvergne-Rhône-Alpes"],
+        45,
+        ["Voiture", "Transports en commun", "Train"]
+    );
+
+    // ============================================================
+    // 5. DIPLÔMES (Valeurs d'exemple à modifier)
+    // ============================================================
+
+    const diplomes = new Diplomes(
+        [
+            "BTS SIO — Option SLAM (2023)",
+            "Baccalauréat Technologique STI2D (2021)"
+        ]
+    );
+
+    // ============================================================
+    // 6. PASSIONS (Valeurs d'exemple à modifier)
+    // ============================================================
+
+    const passions = new Passions(
+        [
+            "Synthèse sonore & composition Web Audio",
+            "Développement de jeux vidéo 3D & créativité visuelle",
+            "Veille technologique, architecture logicielle & IA"
+        ]
+    );
+
+    // ============================================================
+    // EXPOSITION GLOBALE POUR INDEX.HTML (SANS IMPORT/EXPORT ES MODULE)
+    // ============================================================
+
+    const infos = {
+        identite,
+        coordonnees,
+        adresse,
+        mobilite,
+        diplomes,
+        passions
+    };
+
+    globalScope.PortfolioInfos = infos;
+    globalScope.identite = identite;
+    globalScope.coordonnees = coordonnees;
+    globalScope.adresse = adresse;
+    globalScope.mobilite = mobilite;
+    globalScope.diplomes = diplomes;
+    globalScope.passions = passions;
+
+    if (typeof module !== "undefined" && module.exports) {
+        module.exports = infos;
+    }
+})(typeof globalThis !== "undefined" ? globalThis : window);
