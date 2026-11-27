@@ -1,4 +1,3 @@
-```javascript
 /**
  * ============================================================
  * FICHIER : Modele_InformationsPersonnelles.js
@@ -250,4 +249,3 @@
     }
 
 })(typeof globalThis !== "undefined" ? globalThis : window);
-```
