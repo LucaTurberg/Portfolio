@@ -54,8 +54,8 @@
     // ============================================================
 
     const coordonnees = new Coordonnees(
-        "luca.turberg@outlook.fr",       // À REMPLIR
-        "+33 6 59 86 74 72"         // À REMPLIR avec ton numéro
+        "luca.turberg@outlook.fr",
+        "+33 6 59 86 74 72"
     );
 
     // ============================================================
