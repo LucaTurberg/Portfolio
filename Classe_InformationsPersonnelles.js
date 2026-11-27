@@ -48,6 +48,7 @@
 
     // ============================================================
     // 4. MOBILITÉ PROFESSIONNELLE
+    // Gestion par rayons et zones géographiques
     // ============================================================
 
     class MobiliteProfessionnelle {
@@ -64,12 +65,15 @@
             this.lieuxDisponibles = Array.isArray(lieuxDisponibles)
                 ? lieuxDisponibles : [];
 
+            // Aucune liste de villes imposée
             this.villes = Array.isArray(villes)
                 ? villes : [];
 
+            // Départements autorisés
             this.departements = Array.isArray(departements)
                 ? departements : [];
 
+            // Régions autorisées
             this.regions = Array.isArray(regions)
                 ? regions : [];
 
@@ -79,19 +83,44 @@
             this.modesDisponibles = Array.isArray(modesDisponibles)
                 ? modesDisponibles : [];
 
-            // Zones géographiques avec rayons indépendants
+            // ====================================================
+            // ZONES GÉOGRAPHIQUES
+            // ====================================================
+
             this.zonesRayon = Array.isArray(zonesRayon)
                 ? zonesRayon.map(zone => ({
                     centre: zone.centre || "",
                     destination: zone.destination || "",
+
                     distanceMaxKm:
                         typeof zone.distanceMaxKm === "number"
                             ? zone.distanceMaxKm : 0,
-                    type: zone.type || "rayon"
+
+                    type: zone.type || "rayon",
+
+                    // Pays autorisés dans la zone
+                    paysAutorises: Array.isArray(zone.paysAutorises)
+                        ? zone.paysAutorises : [],
+
+                    // Départements autorisés
+                    departementsAutorises: Array.isArray(zone.departementsAutorises)
+                        ? zone.departementsAutorises : [],
+
+                    // Cantons autorisés
+                    cantonsAutorises: Array.isArray(zone.cantonsAutorises)
+                        ? zone.cantonsAutorises : [],
+
+                    // Régions autorisées
+                    regionsAutorisees: Array.isArray(zone.regionsAutorisees)
+                        ? zone.regionsAutorisees : []
+
                 }))
                 : [];
 
-            // Pays couverts par la mobilité
+            // ====================================================
+            // PAYS COUVERTS PAR LA MOBILITÉ
+            // ====================================================
+
             this.pays = Array.isArray(pays) ? pays : [];
         }
     }
