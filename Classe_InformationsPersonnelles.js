@@ -48,16 +48,14 @@
 
     // ============================================================
     // 4. MOBILITÉ PROFESSIONNELLE
-    // Gestion par rayons et zones géographiques
+    // Zones géographiques définies par rayons et territoires
     // ============================================================
 
     class MobiliteProfessionnelle {
         constructor(
             lieuxDisponibles = [],
-            villes = [],
             departements = [],
             regions = [],
-            distanceMaxKm = 0,
             modesDisponibles = [],
             zonesRayon = [],
             pays = []
@@ -65,62 +63,44 @@
             this.lieuxDisponibles = Array.isArray(lieuxDisponibles)
                 ? lieuxDisponibles : [];
 
-            // Aucune liste de villes imposée
-            this.villes = Array.isArray(villes)
-                ? villes : [];
-
-            // Départements autorisés
             this.departements = Array.isArray(departements)
                 ? departements : [];
 
-            // Régions autorisées
             this.regions = Array.isArray(regions)
                 ? regions : [];
-
-            this.distanceMaxKm = typeof distanceMaxKm === "number"
-                ? distanceMaxKm : 0;
 
             this.modesDisponibles = Array.isArray(modesDisponibles)
                 ? modesDisponibles : [];
 
-            // ====================================================
-            // ZONES GÉOGRAPHIQUES
-            // ====================================================
+            // Zones géographiques indépendantes
+            // Aucune destination obligatoire :
+            // le déplacement est possible dans toutes les directions.
 
             this.zonesRayon = Array.isArray(zonesRayon)
                 ? zonesRayon.map(zone => ({
+                    nom: zone.nom || "",
                     centre: zone.centre || "",
-                    destination: zone.destination || "",
-
                     distanceMaxKm:
                         typeof zone.distanceMaxKm === "number"
                             ? zone.distanceMaxKm : 0,
-
                     type: zone.type || "rayon",
 
-                    // Pays autorisés dans la zone
                     paysAutorises: Array.isArray(zone.paysAutorises)
                         ? zone.paysAutorises : [],
 
-                    // Départements autorisés
-                    departementsAutorises: Array.isArray(zone.departementsAutorises)
-                        ? zone.departementsAutorises : [],
+                    departementsAutorises:
+                        Array.isArray(zone.departementsAutorises)
+                            ? zone.departementsAutorises : [],
 
-                    // Cantons autorisés
-                    cantonsAutorises: Array.isArray(zone.cantonsAutorises)
-                        ? zone.cantonsAutorises : [],
+                    regionsAutorisees:
+                        Array.isArray(zone.regionsAutorisees)
+                            ? zone.regionsAutorisees : [],
 
-                    // Régions autorisées
-                    regionsAutorisees: Array.isArray(zone.regionsAutorisees)
-                        ? zone.regionsAutorisees : []
-
+                    description: zone.description || ""
                 }))
                 : [];
 
-            // ====================================================
-            // PAYS COUVERTS PAR LA MOBILITÉ
-            // ====================================================
-
+            // Pays couverts par la mobilité
             this.pays = Array.isArray(pays) ? pays : [];
         }
     }
