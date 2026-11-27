@@ -1,7 +1,7 @@
 /**
  * ============================================================
  * FICHIER : Modele_InformationsPersonnelles.js
- * RÔLE : CRÉATION DES OBJETS POO
+ * RÔLE : DONNÉES PERSONNELLES ET MOBILITÉ PROFESSIONNELLE
  * Compatible file:// sans localhost
  * ============================================================
  */
@@ -10,7 +10,7 @@
     "use strict";
 
     // ============================================================
-    // 1. RÉCUPÉRATION DES CLASSES
+    // RÉCUPÉRATION DES CLASSES
     // ============================================================
 
     const Classes = globalScope.PortfolioClasses || {};
@@ -18,13 +18,10 @@
     const Identite = globalScope.Identite || Classes.Identite;
     const Coordonnees = globalScope.Coordonnees || Classes.Coordonnees;
     const AdresseActuelle = globalScope.AdresseActuelle || Classes.AdresseActuelle;
-    const MobiliteProfessionnelle = globalScope.MobiliteProfessionnelle || Classes.MobiliteProfessionnelle;
+    const MobiliteProfessionnelle =
+        globalScope.MobiliteProfessionnelle || Classes.MobiliteProfessionnelle;
     const Diplomes = globalScope.Diplomes || Classes.Diplomes;
     const Passions = globalScope.Passions || Classes.Passions;
-
-    // ============================================================
-    // 2. VÉRIFICATION DES CLASSES
-    // ============================================================
 
     const classesRequises = {
         Identite,
@@ -42,81 +39,58 @@
     });
 
     // ============================================================
-    // 3. IDENTITÉ PERSONNELLE
+    // 1. IDENTITÉ PERSONNELLE
     // ============================================================
 
     const identite = new Identite(
-        "TON_PRÉNOM",             // À REMPLIR : Prénom
-        "TON_NOM",                // À REMPLIR : Nom
-        "JJ/MM/AAAA",             // À REMPLIR : Date de naissance
-        [
-            "Française"            // À REMPLIR : Nationalité(s)
-        ]
+        "Luca",
+        "Turberg",
+        "22/09/2004",
+        ["Française", "Suisse"]
     );
 
     // ============================================================
-    // 4. COORDONNÉES PERSONNELLES
+    // 2. COORDONNÉES PERSONNELLES
     // ============================================================
 
     const coordonnees = new Coordonnees(
-        "ton@email.com",          // À REMPLIR : Adresse e-mail
-        "+33XXXXXXXXX"            // À REMPLIR : Téléphone avec indicatif
+        "luca.turberg@outlook.fr",       // À REMPLIR
+        "+33 6 59 86 74 72"         // À REMPLIR avec ton numéro
     );
 
     // ============================================================
-    // 5. ADRESSE ACTUELLE
+    // 3. ADRESSE ACTUELLE
     // ============================================================
 
     const adresseActuelle = new AdresseActuelle(
-        "TON_CODE_POSTAL",        // À REMPLIR : Code postal
-        "TA_VILLE",               // À REMPLIR : Ville
-        "France"                  // À REMPLIR : Pays
+        "68260",
+        "Kingersheim",
+        "France"
     );
 
     // ============================================================
-    // 6. MOBILITÉ PROFESSIONNELLE
+    // 4. MOBILITÉ PROFESSIONNELLE
     // ============================================================
 
     const mobilite = new MobiliteProfessionnelle(
 
-        // Types de travail acceptés
+        // Lieux de travail acceptés
         [
             "Sur site",
             "Hybride",
             "Télétravail"
         ],
 
-        // Villes accessibles
+        // Départements autorisés côté français
         [
-            "Kingersheim",
-            "Mulhouse",
-            "Colmar",
-            "Strasbourg",
-            "Bâle",
-            "Liesberg",
-            "Genève",
-            "Lausanne",
-            "Neuchâtel",
-            "Fribourg",
-            "Delémont",
-            "Sion"
+            "68 - Haut-Rhin"
         ],
 
-        // Départements et territoires
+        // Régions autorisées
         [
-            "68 - Haut-Rhin",
-            "67 - Bas-Rhin",
-            "Suisse"
-        ],
-
-        // Régions
-        [
-            "Grand Est",
+            "Grand Est - Haut-Rhin uniquement",
             "Suisse romande"
         ],
-
-        // Distance générale maximale en kilomètres
-        90,
 
         // Moyens de transport
         [
@@ -125,23 +99,96 @@
             "Train"
         ],
 
-        // Zones géographiques avec rayons indépendants
+        // --------------------------------------------------------
+        // ZONES GÉOGRAPHIQUES
+        // --------------------------------------------------------
+
         [
+            // ZONE 1
             {
+                nom: "Zone 1 - Haut-Rhin",
+
                 centre: "Kingersheim",
-                destination: "Strasbourg",
-                distanceMaxKm: 90,
-                type: "rayon"
+
+                distanceMaxKm: 40,
+
+                type: "rayon",
+
+                paysAutorises: [
+                    "France"
+                ],
+
+                departementsAutorises: [
+                    "68 - Haut-Rhin"
+                ],
+
+                regionsAutorisees: [
+                    "Grand Est"
+                ],
+
+                description:
+                    "Rayon de 40 km autour de Kingersheim, " +
+                    "dans toutes les directions, limité au Haut-Rhin. " +
             },
+
+            // ZONE 2
             {
-                centre: "Bâle",
-                destination: "Liesberg",
+                nom: "Zone 2 - Région de Bâle",
+
+                centre: "Centre de Bâle",
+
                 distanceMaxKm: 22,
-                type: "rayon"
+
+                type: "rayon",
+
+                paysAutorises: [
+                    "Suisse"
+                ],
+
+                departementsAutorises: [],
+
+                regionsAutorisees: [
+                    "Région de Bâle"
+                ],
+
+                description:
+                    "Rayon de 22 km autour du centre de Bâle, " +
+                    "dans toutes les directions, côté suisse. " +
+                    "mais aucune destination n'est imposée."
+            },
+
+            // ZONE 3
+            {
+                nom: "Zone 3 - Suisse romande",
+
+                centre: "Suisse romande",
+
+                distanceMaxKm: 0,
+
+                type: "region",
+
+                paysAutorises: [
+                    "Suisse"
+                ],
+
+                departementsAutorises: [],
+
+                regionsAutorisees: [
+                    "Suisse romande",
+                    "Genève",
+                    "Vaud",
+                    "Neuchâtel",
+                    "Fribourg",
+                    "Jura",
+                    "Valais"
+                ],
+
+                description:
+                    "Mobilité dans toute la Suisse romande"
             }
         ],
 
-        // Pays accessibles
+        // Pays autorisés pour la mobilité professionnelle
         [
             "France",
             "Suisse"
@@ -149,29 +196,28 @@
     );
 
     // ============================================================
-    // 7. DIPLÔMES
+    // 5. DIPLÔMES
     // ============================================================
 
-    const diplomes = new Diplomes(
-        [
-            "TON DIPLÔME",          // À REMPLIR : Diplôme obtenu
-            // "AUTRE DIPLÔME"      // Ajouter d'autres diplômes si nécessaire
-        ]
-    );
+    const diplomes = new Diplomes([
+        "BTS SIO — Option SLAM (Solutions Logicielles et Applications Métiers)"
+        "Bac Pro Systèmes Numériques — Option C (Réseaux Informatiques et Systèmes Communicants)"
+    ]);
 
     // ============================================================
-    // 8. PASSIONS
+    // 6. PASSIONS
     // ============================================================
 
-    const passions = new Passions(
-        [
-            "TA PASSION",           // À REMPLIR : Centre d'intérêt
-            // "AUTRE PASSION"      // Ajouter d'autres passions si nécessaire
-        ]
-    );
+    const passions = new Passions([
+        "Développement créatif, jeux vidéo & univers 3D / interactifs",
+        "Montage vidéo & création audiovisuelle",
+        "Retouche d’images, composition graphique & création visuelle",
+        "Musique, rythme & exploration sonore",
+        "Nouvelles technologies, architecture logicielle & veille IA"
+    ]);
 
     // ============================================================
-    // 9. CRÉATION DU MODÈLE GLOBAL
+    // ASSEMBLAGE DU MODÈLE
     // ============================================================
 
     const modele = {
@@ -184,7 +230,7 @@
     };
 
     // ============================================================
-    // 10. EXPOSITION GLOBALE
+    // EXPOSITION GLOBALE
     // ============================================================
 
     globalScope.PortfolioModele = modele;
@@ -196,13 +242,9 @@
     globalScope.diplomes = diplomes;
     globalScope.passions = passions;
 
-    // ============================================================
-    // 11. COMPATIBILITÉ COMMONJS
-    // ============================================================
-
+    // Compatibilité CommonJS
     if (typeof module !== "undefined" && module.exports) {
         module.exports = modele;
     }
 
 })(typeof globalThis !== "undefined" ? globalThis : window);
-```
