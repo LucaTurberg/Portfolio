@@ -1,8 +1,10 @@
+```javascript
 /**
  * ============================================================
  * FICHIER : Modele_InformationsPersonnelles.js
  * RÔLE : CRÉATION DES OBJETS POO
  * Compatible file:// sans localhost
+ * Basé sur Classe_InformationsPersonnelles.js
  * ============================================================
  */
 
@@ -23,7 +25,7 @@
                 prenom: prenom || "",
                 nom: nom || "",
                 dateNaissance: dateNaissance || "",
-                nationalites: nationalites || []
+                nationalites: Array.isArray(nationalites) ? nationalites : []
             };
         };
 
@@ -42,15 +44,13 @@
         Classes.AdresseActuelle ||
         function (adresse, complement, codePostal, ville, pays) {
             return {
+                adresse: adresse || "",
+                complement: complement || "",
                 codePostal: codePostal || "",
                 ville: ville || "",
                 pays: pays || ""
             };
         };
-
-    // ============================================================
-    // 2. MOBILITÉ PROFESSIONNELLE
-    // ============================================================
 
     const MobiliteProfessionnelle =
         globalScope.MobiliteProfessionnelle ||
@@ -66,24 +66,74 @@
             pays
         ) {
             return {
-                lieuxDisponibles: lieuxDisponibles || [],
-                villes: villes || [],
-                departements: departements || [],
-                regions: regions || [],
-                distanceMaxKm: distanceMaxKm || 90,
-                modesDisponibles: modesDisponibles || [],
-                zonesRayon: zonesRayon || [],
-                pays: pays || []
+                lieuxDisponibles: Array.isArray(lieuxDisponibles) ? lieuxDisponibles : [],
+                villes: Array.isArray(villes) ? villes : [],
+                departements: Array.isArray(departements) ? departements : [],
+                regions: Array.isArray(regions) ? regions : [],
+                distanceMaxKm: typeof distanceMaxKm === "number" ? distanceMaxKm : 0,
+                modesDisponibles: Array.isArray(modesDisponibles) ? modesDisponibles : [],
+                zonesRayon: Array.isArray(zonesRayon) ? zonesRayon : [],
+                pays: Array.isArray(pays) ? pays : []
+            };
+        };
+
+    const Diplomes =
+        globalScope.Diplomes ||
+        Classes.Diplomes ||
+        function (liste) {
+            return {
+                liste: Array.isArray(liste) ? liste : []
+            };
+        };
+
+    const Passions =
+        globalScope.Passions ||
+        Classes.Passions ||
+        function (liste) {
+            return {
+                liste: Array.isArray(liste) ? liste : []
             };
         };
 
     // ============================================================
-    // 3. CRÉATION DE L'OBJET MOBILITÉ
+    // 2. IDENTITÉ PERSONNELLE
+    // ============================================================
+
+    const identite = new Identite(
+        "",
+        "",
+        "",
+        []
+    );
+
+    // ============================================================
+    // 3. COORDONNÉES PERSONNELLES
+    // ============================================================
+
+    const coordonnees = new Coordonnees(
+        "",
+        ""
+    );
+
+    // ============================================================
+    // 4. ADRESSE ACTUELLE
+    // ============================================================
+
+    const adresseActuelle = new AdresseActuelle(
+        "",
+        "",
+        "",
+        "",
+        ""
+    );
+
+    // ============================================================
+    // 5. MOBILITÉ PROFESSIONNELLE
     // ============================================================
 
     const mobilite = new MobiliteProfessionnelle(
 
-        // Types de travail
+        // Types de travail acceptés
         [
             "Sur site",
             "Hybride",
@@ -129,7 +179,7 @@
             "Train"
         ],
 
-        // Zones géographiques avec rayons indépendants
+        // Zones géographiques indépendantes
         [
             {
                 centre: "Kingersheim",
@@ -145,7 +195,7 @@
             }
         ],
 
-        // Pays accessibles
+        // Pays couverts
         [
             "France",
             "Suisse"
@@ -153,20 +203,46 @@
     );
 
     // ============================================================
-    // 4. EXPOSITION DU MODÈLE
+    // 6. DIPLÔMES
+    // ============================================================
+
+    const diplomes = new Diplomes(
+        []
+    );
+
+    // ============================================================
+    // 7. PASSIONS
+    // ============================================================
+
+    const passions = new Passions(
+        []
+    );
+
+    // ============================================================
+    // 8. MODÈLE GLOBAL
     // ============================================================
 
     const modele = {
-        Identite,
-        Coordonnees,
-        AdresseActuelle,
-        MobiliteProfessionnelle,
-
-        mobilite
+        identite,
+        coordonnees,
+        adresseActuelle,
+        mobilite,
+        diplomes,
+        passions
     };
 
+    // ============================================================
+    // 9. EXPOSITION GLOBALE
+    // ============================================================
+
     globalScope.PortfolioModele = modele;
+
+    globalScope.identite = identite;
+    globalScope.coordonnees = coordonnees;
+    globalScope.adresseActuelle = adresseActuelle;
     globalScope.mobiliteProfessionnelle = mobilite;
+    globalScope.diplomes = diplomes;
+    globalScope.passions = passions;
 
     // Compatibilité CommonJS
     if (typeof module !== "undefined" && module.exports) {
@@ -174,89 +250,4 @@
     }
 
 })(typeof globalThis !== "undefined" ? globalThis : window);
-
-    const Diplomes = globalScope.Diplomes || Classes.Diplomes || function (liste) {
-        return { liste: liste || [] };
-    };
-    const Passions = globalScope.Passions || Classes.Passions || function (liste) {
-        return { liste: liste || [] };
-    };
-
-    // ============================================================
-    // 1. IDENTITÉ (Valeurs d'exemple à modifier avec vos infos)
-    // ============================================================
-
-    const identite = new Identite(
-        "Luca",
-        "Turberg",
-        "22/09/2004",
-        ["Française", "Suisse"]
-    );
-
-    // ============================================================
-    // 2. COORDONNÉES (Valeurs d'exemple à modifier avec vos infos)
-    // ============================================================
-
-    const coordonnees = new Coordonnees(
-        "luca.turberg@outlook.fr",
-        "+33 6 59 86 74 72"
-    );
-
-    // ============================================================
-    // 3. ADRESSE ACTUELLE (Valeurs d'exemple à modifier avec vos infos)
-    // ============================================================
-
-    const adresse = new AdresseActuelle(
-        "68260",
-        "Kingersheim",
-        "France"
-    );
-
-    // ============================================================
-    // 5. DIPLÔMES (Valeurs d'exemple à modifier)
-    // ============================================================
-
-    const diplomes = new Diplomes(
-        [
-            "BTS SIO — Option SLAM (Solutions Logicielles et Applications Métiers)",
-            "Bac Pro Systèmes Numériques — Option C (Réseaux Informatiques et Systèmes Communicants)"
-        ]
-    );
-
-    // ============================================================
-    // 6. PASSIONS (Valeurs d'exemple à modifier)
-    // ============================================================
-
-    const passions = new Passions(
-        [
-            "Synthèse sonore & composition Web Audio",
-            "Développement de jeux vidéo 3D & créativité visuelle",
-            "Veille technologique, architecture logicielle & IA"
-        ]
-    );
-
-    // ============================================================
-    // EXPOSITION GLOBALE POUR INDEX.HTML (SANS IMPORT/EXPORT ES MODULE)
-    // ============================================================
-
-    const infos = {
-        identite,
-        coordonnees,
-        adresse,
-        mobilite,
-        diplomes,
-        passions
-    };
-
-    globalScope.PortfolioInfos = infos;
-    globalScope.identite = identite;
-    globalScope.coordonnees = coordonnees;
-    globalScope.adresse = adresse;
-    globalScope.mobilite = mobilite;
-    globalScope.diplomes = diplomes;
-    globalScope.passions = passions;
-
-    if (typeof module !== "undefined" && module.exports) {
-        module.exports = infos;
-    }
-})(typeof globalThis !== "undefined" ? globalThis : window);
+```
