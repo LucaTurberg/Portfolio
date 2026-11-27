@@ -17,7 +17,11 @@
         return { email: email || "", telephone: telephone || "" };
     };
     const AdresseActuelle = globalScope.AdresseActuelle || Classes.AdresseActuelle || function (adresse, complement, codePostal, ville, pays) {
-        return { adresse: adresse || "", complement: complement || "", codePostal: codePostal || "", ville: ville || "", pays: pays || "" };
+        return {
+          codePostal: codePostal || "",
+          ville: ville || "",
+          pays: pays || ""
+        };
     };
     const MobiliteProfessionnelle = globalScope.MobiliteProfessionnelle || Classes.MobiliteProfessionnelle || function (lieuxDisponibles, villes, departements, regions, distanceMaxKm, modesDisponibles) {
         return {
@@ -25,7 +29,7 @@
             villes: villes || [],
             departements: departements || [],
             regions: regions || [],
-            distanceMaxKm: distanceMaxKm || 0,
+            distanceMaxKm: distanceMaxKm || 30,
             modesDisponibles: modesDisponibles || []
         };
     };
@@ -61,8 +65,6 @@
     // ============================================================
 
     const adresse = new AdresseActuelle(
-        "12 Rue de la République",
-        "Bâtiment B",
         "68260",
         "Kingersheim",
         "France"
@@ -87,8 +89,8 @@
 
     const diplomes = new Diplomes(
         [
-            "BTS SIO — Option SLAM (2023)",
-            "Baccalauréat Technologique STI2D (2021)"
+            "BTS SIO — Option SLAM (Solutions Logicielles et Applications Métiers)",
+            "Bac Pro Systèmes Numériques — Option C (Réseaux Informatiques et Systèmes Communicants)"
         ]
     );
 
