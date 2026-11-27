@@ -1,4 +1,3 @@
-```javascript
 /**
  * ============================================================
  * FICHIER : Classe_InformationsPersonnelles.js
@@ -144,4 +143,3 @@
     }
 
 })(typeof globalThis !== "undefined" ? globalThis : window);
-```
