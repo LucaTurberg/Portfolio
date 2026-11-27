@@ -200,7 +200,7 @@
     // ============================================================
 
     const diplomes = new Diplomes([
-        "BTS SIO — Option SLAM (Solutions Logicielles et Applications Métiers)"
+        "BTS SIO — Option SLAM (Solutions Logicielles et Applications Métiers)",
         "Bac Pro Systèmes Numériques — Option C (Réseaux Informatiques et Systèmes Communicants)"
     ]);
 
