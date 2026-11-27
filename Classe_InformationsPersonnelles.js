@@ -1,7 +1,8 @@
 /**
  * ============================================================
  * FICHIER : Classe_InformationsPersonnelles.js
- * RÔLE : DÉFINITION DES CLASSES POO (Compatible file:// sans localhost)
+ * RÔLE : DÉFINITION DES CLASSES POO
+ * Compatible file:// sans localhost
  * ============================================================
  */
 
@@ -57,14 +58,42 @@
             departements = [],
             regions = [],
             distanceMaxKm = 0,
-            modesDisponibles = []
+            modesDisponibles = [],
+            zonesRayon = [],
+            pays = []
         ) {
-            this.lieuxDisponibles = Array.isArray(lieuxDisponibles) ? lieuxDisponibles : [];
-            this.villes = Array.isArray(villes) ? villes : [];
-            this.departements = Array.isArray(departements) ? departements : [];
-            this.regions = Array.isArray(regions) ? regions : [];
-            this.distanceMaxKm = typeof distanceMaxKm === "number" ? distanceMaxKm : 0;
-            this.modesDisponibles = Array.isArray(modesDisponibles) ? modesDisponibles : [];
+            this.lieuxDisponibles = Array.isArray(lieuxDisponibles)
+                ? lieuxDisponibles : [];
+
+            this.villes = Array.isArray(villes)
+                ? villes : [];
+
+            this.departements = Array.isArray(departements)
+                ? departements : [];
+
+            this.regions = Array.isArray(regions)
+                ? regions : [];
+
+            this.distanceMaxKm = typeof distanceMaxKm === "number"
+                ? distanceMaxKm : 0;
+
+            this.modesDisponibles = Array.isArray(modesDisponibles)
+                ? modesDisponibles : [];
+
+            // Zones géographiques avec rayons indépendants
+            this.zonesRayon = Array.isArray(zonesRayon)
+                ? zonesRayon.map(zone => ({
+                    centre: zone.centre || "",
+                    destination: zone.destination || "",
+                    distanceMaxKm:
+                        typeof zone.distanceMaxKm === "number"
+                            ? zone.distanceMaxKm : 0,
+                    type: zone.type || "rayon"
+                }))
+                : [];
+
+            // Pays couverts par la mobilité
+            this.pays = Array.isArray(pays) ? pays : [];
         }
     }
 
@@ -89,7 +118,7 @@
     }
 
     // ============================================================
-    // EXPOSITION GLOBALE (SANS IMPORT/EXPORT ES MODULE)
+    // EXPOSITION GLOBALE
     // ============================================================
 
     const classes = {
@@ -112,4 +141,5 @@
     if (typeof module !== "undefined" && module.exports) {
         module.exports = classes;
     }
+
 })(typeof globalThis !== "undefined" ? globalThis : window);
