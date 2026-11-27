@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portfolio Développeur • Plein Écran POO & Synthèse 128 BPM</title>
+  <meta name="description" content="Portfolio développeur plein écran POO avec synthèse Web Audio 128 BPM, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
+  <meta property="og:title" content="Portfolio Développeur POO & APEX CHAMPIONSHIP" />
+  <meta property="og:description" content="Portfolio développeur plein écran POO avec synthèse Web Audio 128 BPM, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -2235,7 +2240,7 @@
               <div class="cv-entry">
                 <div class="cv-entry-date">Mobilité &amp; Langues</div>
                 <h4 id="cvLanguesTitle">Français &amp; Anglais Technique</h4>
-                <p id="cvMobilityText">mobiliteProfessionnelle.lieuxDisponibles • mobiliteProfessionnelle.departements • mobiliteProfessionnelle.regions • mobiliteProfessionnelle.zonesRayon • mobiliteProfessionnelle.modesDisponibles</p>
+                <p id="cvMobilityText">mobilite.lieuxDisponibles • mobilite.pays • mobilite.regions • mobilite.departements • mobilite.zonesRayon • mobilite.modesDisponibles</p>
               </div>
               <div id="cvPassionsContainer"></div>
             </div>
@@ -2270,7 +2275,7 @@
             <div class="coord-card">
               <div class="coord-label">Adresse &amp; Mobilité</div>
               <div class="coord-value" id="myLocationText">adresseActuelle.codePostal adresseActuelle.ville, adresseActuelle.pays</div>
-              <div class="coord-sub" id="myMobilitySub">mobiliteProfessionnelle.lieuxDisponibles • mobiliteProfessionnelle.departements • mobiliteProfessionnelle.regions • mobiliteProfessionnelle.zonesRayon • mobiliteProfessionnelle.modesDisponibles</div>
+              <div class="coord-sub" id="myMobilitySub">mobilite.lieuxDisponibles • mobilite.pays • mobilite.regions • mobilite.departements • mobilite.zonesRayon • mobilite.modesDisponibles</div>
             </div>
           </div>
 
@@ -2308,7 +2313,6 @@
     /**
      * ============================================================================
      * 0. LECTURE SÉCURISÉE DES INFORMATIONS PERSONNELLES (AVEC REPLI AUTOMATIQUE)
-     *    Compatible avec Classe_InformationsPersonnelles.js & Modele_InformationsPersonnelles.js
      * ============================================================================
      */
     class PersonalInfoProvider {
@@ -2332,9 +2336,9 @@
           lieuxDisponibles: "mobilite.lieuxDisponibles",
           departements: "mobilite.departements",
           regions: "mobilite.regions",
-          modesDisponibles: "mobilite.modesDisponibles",
           zonesRayon: "mobilite.zonesRayon",
-          pays: "mobilite.pays"
+          pays: "mobilite.pays",
+          modesDisponibles: "mobilite.modesDisponibles"
         },
         diplomes: {
           liste: "diplomes.liste"
@@ -2348,7 +2352,7 @@
         const raw = this.#readRawSafely();
         this.loadedFromExternalFile = raw.loaded;
 
-        // Priorité absolue aux valeurs lues depuis les instances des classes (Modele_InformationsPersonnelles.js)
+        // Priorité absolue aux valeurs lues depuis les fichiers personnels lorsqu'elles existent
         this.identite = {
           prenom: this.#str(raw.identite?.prenom),
           nom: this.#str(raw.identite?.nom),
@@ -2366,22 +2370,14 @@
           ville: this.#str(raw.adresseActuelle?.ville),
           pays: this.#str(raw.adresseActuelle?.pays)
         };
+        this.adresse = this.adresseActuelle;
 
         this.mobilite = {
           lieuxDisponibles: this.#arr(raw.mobilite?.lieuxDisponibles),
           departements: this.#arr(raw.mobilite?.departements),
           regions: this.#arr(raw.mobilite?.regions),
           modesDisponibles: this.#arr(raw.mobilite?.modesDisponibles),
-          zonesRayon: this.#arr(raw.mobilite?.zonesRayon).map((z) => ({
-            nom: this.#str(z.nom),
-            centre: this.#str(z.centre),
-            distanceMaxKm: this.#num(z.distanceMaxKm),
-            type: this.#str(z.type) || "rayon",
-            paysAutorises: this.#arr(z.paysAutorises),
-            departementsAutorises: this.#arr(z.departementsAutorises),
-            regionsAutorisees: this.#arr(z.regionsAutorisees),
-            description: this.#str(z.description)
-          })),
+          zonesRayon: this.#zones(raw.mobilite?.zonesRayon),
           pays: this.#arr(raw.mobilite?.pays)
         };
 
@@ -2397,27 +2393,26 @@
       #readRawSafely() {
         try {
           const scope = typeof globalThis !== "undefined" ? globalThis : window;
-          const Classes = scope.PortfolioClasses || {};
-          const pack = scope.PortfolioModele || {};
+          const pack = scope.PortfolioModele || scope.PortfolioInfos || {};
 
-          const idObj = pack.identite || scope.identite || null;
-          const coordObj = pack.coordonnees || scope.coordonnees || null;
-          const adrObj = pack.adresseActuelle || scope.adresseActuelle || null;
-          const mobObj = pack.mobilite || scope.mobiliteProfessionnelle || null;
-          const dipObj = pack.diplomes || scope.diplomes || null;
-          const passObj = pack.passions || scope.passions || null;
+          const idObj = pack.identite || scope.identite || (typeof identite !== "undefined" ? identite : null);
+          const coordObj = pack.coordonnees || scope.coordonnees || (typeof coordonnees !== "undefined" ? coordonnees : null);
+          const adrObj =
+            pack.adresseActuelle ||
+            pack.adresse ||
+            scope.adresseActuelle ||
+            scope.adresse ||
+            (typeof adresseActuelle !== "undefined" ? adresseActuelle : (typeof adresse !== "undefined" ? adresse : null));
+          const mobObj =
+            pack.mobilite ||
+            pack.mobiliteProfessionnelle ||
+            scope.mobiliteProfessionnelle ||
+            scope.mobilite ||
+            (typeof mobiliteProfessionnelle !== "undefined" ? mobiliteProfessionnelle : (typeof mobilite !== "undefined" ? mobilite : null));
+          const dipObj = pack.diplomes || scope.diplomes || (typeof diplomes !== "undefined" ? diplomes : null);
+          const passObj = pack.passions || scope.passions || (typeof passions !== "undefined" ? passions : null);
 
-          // Validation optionnelle par rapport aux classes exposées si présentes
-          const isValidInstance = (obj, Cls) => !Cls || !obj || obj instanceof Cls || typeof obj === "object";
-          const loaded = Boolean(
-            (idObj && isValidInstance(idObj, Classes.Identite)) ||
-            (coordObj && isValidInstance(coordObj, Classes.Coordonnees)) ||
-            (adrObj && isValidInstance(adrObj, Classes.AdresseActuelle)) ||
-            (mobObj && isValidInstance(mobObj, Classes.MobiliteProfessionnelle)) ||
-            (dipObj && isValidInstance(dipObj, Classes.Diplomes)) ||
-            (passObj && isValidInstance(passObj, Classes.Passions))
-          );
-
+          const loaded = Boolean(idObj || coordObj || adrObj || mobObj || dipObj || passObj);
           return {
             loaded,
             identite: idObj,
@@ -2447,6 +2442,23 @@
 
       #num(value) {
         return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+      }
+
+      #zones(value) {
+        if (!Array.isArray(value)) return [];
+        return value
+          .filter((z) => z && typeof z === "object")
+          .map((z) => ({
+            nom: this.#str(z.nom),
+            centre: this.#str(z.centre),
+            distanceMaxKm: this.#num(z.distanceMaxKm),
+            type: this.#str(z.type) || "rayon",
+            paysAutorises: this.#arr(z.paysAutorises),
+            departementsAutorises: this.#arr(z.departementsAutorises),
+            regionsAutorisees: this.#arr(z.regionsAutorisees),
+            description: this.#str(z.description)
+          }))
+          .filter((z) => z.nom || z.centre || z.description || z.distanceMaxKm > 0);
       }
 
       getFullName() {
@@ -2501,12 +2513,14 @@
           const d = PersonalInfoProvider.VARIABLE_DEFAULTS.adresseActuelle;
           return `${d.codePostal} ${d.ville}, ${d.pays}`;
         }
-        const cpVille = [this.adresseActuelle.codePostal, this.adresseActuelle.ville]
-          .filter(Boolean)
-          .join(" ");
-        return [cpVille || null, this.adresseActuelle.pays || null]
-          .filter(Boolean)
-          .join(", ");
+        const cpVille = [
+          this.adresseActuelle.codePostal || null,
+          this.adresseActuelle.ville || null
+        ].filter(Boolean).join(" ");
+        return [
+          cpVille || null,
+          this.adresseActuelle.pays || null
+        ].filter(Boolean).join(", ");
       }
 
       getShortLocation() {
@@ -2514,24 +2528,25 @@
           const d = PersonalInfoProvider.VARIABLE_DEFAULTS.adresseActuelle;
           return `${d.ville}, ${d.pays}`;
         }
-        return [this.adresseActuelle.ville, this.adresseActuelle.pays]
-          .filter(Boolean)
-          .join(", ");
+        return [
+          this.adresseActuelle.ville || null,
+          this.adresseActuelle.pays || null
+        ].filter(Boolean).join(", ");
       }
 
       getMobilityDetails() {
         const hasAnyMobility = Boolean(
           this.mobilite.lieuxDisponibles.length ||
-          this.mobilite.departements.length ||
+          this.mobilite.pays.length ||
           this.mobilite.regions.length ||
-          this.mobilite.modesDisponibles.length ||
+          this.mobilite.departements.length ||
           this.mobilite.zonesRayon.length ||
-          this.mobilite.pays.length
+          this.mobilite.modesDisponibles.length
         );
 
         if (!hasAnyMobility) {
           const m = PersonalInfoProvider.VARIABLE_DEFAULTS.mobilite;
-          return `${m.lieuxDisponibles} • ${m.pays} • ${m.departements} • ${m.regions} • ${m.zonesRayon} • ${m.modesDisponibles}`;
+          return `${m.lieuxDisponibles} • ${m.pays} • ${m.regions} • ${m.departements} • ${m.zonesRayon} • ${m.modesDisponibles}`;
         }
 
         const parts = [];
@@ -2541,24 +2556,28 @@
         if (this.mobilite.pays.length > 0) {
           parts.push(`Pays : ${this.mobilite.pays.join(", ")}`);
         }
-        if (this.mobilite.departements.length > 0) {
-          parts.push(`Dép. : ${this.mobilite.departements.join(", ")}`);
-        }
         if (this.mobilite.regions.length > 0) {
           parts.push(`Régions : ${this.mobilite.regions.join(", ")}`);
         }
+        if (this.mobilite.departements.length > 0) {
+          parts.push(`Dép. : ${this.mobilite.departements.join(", ")}`);
+        }
         if (this.mobilite.zonesRayon.length > 0) {
-          const zonesText = this.mobilite.zonesRayon.map((z) => {
-            const label = z.nom || z.centre || "Zone";
-            if (z.distanceMaxKm > 0 && z.centre) {
-              return `${label} (${z.distanceMaxKm} km autour de ${z.centre})`;
-            }
-            if (z.distanceMaxKm > 0) {
-              return `${label} (${z.distanceMaxKm} km)`;
-            }
-            return label;
-          }).join(" ; ");
-          parts.push(`Zones : ${zonesText}`);
+          const zonesSummary = this.mobilite.zonesRayon
+            .map((zone) => {
+              const title = zone.nom || zone.centre;
+              if (zone.type === "rayon" && zone.distanceMaxKm > 0) {
+                return zone.centre
+                  ? `${title} (${zone.distanceMaxKm} km • ${zone.centre})`
+                  : `${title} (${zone.distanceMaxKm} km)`;
+              }
+              return title;
+            })
+            .filter(Boolean)
+            .join(" ; ");
+          if (zonesSummary) {
+            parts.push(`Zones : ${zonesSummary}`);
+          }
         }
         if (this.mobilite.modesDisponibles.length > 0) {
           parts.push(`Modes : ${this.mobilite.modesDisponibles.join(", ")}`);
@@ -3841,7 +3860,7 @@
 
           const html = await res.text();
           const marker = project.gameMarker || project.title;
-          if (!html || (marker && !html.includes(marker))) {
+          if (!html || html.includes('id="portfolioApp"') || (marker && !html.includes(marker))) {
             const fail = {
               canEmbed: false,
               reason: "Le projet externe est introuvable ou inaccessible."
@@ -3965,10 +3984,9 @@
       }
 
       #wrapLine(text, maxLen = 88) {
-        const clean = String(text || "");
-        if (clean.length <= maxLen) return [clean];
-        const words = clean.split(/\s+/);
-        const result = [];
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        if (words.length === 0) return [""];
+        const out = [];
         let current = "";
         for (const w of words) {
           if (!current) {
@@ -3976,12 +3994,12 @@
           } else if (current.length + 1 + w.length <= maxLen) {
             current += " " + w;
           } else {
-            result.push(current);
+            out.push(current);
             current = "  " + w;
           }
         }
-        if (current) result.push(current);
-        return result;
+        if (current) out.push(current);
+        return out;
       }
 
       #toPdfAscii(str) {
