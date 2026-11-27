@@ -128,7 +128,7 @@
 
                 description:
                     "Rayon de 40 km autour de Kingersheim, " +
-                    "dans toutes les directions, limité au Haut-Rhin. " +
+                    "dans toutes les directions, limité au Haut-Rhin. "
             },
 
             // ZONE 2
