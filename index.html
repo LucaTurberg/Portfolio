@@ -1,12 +1,5246 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Mon portfolio</title>
-    </head>
-    <body>
-        <script src="Routeur/Routeur.js"></script>
-        <script src="Model/Model_Index.js"></script>
-    </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Développeur • Plein Écran POO & Synthèse 128 BPM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: rgba(16, 16, 19, 0.88);
+      --surface-strong: rgba(24, 24, 28, 0.97);
+      --surface-elevated: rgba(30, 30, 35, 0.95);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(229, 169, 60, 0.42);
+      --gold: #e5a93c;
+      --gold-bright: #f5c451;
+      --brass: #b87e20;
+      --ivory: #f4f3ef;
+      --green: #a3e635;
+      --danger: #e0483e;
+      --text: #f4f3ef;
+      --muted: #8e8d87;
+      --text-soft: #c7c5bd;
+      --gradient: linear-gradient(90deg, #f4f3ef 0%, #f5c451 52%, #cf8d24 100%);
+      --font-display: 'Archivo', 'Bahnschrift', 'DIN Alternate', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #viz {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 24%, rgba(229, 169, 60, 0.055), rgba(5, 5, 6, 0.9) 76%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* ================= PRÉ-ACCUEIL : AAA STUDIO MONOLITH ================= */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      user-select: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(229, 169, 60, 0.1), rgba(8, 8, 10, 0.96) 56%, #040405 100%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 56px 56px, 56px 56px;
+      backdrop-filter: blur(18px);
+      transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.45s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.02);
+      pointer-events: none;
+    }
+
+    .splash-kicker {
+      font-family: var(--font-mono);
+      font-size: clamp(11px, 1.4vw, 12.5px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .splash-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #ffffff 15%, #e5a93c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .splash-sub {
+      max-width: 600px;
+      color: var(--text-soft);
+      font-size: clamp(0.95rem, 1.8vw, 1.06rem);
+      line-height: 1.65;
+      margin-bottom: 36px;
+    }
+
+    .splash-instruction {
+      font-family: var(--font-mono);
+      font-size: clamp(0.85rem, 1.6vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      padding: 10px 26px;
+      border-top: 1px solid rgba(229, 169, 60, 0.45);
+      border-bottom: 1px solid rgba(229, 169, 60, 0.45);
+      animation: softBlink 2.2s infinite ease-in-out;
+    }
+
+    @keyframes softBlink {
+      0%, 100% { opacity: 0.58; }
+      50% { opacity: 1; }
+    }
+
+    /* ================= APPLICATION PLEIN ÉCRAN (100vw x 100dvh) ================= */
+    #portfolioApp {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #portfolioApp.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ================= BARRE DE NAVIGATION AAA EN CONTINUITÉ VISUELLE ================= */
+    header.navbar {
+      flex-shrink: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(5, 5, 6, 0.88) 0%, rgba(5, 5, 6, 0.42) 72%, rgba(5, 5, 6, 0) 100%);
+      border-bottom: none;
+    }
+
+    .nav-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px clamp(14px, 2.5vw, 28px) 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-inner::after {
+      content: "";
+      position: absolute;
+      left: clamp(14px, 2.5vw, 28px);
+      right: clamp(14px, 2.5vw, 28px);
+      bottom: 4px;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        rgba(229, 169, 60, 0.65) 0%,
+        rgba(244, 243, 239, 0.25) 38%,
+        rgba(229, 169, 60, 0.48) 76%,
+        rgba(224, 72, 62, 0.45) 100%
+      );
+      pointer-events: none;
+    }
+
+    .brand {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding-right: 16px;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.04rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .brand::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      width: 1px;
+      height: 16px;
+      transform: translateY(-50%) skewX(-20deg);
+      background: linear-gradient(180deg, rgba(229, 169, 60, 0.85), rgba(244, 243, 239, 0.45));
+      -webkit-text-fill-color: initial;
+    }
+
+    .audio-pill {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 18px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+      background: rgba(229, 169, 60, 0.45);
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .audio-pill::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(14, 14, 17, 0.96);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .audio-pill:hover {
+      background: var(--gold-bright);
+    }
+
+    .audio-pill:hover::before {
+      background: rgba(34, 26, 12, 0.96);
+    }
+
+    .dot-pulse {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      border-radius: 0;
+      background: var(--gold-bright);
+      box-shadow: 0 0 8px rgba(245, 196, 81, 0.85);
+    }
+
+    .dot-pulse.muted {
+      background: var(--danger);
+      box-shadow: none;
+    }
+
+    .mobile-menu-btn {
+      position: relative;
+      isolation: isolate;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+      min-height: 36px;
+      padding: 6px 16px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      background: rgba(229, 169, 60, 0.55);
+      color: var(--ivory);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-menu-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(14, 14, 17, 0.96);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Ruban d'onglets continu imbriqué en continuité visuelle avec la barre horizon */
+    nav.tab-nav {
+      flex: 1;
+      display: flex;
+      gap: 0;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tab-btn {
+      position: relative;
+      isolation: isolate;
+      padding: 8px 18px 8px 20px;
+      margin-left: -5px;
+      min-height: 36px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.83rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      font-family: var(--font-body);
+      white-space: nowrap;
+    }
+
+    .tab-btn:first-child {
+      margin-left: 0;
+    }
+
+    .tab-btn::before {
+      content: "";
+      position: absolute;
+      inset: 2px 0;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      background: rgba(255, 255, 255, 0.025);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .tab-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 10px;
+      bottom: 2px;
+      height: 2px;
+      background: var(--gradient);
+      transform: scaleX(0);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+
+    .tab-btn:hover {
+      color: var(--ivory);
+    }
+
+    .tab-btn:hover::before {
+      background: rgba(255, 255, 255, 0.065);
+    }
+
+    .tab-btn.active {
+      color: var(--gold-bright);
+      font-weight: 800;
+      z-index: 2;
+    }
+
+    .tab-btn.active::before {
+      background: linear-gradient(135deg, rgba(229, 169, 60, 0.2), rgba(255, 255, 255, 0.06));
+    }
+
+    .tab-btn.active::after {
+      transform: scaleX(1);
+      box-shadow: 0 0 14px rgba(229, 169, 60, 0.78);
+    }
+
+    /* Onglet Quitter hexagonal placé tout à droite de la barre d'onglets */
+    .tab-btn.tab-btn-right {
+      margin-left: auto;
+      padding: 8px 20px;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+      background: rgba(224, 72, 62, 0.65);
+      color: #fee2e2;
+      font-weight: 700;
+    }
+
+    .tab-btn.tab-btn-right::before {
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(28, 10, 10, 0.92);
+    }
+
+    .tab-btn.tab-btn-right::after {
+      display: none;
+    }
+
+    .tab-btn.tab-btn-right:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .tab-btn.tab-btn-right:hover::before {
+      background: rgba(64, 16, 16, 0.94);
+    }
+
+    @media (max-width: 1060px) {
+      .mobile-menu-btn { display: inline-flex; }
+      .nav-inner::after { display: none; }
+      .brand::after { display: none; }
+      nav.tab-nav {
+        display: none;
+        width: 100%;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(229, 169, 60, 0.25);
+      }
+      nav.tab-nav.mobile-open { display: flex; }
+      .tab-btn {
+        margin-left: 0;
+        text-align: left;
+        min-height: 42px;
+        clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 12px 100%);
+      }
+      .tab-btn.tab-btn-right { margin-left: 0; text-align: center; margin-top: 4px; }
+    }
+
+    /* Conteneur central plein écran (sans barre de scroll visible) */
+    main#tabViews {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: clamp(12px, 1.8vw, 22px) clamp(14px, 2.5vw, 28px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      scrollbar-width: none;
+    }
+
+    main#tabViews::-webkit-scrollbar { display: none; }
+
+    .tab-page {
+      display: none;
+      min-height: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tab-page[data-tab="projets"],
+    .tab-page[data-tab="cv"] {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .tab-page.active { display: flex; }
+
+    @media (max-width: 920px), (max-height: 670px) {
+      main#tabViews { overflow: hidden; }
+      .tab-page,
+      .tab-page[data-tab="projets"],
+      .tab-page[data-tab="cv"] {
+        height: auto;
+        min-height: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    .tab-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    .gradient-text {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ================= BOUTONS AAA GÉOMÉTRIQUES CHAMFREINÉS ================= */
+    .btn-primary, .btn-secondary {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      color: #090806;
+      background: linear-gradient(110deg, #f5c451 0%, #e5a93c 60%, #d49022 100%);
+      clip-path: polygon(13px 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
+      padding: 10px 28px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      color: var(--ivory);
+      background: rgba(229, 169, 60, 0.45);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    }
+
+    .btn-secondary::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(16, 16, 19, 0.96);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--gold-bright);
+      color: #fff;
+    }
+
+    .btn-secondary:hover::before {
+      background: rgba(34, 26, 12, 0.96);
+    }
+
+    /* ================= ONGLET 1 : ACCUEIL ================= */
+    .hero {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+      gap: clamp(18px, 3vw, 32px);
+      align-items: center;
+    }
+
+    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; flex: none; } }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.1vw, 3.45rem);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: clamp(0.94rem, 1.5vw, 1.03rem);
+      line-height: 1.62;
+      color: var(--text-soft);
+      margin-bottom: 22px;
+      max-width: 620px;
+    }
+
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 520px) { .hero-actions > * { width: 100%; } }
+
+    .engine-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 1px solid rgba(229, 169, 60, 0.4);
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      padding: clamp(16px, 2.2vw, 22px);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+      min-width: 0;
+    }
+
+    .engine-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .engine-section { font-family: var(--font-display); font-size: 1.04rem; font-weight: 800; margin-bottom: 4px; color: var(--ivory); }
+    .engine-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 14px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .layers-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      padding: 4px 9px;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      transition: all 0.12s ease;
+    }
+
+    .pill.active {
+      background: rgba(229, 169, 60, 0.16);
+      border-color: rgba(229, 169, 60, 0.78);
+      color: var(--gold-bright);
+      box-shadow: 0 0 12px rgba(229, 169, 60, 0.25);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 780px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 16px 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label { margin-top: 5px; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+
+    /* ================= ONGLET 2 : VISION & MARCHÉ ================= */
+    .manifesto-box {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 1px solid rgba(229, 169, 60, 0.35);
+      border-radius: 2px;
+      padding: clamp(16px, 2.2vw, 24px);
+      backdrop-filter: blur(16px);
+    }
+
+    .market-callout {
+      background: rgba(229, 169, 60, 0.07);
+      border: 1px solid rgba(229, 169, 60, 0.34);
+      border-radius: 2px;
+      padding: 14px 18px;
+    }
+
+    .market-callout h3 { font-family: var(--font-display); color: var(--gold-bright); font-size: 1.05rem; margin-bottom: 6px; }
+    .market-callout p { color: var(--text-soft); line-height: 1.5; font-size: 0.89rem; margin-bottom: 6px; }
+
+    .manifesto-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) { .manifesto-grid { grid-template-columns: 1fr; } }
+
+    .manifesto-card {
+      background: rgba(9, 9, 11, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+    }
+
+    .manifesto-card h3 { font-family: var(--font-display); font-size: 0.96rem; margin-bottom: 6px; color: var(--gold); }
+    .manifesto-card p { color: var(--text-soft); font-size: 0.86rem; line-height: 1.5; }
+
+    .quote-spotlight {
+      background: rgba(9, 9, 11, 0.88);
+      border: 1px solid rgba(229, 169, 60, 0.36);
+      border-radius: 2px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .quote-text {
+      font-size: 0.98rem;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--ivory);
+      flex: 1 1 320px;
+    }
+
+    .quotes-wall {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) { .quotes-wall { grid-template-columns: 1fr; } }
+
+    .quote-mini {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: var(--text-soft);
+    }
+
+    /* ================= ONGLET 3 : STACK, RESPONSIVITÉ & SAVOIR-FAIRE ================= */
+    .responsive-live-banner {
+      background: var(--surface);
+      border: 1px solid rgba(229, 169, 60, 0.34);
+      border-radius: 2px;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .device-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .device-chip {
+      padding: 4px 11px;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(9, 9, 11, 0.8);
+      color: var(--muted);
+    }
+
+    .device-chip.current {
+      border-color: var(--gold);
+      background: rgba(229, 169, 60, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .evolution-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) { .evolution-grid { grid-template-columns: 1fr; } }
+
+    .evo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+      backdrop-filter: blur(14px);
+    }
+
+    .evo-step { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    .evo-card h3 { font-family: var(--font-display); font-size: 0.96rem; margin-bottom: 6px; color: var(--ivory); }
+    .evo-card p { color: var(--muted); font-size: 0.83rem; line-height: 1.45; }
+
+    .domains-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1080px) { .domains-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .domains-grid { grid-template-columns: 1fr; } }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .skill-card h3 { font-family: var(--font-display); font-size: 0.95rem; margin-bottom: 10px; color: var(--gold-bright); }
+    .skill-list { display: grid; gap: 6px; }
+
+    .skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+    }
+
+    .skill-level {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .more-banner {
+      background: var(--surface);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      border-radius: 2px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .more-banner h3 { font-family: var(--font-display); font-size: 1.06rem; }
+    .more-banner p { color: var(--text-soft); font-size: 0.85rem; flex: 1 1 400px; line-height: 1.45; }
+
+    /* ================= ONGLET 4 : MES PROJETS ================= */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .projects-toolbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 380px;
+      max-width: 640px;
+      min-width: 0;
+    }
+
+    .project-search-combo {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      min-height: 40px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .project-search-combo::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(12, 12, 14, 0.97);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .project-search-combo:focus-within {
+      background: var(--gold);
+    }
+
+    .project-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .project-search-input {
+      width: 100%;
+      height: 100%;
+      min-height: 38px;
+      padding: 8px 34px 8px 16px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .project-search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .project-search-clear {
+      position: absolute;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      background: rgba(229, 169, 60, 0.24);
+      color: var(--ivory);
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .project-search-clear.visible {
+      display: inline-flex;
+    }
+
+    .filter-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 18px 0 20px;
+      min-height: 38px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+      background: rgba(229, 169, 60, 0.16);
+      color: var(--ivory);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-trigger-btn:hover,
+    .filter-trigger-btn[aria-expanded="true"],
+    .filter-trigger-btn.has-filter {
+      background: rgba(229, 169, 60, 0.32);
+      color: var(--gold-bright);
+    }
+
+    .filter-trigger-badge {
+      display: none;
+      padding: 2px 9px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+      background: rgba(229, 169, 60, 0.28);
+      color: var(--gold-bright);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .filter-trigger-btn.has-filter .filter-trigger-badge {
+      display: inline-block;
+    }
+
+    .filter-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      min-width: 230px;
+      padding: 8px;
+      border-radius: 0;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      border: 1px solid rgba(229, 169, 60, 0.48);
+      background: rgba(14, 14, 17, 0.98);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .filter-dropdown[hidden] {
+      display: none !important;
+    }
+
+    .filter-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 16px;
+      min-height: 34px;
+      border-radius: 0;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ivory);
+    }
+
+    .filter-btn.active {
+      color: #090806;
+      font-weight: 800;
+      background: linear-gradient(110deg, #f5c451 0%, #e5a93c 100%);
+    }
+
+    .projects-mode-view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .projects-mode-view.active {
+      display: flex;
+    }
+
+    .projects-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .projects-viewport {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      scrollbar-width: none;
+    }
+
+    .projects-viewport::-webkit-scrollbar { display: none; }
+
+    .projects-track {
+      display: block;
+      width: 100%;
+    }
+
+    .projects-slide {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px;
+    }
+
+    .projects-slide.active {
+      display: flex;
+    }
+
+    .projects-empty-state {
+      width: 100%;
+      padding: 28px 18px;
+      border-radius: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    #projectsCompactView.active {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .projects-orbital-dock {
+      flex-shrink: 0;
+      width: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      padding: 6px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 50% 45%, rgba(22, 22, 26, 0.94), rgba(8, 8, 10, 0.9));
+      border: 1px solid rgba(229, 169, 60, 0.34);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.58), inset 0 0 18px rgba(229, 169, 60, 0.08);
+      backdrop-filter: blur(16px);
+    }
+
+    .orbital-dial-svg {
+      display: block;
+      width: 64px;
+      height: 64px;
+      overflow: visible;
+    }
+
+    .orbital-sector {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 6;
+      stroke-linecap: round;
+      cursor: pointer;
+    }
+
+    .orbital-sector:hover {
+      stroke: rgba(229, 169, 60, 0.72);
+    }
+
+    .orbital-sector.active {
+      stroke-width: 7.5;
+      filter: drop-shadow(0 0 6px rgba(229, 169, 60, 0.65));
+    }
+
+    .orbital-sector:focus-visible {
+      outline: none;
+      stroke: #fff;
+    }
+
+    .orbital-scroll-icon {
+      cursor: pointer;
+    }
+
+    .orbital-scroll-icon:hover .orbital-scroll-body {
+      stroke: #f5c451;
+    }
+
+    .orbital-scroll-icon:hover .orbital-scroll-wheel {
+      fill: #f4f3ef;
+    }
+
+    .orbital-scroll-icon:focus-visible {
+      outline: none;
+    }
+
+    .global-orbital-scroll {
+      position: fixed;
+      right: 18px;
+      bottom: 52px;
+      z-index: 35;
+      display: none;
+    }
+
+    .global-orbital-scroll.visible {
+      display: flex;
+    }
+
+    .proj-step-btn {
+      position: relative;
+      isolation: isolate;
+      min-height: 34px;
+      padding: 5px 15px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+      background: rgba(255, 255, 255, 0.28);
+      color: var(--ivory);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .proj-step-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(16, 16, 19, 0.96);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .proj-step-btn:hover:not(:disabled) {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .proj-step-btn:hover:not(:disabled)::before {
+      background: rgba(34, 26, 12, 0.96);
+    }
+
+    .proj-step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 720px) {
+      #projectsCompactView.active {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .projects-orbital-dock {
+        width: 68px;
+        padding: 5px;
+      }
+      .orbital-dial-svg {
+        width: 56px;
+        height: 56px;
+      }
+      .global-orbital-scroll {
+        right: 12px;
+        bottom: 48px;
+      }
+    }
+
+    /* Mode Tout Petit : style liste compacte AAA 16:9 */
+    .project-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 6px 12px;
+      backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .project-row:hover {
+      border-color: rgba(229, 169, 60, 0.58);
+    }
+
+    .project-thumb-169 {
+      position: relative;
+      width: 108px;
+      aspect-ratio: 16 / 9;
+      border-radius: 2px;
+      background: #08080a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .project-preview-content {
+      width: 100%;
+      height: 100%;
+    }
+
+    .project-row-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .project-row-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ivory);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .project-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .row-action-btn {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 13px;
+      min-height: 30px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+      background: rgba(255, 255, 255, 0.24);
+      color: var(--ivory);
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .row-action-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(16, 16, 19, 0.96);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .row-action-btn:hover,
+    .row-action-btn[aria-pressed="true"] {
+      background: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .row-action-btn:hover::before,
+    .row-action-btn[aria-pressed="true"]::before {
+      background: rgba(34, 26, 12, 0.96);
+    }
+
+    .enlarge-btn {
+      width: 32px;
+      min-width: 32px;
+      height: 32px;
+      padding: 0;
+      clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+      background: rgba(229, 169, 60, 0.55);
+    }
+
+    .enlarge-btn::before {
+      background: rgba(22, 18, 12, 0.96);
+    }
+
+    .enlarge-btn:hover {
+      background: var(--gold-bright);
+    }
+
+    .enlarge-btn:hover::before {
+      background: rgba(44, 34, 14, 0.96);
+    }
+
+    @media (max-width: 820px) {
+      .project-row {
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 8px 10px;
+      }
+      .project-thumb-169 { width: 104px; }
+      .project-row-title { white-space: normal; }
+      .project-row-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+    }
+
+    /* Mode En Grand & Mode Détails Texte Seul */
+    .project-large-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .large-back-btn {
+      position: relative;
+      isolation: isolate;
+      min-height: 36px;
+      padding: 7px 18px 7px 20px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(11px 0, 100% 0, calc(100% - 6px) 50%, 100% 100%, 11px 100%, 0 50%);
+      background: rgba(229, 169, 60, 0.68);
+      color: var(--ivory);
+      font-size: 0.82rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .large-back-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(24, 19, 10, 0.96);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .large-back-btn:hover {
+      background: var(--gold-bright);
+      color: #fff;
+    }
+
+    .large-back-btn:hover::before {
+      background: rgba(46, 36, 14, 0.96);
+    }
+
+    .project-large-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .project-large-counter {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      padding: 0 6px;
+    }
+
+    .project-large-card {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      scrollbar-width: none;
+      background: var(--surface);
+      border: 1px solid rgba(229, 169, 60, 0.34);
+      border-radius: 2px;
+      padding: 14px 16px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .project-large-card::-webkit-scrollbar { display: none; }
+
+    .project-large-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      max-height: 46vh;
+      margin: 0 auto;
+      border-radius: 2px;
+      background: #060607;
+      border: 1px solid rgba(229, 169, 60, 0.32);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .project-large-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .project-large-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      font-weight: 800;
+      color: var(--ivory);
+    }
+
+    .project-large-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Mode Détails : Format Grand Uniquement Texte */
+    .project-text-details-card {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      scrollbar-width: none;
+      background: var(--surface);
+      border: 1px solid rgba(229, 169, 60, 0.36);
+      border-radius: 2px;
+      padding: clamp(18px, 2.8vw, 28px);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .project-text-details-card::-webkit-scrollbar { display: none; }
+
+    .project-text-details-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.8vw, 2rem);
+      font-weight: 900;
+      color: var(--ivory);
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .project-text-sections {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .project-text-sections { grid-template-columns: 1fr; }
+    }
+
+    .project-text-block {
+      background: rgba(9, 9, 11, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .project-text-block.full {
+      grid-column: 1 / -1;
+    }
+
+    .project-text-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .project-text-body {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--text-soft);
+    }
+
+    .project-text-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-preview-closed {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 40%, rgba(229, 169, 60, 0.06), rgba(8, 8, 10, 0.98));
+    }
+
+    .project-preview-closed-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.35;
+      max-width: 280px;
+    }
+
+    .project-thumb-169 .project-preview-closed-note {
+      font-size: 9.5px;
+      line-height: 1.2;
+    }
+
+    .project-live-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050506;
+    }
+
+    .project-live-iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 200%;
+      transform: scale(0.5);
+      transform-origin: 0 0;
+      border: 0;
+      pointer-events: none !important;
+      user-select: none !important;
+      background: #050506;
+    }
+
+    .project-thumb-169 .project-live-iframe {
+      width: 600%;
+      height: 600%;
+      transform: scale(0.166667);
+    }
+
+    .project-live-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+
+    .project-live-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      cursor: default;
+    }
+
+    .project-live-tag {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      z-index: 3;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 2px;
+      background: rgba(8, 8, 10, 0.88);
+      border: 1px solid rgba(229, 169, 60, 0.42);
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .project-thumb-169 .project-live-tag {
+      display: none;
+    }
+
+    .project-live-telemetry {
+      width: 100%;
+      height: 100%;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      background: #08080a;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-soft);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .project-thumb-169 .project-live-telemetry {
+      padding: 4px 6px;
+      font-size: 8px;
+      gap: 2px;
+    }
+
+    .project-live-unavailable {
+      width: 100%;
+      height: 100%;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.35;
+      background: rgba(12, 12, 14, 0.96);
+    }
+
+    .project-thumb-169 .project-live-unavailable {
+      padding: 4px 6px;
+      font-size: 9px;
+    }
+
+    .project-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+
+    .project-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tech-mini { font-size: 11px; color: var(--text-soft); }
+
+    .open-project-btn {
+      position: relative;
+      isolation: isolate;
+      padding: 6px 17px;
+      min-height: 32px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      background: linear-gradient(135deg, #f5c451, #cf8d24);
+      color: #f4f3ef;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .open-project-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: linear-gradient(135deg, rgba(28, 22, 10, 0.96), rgba(16, 14, 10, 0.96));
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .open-project-btn:hover {
+      background: var(--gold-bright);
+      color: #fff;
+    }
+
+    .open-project-btn:hover::before {
+      background: linear-gradient(135deg, rgba(64, 48, 16, 0.96), rgba(38, 28, 10, 0.96));
+    }
+
+    .project-status-note {
+      font-size: 0.73rem;
+      color: #fca5a5;
+      line-height: 1.35;
+    }
+
+    /* ================= ONGLET 5 : MON CV ================= */
+    .cv-container {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid rgba(229, 169, 60, 0.3);
+      border-radius: 2px;
+      padding: clamp(18px, 2.5vw, 26px);
+      backdrop-filter: blur(18px);
+    }
+
+    .cv-container::-webkit-scrollbar { display: none; }
+
+    .cv-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .cv-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 20px;
+      align-content: start;
+    }
+
+    @media (max-width: 860px) { .cv-grid { grid-template-columns: 1fr; } }
+
+    .cv-block-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .cv-entry {
+      background: rgba(9, 9, 11, 0.76);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+    }
+
+    .cv-passions-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .cv-passion-item {
+      background: rgba(229, 169, 60, 0.08);
+      border: 1px solid rgba(229, 169, 60, 0.28);
+      border-radius: 2px;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      color: var(--ivory);
+      line-height: 1.4;
+    }
+
+    .cv-entry-date { font-family: var(--font-mono); font-size: 11px; color: var(--gold); margin-bottom: 3px; font-weight: 600; }
+    .cv-entry h4 { font-family: var(--font-display); font-size: 0.95rem; margin-bottom: 4px; color: var(--ivory); }
+    .cv-entry p { font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+
+    /* ================= ONGLET 6 : COORDONNÉES ================= */
+    .coords-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .coords-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) { .coords-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .coords-grid { grid-template-columns: 1fr; } }
+
+    .coord-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+    }
+
+    .coord-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gold); margin-bottom: 8px; }
+    .coord-value { font-size: 1rem; font-weight: 700; color: var(--text); word-break: break-word; }
+    .coord-sub { margin-top: 6px; font-size: 0.82rem; color: var(--muted); line-height: 1.4; word-break: break-word; }
+
+    .email-cta-box {
+      background: var(--surface);
+      border: 1px solid rgba(229, 169, 60, 0.38);
+      border-radius: 2px;
+      padding: clamp(20px, 3vw, 30px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      position: relative;
+      flex-shrink: 0;
+      text-align: center;
+      padding: 10px 18px;
+      border-top: none;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      background: linear-gradient(0deg, rgba(5, 5, 6, 0.78) 0%, rgba(5, 5, 6, 0) 100%);
+    }
+
+    footer::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(229, 169, 60, 0.34), transparent);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viz"></canvas>
+  <div class="bg-overlay"></div>
+
+  <!-- PRÉ-ACCUEIL : AUCUN BOUTON, UNIQUEMENT LA PAGE -->
+  <div id="splashScreen" tabindex="0" aria-label="Cliquer sur la page pour ouvrir mon portfolio">
+    <div class="splash-kicker" id="splashKicker">identite.prenom identite.nom • Portfolio Professionnel</div>
+    <h1 class="splash-title" id="splashTitle">PORTFOLIO<br />&amp; PROJETS.</h1>
+    <p class="splash-sub">
+      Parcours professionnel, compétences techniques, réalisations concrètes et informations personnelles.
+    </p>
+    <p class="splash-instruction">Cliquer sur la page pour ouvrir mon portfolio</p>
+  </div>
+
+  <!-- APPLICATION PLEIN ÉCRAN À ONGLETS COMPLETS -->
+  <div id="portfolioApp">
+    <header class="navbar">
+      <div class="nav-inner">
+        <div class="brand" id="brandHomeBtn">identite.prenom identite.nom</div>
+
+        <button id="toggleAudioBtn" class="audio-pill">
+          <span id="audioDot" class="dot-pulse"></span>
+          <span id="audioBtnText">Audio ON • 128 BPM</span>
+        </button>
+
+        <button id="mobileMenuBtn" class="mobile-menu-btn" aria-expanded="false" aria-label="Ouvrir le menu">
+          ☰ Menu
+        </button>
+
+        <!-- Tous les onglets (dont "Quitter" tout à droite) sont gérés par TabManager -->
+        <nav class="tab-nav" id="tabNav"></nav>
+      </div>
+    </header>
+
+    <main id="tabViews">
+      <!-- ONGLET 1 : ACCUEIL -->
+      <section class="tab-page" data-tab="accueil" data-label="Accueil">
+        <div class="hero">
+          <div>
+            <div class="section-kicker" id="heroKicker">identite.prenom identite.nom • Projets &amp; Parcours Professionnel</div>
+            <h1>Des bases solides jusqu'à l'architecture.<br /><span class="gradient-text">Je prouve ma valeur par la qualité.</span></h1>
+            <p>
+              Développeur polyvalent et rigoureux. De la simple variable jusqu'aux systèmes orientés objet, des interfaces responsives multi-écrans jusqu'au pilotage intelligent de l'IA : je construis des applications fiables, accessibles et pensées pour durer.
+            </p>
+            <div class="hero-actions">
+              <button class="btn-primary" data-goto-tab="competences">Stack &amp; Responsivité</button>
+              <button class="btn-secondary" data-goto-tab="projets">Prévisualiser mes projets</button>
+              <button class="btn-secondary" data-goto-tab="cv">Mon CV (PDF)</button>
+            </div>
+          </div>
+
+          <aside class="engine-card">
+            <div class="engine-header">
+              <span class="section-kicker" style="margin:0;">LIVE AUDIO ENGINE (POO)</span>
+              <span style="font-size:12px; color:#e5a93c; font-weight:700; font-family:var(--font-mono);">128 BPM</span>
+            </div>
+            <div class="engine-section" id="sectionLabel">EN ATTENTE DU DÉMARRAGE...</div>
+            <div class="engine-meta" id="metaLabel">BAR 01 / 28 • STEP 01 • 128 BPM</div>
+            <div class="layers-grid" id="layerPills"></div>
+          </aside>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num">Var → Procédure → POO</div>
+            <div class="stat-label">Maîtrise complète de la progression logique et de l'architecture logicielle</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">Responsive Multi-Écrans</div>
+            <div class="stat-label">Mobile-First, CSS Grid, typographie fluide et ergonomie tactile soignée</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">Accessible &amp; Engagé</div>
+            <div class="stat-label">Prêt à intégrer votre société même à moindre coût pour prouver sur le terrain</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 2 : VISION & MARCHÉ -->
+      <section class="tab-page" data-tab="philosophie" data-label="Vision & Marché">
+        <div class="tab-header-row">
+          <div>
+            <div class="section-kicker">Actualité • Recrutement • IA &amp; Qualité</div>
+            <h2 class="section-title">Ni l'ancienneté affichée, ni l'IA seule : <span class="gradient-text">la qualité et la méthode font la différence.</span></h2>
+          </div>
+        </div>
+
+        <div class="manifesto-box">
+          <div class="market-callout">
+            <h3>La réalité du marché actuel : l'exigence d'ancienneté passe souvent à côté de l'essentiel</h3>
+            <p>
+              Beaucoup d'entreprises ne cherchent que des profils avec de longues années d'ancienneté sur le papier, en pensant que le « type » de parcours garantit le résultat. Pourtant, l'expérience brute ne fait pas tout : un développeur rigoureux qui comprend les fondations et s'améliore sans cesse livre souvent bien plus proprement.
+            </p>
+            <p style="margin-bottom:0;">
+              <strong>Mon engagement concret :</strong> prouvez-moi votre besoin, je vous prouve ma valeur. Même au tarif le plus accessible (le moins cher pour démarrer), je suis prêt à rejoindre votre société, m'investir à fond et livrer un travail fiable, responsive et sécurisé.
+            </p>
+          </div>
+
+          <div class="manifesto-grid">
+            <div class="manifesto-card">
+              <h3>01. Quelle IA choisir ?</h3>
+              <p>Ce n'est pas d'utiliser l'IA qui fait l'écart, mais de choisir le bon modèle selon le problème : architecture, rapidité, analyse ou relecture.</p>
+            </div>
+            <div class="manifesto-card">
+              <h3>02. La manière de la guider</h3>
+              <p>Poser l'architecture d'abord, imposer des contraintes de sécurité et de POO, puis relire et corriger chaque ligne plutôt que copier aveuglément.</p>
+            </div>
+            <div class="manifesto-card">
+              <h3>03. La qualité avant la vitesse</h3>
+              <p>Lisibilité, sécurité, adaptation mobile/desktop et maintenabilité : un code pensé pour durer coûte toujours moins cher à l'entreprise.</p>
+            </div>
+          </div>
+
+          <div class="quote-spotlight">
+            <div class="quote-text" id="featuredQuote">
+              "L'IA est un miroir amplificateur : donne-lui du flou, elle te rendra du bruit ; donne-lui une vision, elle te construira une cathédrale."
+            </div>
+            <button id="nextQuoteBtn" class="btn-secondary">Nouvelle réflexion ↻</button>
+          </div>
+
+          <div class="quotes-wall" id="quotesWall"></div>
+        </div>
+      </section>
+
+      <!-- ONGLET 3 : STACK, RESPONSIVITÉ & SAVOIR-FAIRE -->
+      <section class="tab-page" data-tab="competences" data-label="Stack & Savoir-Faire">
+        <div class="tab-header-row">
+          <div>
+            <div class="section-kicker">Des fondations jusqu'à l'architecture adaptative</div>
+            <h2 class="section-title">Stack, Responsivité &amp; <span class="gradient-text">Tout ce que je sais faire</span></h2>
+          </div>
+          <div class="responsive-live-banner">
+            <span style="font-size:0.82rem; font-weight:700; font-family:var(--font-mono);" id="responsiveStatusText">Détection...</span>
+            <div class="device-badges">
+              <span class="device-chip" data-vp-chip="mobile">Mobile</span>
+              <span class="device-chip" data-vp-chip="tablet">Tablette</span>
+              <span class="device-chip" data-vp-chip="desktop">Desktop</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="evolution-grid">
+          <div class="evo-card">
+            <div class="evo-step">Étape 1 • Bases (Débutant)</div>
+            <h3>Variables, Types &amp; Logique (var / let / const)</h3>
+            <p>Comprendre la mémoire, les conditions, les boucles et la logique claire (ex. calcul de panier : prix, quantité, remise).</p>
+          </div>
+          <div class="evo-card">
+            <div class="evo-step">Étape 2 • Procédural</div>
+            <h3>Fonctions réutilisables &amp; Découpage</h3>
+            <p>Structurer le script en fonctions dédiées et prévisibles : <em>calculerSousTotal()</em>, <em>appliquerRemise()</em>, <em>valider()</em>.</p>
+          </div>
+          <div class="evo-card">
+            <div class="evo-step">Étape 3 • Orienté Objet (POO)</div>
+            <h3>Classes, Encapsulation &amp; Architecture</h3>
+            <p>Modéliser des entités autonomes (<em>TabManager</em>, <em>AudioEngine</em>, <em>ResponsiveMonitor</em>) testables et évolutives.</p>
+          </div>
+        </div>
+
+        <div class="domains-grid">
+          <div class="skill-card">
+            <h3>Responsivité Multi-Écrans</h3>
+            <div class="skill-list">
+              <div class="skill-row"><span>Mobile-First &amp; Breakpoints</span><span class="skill-level">Systématique</span></div>
+              <div class="skill-row"><span>CSS Grid, Flexbox &amp; 0 débordement</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Typographie fluide (clamp)</span><span class="skill-level">Soigné</span></div>
+              <div class="skill-row"><span>SVG vectoriel &amp; Canvas HiDPI</span><span class="skill-level">Avancé</span></div>
+            </div>
+          </div>
+
+          <div class="skill-card">
+            <h3>Bases de Données</h3>
+            <div class="skill-list">
+              <div class="skill-row"><span>Modélisation &amp; Clés relationnelles</span><span class="skill-level">Solide</span></div>
+              <div class="skill-row"><span>SQL (CRUD, Jointures, Index)</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>PostgreSQL / MySQL / Redis</span><span class="skill-level">Opérationnel</span></div>
+              <div class="skill-row"><span>Intégrité &amp; requêtes optimisées</span><span class="skill-level">Prioritaire</span></div>
+            </div>
+          </div>
+
+          <div class="skill-card">
+            <h3>Sécurité &amp; Fiabilité</h3>
+            <div class="skill-list">
+              <div class="skill-row"><span>Validation stricte des entrées</span><span class="skill-level">Systématique</span></div>
+              <div class="skill-row"><span>Anti-XSS, SQLi &amp; CSRF</span><span class="skill-level">Intégré</span></div>
+              <div class="skill-row"><span>Hashage, Tokens &amp; Rôles</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Gestion propre des secrets</span><span class="skill-level">Rigoureux</span></div>
+            </div>
+          </div>
+
+          <div class="skill-card">
+            <h3>Innovation &amp; Amélioration Continue</h3>
+            <div class="skill-list">
+              <div class="skill-row"><span>Refactoring &amp; Clean Code</span><span class="skill-level">Quotidien</span></div>
+              <div class="skill-row"><span>JS/TS, React, Node, Python</span><span class="skill-level">Polyvalent</span></div>
+              <div class="skill-row"><span>Orchestration Multi-IA</span><span class="skill-level">Innovant</span></div>
+              <div class="skill-row"><span>Tests, Git &amp; Documentation</span><span class="skill-level">Engagé</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="more-banner">
+          <h3 class="gradient-text">…et bien plus encore !</h3>
+          <p>
+            Automatisation, scripts système, Docker, déploiement continu, intégration d'APIs, accessibilité, résolution de bugs complexes et apprentissage rapide de toute nouvelle technologie utile à votre société.
+          </p>
+        </div>
+      </section>
+
+      <!-- ONGLET 4 : MES PROJETS -->
+      <section class="tab-page" data-tab="projets" data-label="Mes Projets">
+        <div class="tab-header-row">
+          <div>
+            <div class="section-kicker">Réalisations &amp; Aperçu Temps Réel 16:9</div>
+            <h2 class="section-title">Mes <span class="gradient-text">Projets</span></h2>
+          </div>
+          <div class="projects-toolbar" id="projectsToolbar">
+            <div class="project-search-combo">
+              <div class="project-search-wrap">
+                <input
+                  type="search"
+                  id="projectSearchInput"
+                  class="project-search-input"
+                  placeholder="Rechercher un projet, une techno, un domaine…"
+                  aria-label="Rechercher un projet"
+                />
+                <button type="button" id="projectSearchClear" class="project-search-clear" aria-label="Effacer la recherche">✕</button>
+              </div>
+              <button
+                type="button"
+                id="projectFilterTrigger"
+                class="filter-trigger-btn"
+                aria-expanded="false"
+                aria-controls="projectFilters"
+                title="Filtrer par domaine"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
+                <span>Filtrer</span>
+                <span class="filter-trigger-badge" id="projectFilterBadge">Tous</span>
+              </button>
+            </div>
+            <div class="filter-dropdown" id="projectFilters" role="menu" hidden>
+              <button type="button" class="filter-btn active" data-filter="all" role="menuitemradio" aria-checked="true">Tous</button>
+              <button type="button" class="filter-btn" data-filter="audio" role="menuitemradio" aria-checked="false">Audio &amp; Creative</button>
+              <button type="button" class="filter-btn" data-filter="ia" role="menuitemradio" aria-checked="false">IA &amp; Orchestration</button>
+              <button type="button" class="filter-btn" data-filter="fullstack" role="menuitemradio" aria-checked="false">Full-Stack &amp; Sécurité</button>
+              <button type="button" class="filter-btn" data-filter="data" role="menuitemradio" aria-checked="false">Data &amp; Architecture</button>
+              <button type="button" class="filter-btn" data-filter="mobile" role="menuitemradio" aria-checked="false">Responsive &amp; Perf</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="projects-mode-view active" id="projectsCompactView">
+          <div class="projects-stage-wrap" id="projectsStageWrap">
+            <div class="projects-viewport" id="projectsViewport">
+              <div class="projects-track" id="projectsGrid"></div>
+            </div>
+          </div>
+
+          <aside class="projects-orbital-dock" id="projProgressTrack" aria-label="Cadran de position des projets"></aside>
+        </div>
+
+        <div class="projects-mode-view" id="projectLargeView" aria-label="Vue en grand du projet">
+          <div class="project-large-topbar">
+            <button type="button" class="large-back-btn" id="largeBackBtn">← Retour</button>
+            <div class="project-large-nav">
+              <button type="button" class="proj-step-btn" id="largePrevBtn">← Précédent</button>
+              <span class="project-large-counter" id="largeCounter">01 / 12</span>
+              <button type="button" class="proj-step-btn" id="largeNextBtn">Suivant →</button>
+            </div>
+          </div>
+          <div id="largeProjectContainer" style="flex:1; min-height:0; display:flex;"></div>
+        </div>
+      </section>
+
+      <!-- ONGLET 5 : MON CV -->
+      <section class="tab-page" data-tab="cv" data-label="Mon CV">
+        <div class="tab-header-row">
+          <div>
+            <div class="section-kicker">Parcours &amp; Curriculum Vitae</div>
+            <h2 class="section-title">Mon <span class="gradient-text">CV</span></h2>
+          </div>
+          <button id="downloadCvBtn" class="btn-primary">⬇ Télécharger mon CV en PDF</button>
+        </div>
+
+        <div class="cv-container">
+          <div class="cv-header-bar">
+            <div>
+              <h3 id="cvFullNameTitle" style="font-size:1.22rem; margin-bottom:4px;">identite.prenom identite.nom</h3>
+              <p id="cvSubMeta" style="color:var(--muted); font-size:0.9rem;">
+                coordonnees.email • coordonnees.telephone • adresse.ville, adresse.pays
+              </p>
+            </div>
+          </div>
+
+          <div class="cv-grid">
+            <div>
+              <div class="cv-block-title">Parcours &amp; Réalisations</div>
+              <div class="cv-entry">
+                <div class="cv-entry-date">2024 — Présent</div>
+                <h4>Développeur Créatif &amp; Architecte Applicatif</h4>
+                <p>Applications web responsives, moteurs audio Web Audio API, interfaces multi-onglets en POO et intégration raisonnée de l'IA.</p>
+              </div>
+              <div id="cvDiplomesContainer"></div>
+            </div>
+
+            <div>
+              <div class="cv-block-title">Valeurs &amp; Atouts pour votre Société</div>
+              <div class="cv-entry">
+                <div class="cv-entry-date">Qualité &amp; Engagement</div>
+                <h4>Prouver sur le terrain plutôt que sur le papier</h4>
+                <p>Prêt à intégrer une équipe même à coût réduit pour démontrer rapidement fiabilité, autonomie et qualité du code.</p>
+              </div>
+              <div class="cv-entry">
+                <div class="cv-entry-date">Sécurité &amp; Données</div>
+                <h4>Applications saines dès la conception</h4>
+                <p>Validation des entrées, requêtes préparées, protection contre les failles courantes et intégrité des bases de données.</p>
+              </div>
+              <div class="cv-entry">
+                <div class="cv-entry-date">Mobilité &amp; Langues</div>
+                <h4 id="cvLanguesTitle">Français &amp; Anglais Technique</h4>
+                <p id="cvMobilityText">mobilite.lieuxDisponibles • mobilite.villes • mobilite.departements • mobilite.regions • mobilite.distanceMaxKm • mobilite.modesDisponibles</p>
+              </div>
+              <div id="cvPassionsContainer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 6 : COORDONNÉES -->
+      <section class="tab-page" data-tab="coordonnees" data-label="Coordonnées">
+        <div class="tab-header-row">
+          <div>
+            <div class="section-kicker">Prendre contact</div>
+            <h2 class="section-title">Mes <span class="gradient-text">Coordonnées</span></h2>
+          </div>
+        </div>
+
+        <div class="coords-layout">
+          <div class="coords-grid">
+            <div class="coord-card">
+              <div class="coord-label" id="coordIdentityLabel">Identité</div>
+              <div class="coord-value" id="myIdentityText">identite.prenom identite.nom</div>
+              <div class="coord-sub" id="myIdentitySub">identite.dateNaissance • identite.nationalites</div>
+            </div>
+            <div class="coord-card">
+              <div class="coord-label">Adresse Email</div>
+              <div class="coord-value" id="myEmailText">coordonnees.email</div>
+            </div>
+            <div class="coord-card">
+              <div class="coord-label">Téléphone</div>
+              <div class="coord-value" id="myPhoneText">coordonnees.telephone</div>
+            </div>
+            <div class="coord-card">
+              <div class="coord-label">Adresse &amp; Mobilité</div>
+              <div class="coord-value" id="myLocationText">adresse.adresse, adresse.complement, adresse.codePostal adresse.ville, adresse.pays</div>
+              <div class="coord-sub" id="myMobilitySub">mobilite.lieuxDisponibles • mobilite.villes • mobilite.departements • mobilite.regions • mobilite.distanceMaxKm • mobilite.modesDisponibles</div>
+            </div>
+          </div>
+
+          <div class="email-cta-box">
+            <div>
+              <h3 style="font-size:1.2rem; margin-bottom:6px;">Vous recrutez ou cherchez un développeur fiable et motivé ?</h3>
+              <p style="color:var(--muted); font-size:0.94rem;">
+                Cliquez directement sur le bouton pour ouvrir votre messagerie et m'envoyer un email. Je suis prêt à vous prouver ma qualité sur un vrai projet.
+              </p>
+            </div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <a id="emailMailtoLink" href="mailto:coordonnees.email?subject=Prise%20de%20contact%20depuis%20mon%20Portfolio" class="btn-primary">
+                ✉ M'envoyer un email
+              </a>
+              <button id="copyEmailBtn" class="btn-secondary">Copier l'email</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="projects-orbital-dock global-orbital-scroll" id="globalOrbitalScroll" aria-label="Indicateur orbital de défilement"></aside>
+
+    <footer id="portfolioFooter">
+      identite.nom identite.prenom • Tout droit réservé
+    </footer>
+  </div>
+
+  <!-- CHARGEMENT DES FICHIERS PERSONNELS SANS LOCALHOST (SCRIPTS CLASSIQUES) -->
+  <!-- Si les fichiers sont absents ou illisibles, le portfolio continue normalement avec ses valeurs par défaut -->
+  <script src="./Classe_InformationsPersonnelles.js"></script>
+  <script src="./Modele_InformationsPersonnelles.js"></script>
+
+  <script>
+    /**
+     * ============================================================================
+     * 0. LECTURE SÉCURISÉE DES INFORMATIONS PERSONNELLES (AVEC REPLI AUTOMATIQUE)
+     * ============================================================================
+     */
+    class PersonalInfoProvider {
+      static VARIABLE_DEFAULTS = {
+        identite: {
+          prenom: "identite.prenom",
+          nom: "identite.nom",
+          dateNaissance: "identite.dateNaissance",
+          nationalites: "identite.nationalites"
+        },
+        coordonnees: {
+          email: "coordonnees.email",
+          telephone: "coordonnees.telephone"
+        },
+        adresse: {
+          adresse: "adresse.adresse",
+          complement: "adresse.complement",
+          codePostal: "adresse.codePostal",
+          ville: "adresse.ville",
+          pays: "adresse.pays"
+        },
+        mobilite: {
+          lieuxDisponibles: "mobilite.lieuxDisponibles",
+          villes: "mobilite.villes",
+          departements: "mobilite.departements",
+          regions: "mobilite.regions",
+          distanceMaxKm: "mobilite.distanceMaxKm",
+          modesDisponibles: "mobilite.modesDisponibles"
+        },
+        diplomes: {
+          liste: "diplomes.liste"
+        },
+        passions: {
+          liste: "passions.liste"
+        }
+      };
+
+      constructor() {
+        const raw = this.#readRawSafely();
+        this.loadedFromExternalFile = raw.loaded;
+
+        // Priorité absolue aux valeurs lues depuis les fichiers personnels lorsqu'elles existent
+        this.identite = {
+          prenom: this.#str(raw.identite?.prenom),
+          nom: this.#str(raw.identite?.nom),
+          dateNaissance: this.#str(raw.identite?.dateNaissance),
+          nationalites: this.#arr(raw.identite?.nationalites)
+        };
+
+        this.coordonnees = {
+          email: this.#str(raw.coordonnees?.email),
+          telephone: this.#str(raw.coordonnees?.telephone)
+        };
+
+        this.adresse = {
+          adresse: this.#str(raw.adresse?.adresse),
+          complement: this.#str(raw.adresse?.complement),
+          codePostal: this.#str(raw.adresse?.codePostal),
+          ville: this.#str(raw.adresse?.ville),
+          pays: this.#str(raw.adresse?.pays)
+        };
+
+        this.mobilite = {
+          lieuxDisponibles: this.#arr(raw.mobilite?.lieuxDisponibles),
+          villes: this.#arr(raw.mobilite?.villes),
+          departements: this.#arr(raw.mobilite?.departements),
+          regions: this.#arr(raw.mobilite?.regions),
+          distanceMaxKm: this.#num(raw.mobilite?.distanceMaxKm),
+          modesDisponibles: this.#arr(raw.mobilite?.modesDisponibles)
+        };
+
+        this.diplomes = {
+          liste: this.#arr(raw.diplomes?.liste)
+        };
+
+        this.passions = {
+          liste: this.#arr(raw.passions?.liste)
+        };
+      }
+
+      #readRawSafely() {
+        try {
+          const scope = typeof globalThis !== "undefined" ? globalThis : window;
+          const pack = scope.PortfolioInfos || {};
+
+          const idObj = pack.identite || (typeof identite !== "undefined" ? identite : null);
+          const coordObj = pack.coordonnees || (typeof coordonnees !== "undefined" ? coordonnees : null);
+          const adrObj = pack.adresse || (typeof adresse !== "undefined" ? adresse : null);
+          const mobObj = pack.mobilite || (typeof mobilite !== "undefined" ? mobilite : null);
+          const dipObj = pack.diplomes || (typeof diplomes !== "undefined" ? diplomes : null);
+          const passObj = pack.passions || (typeof passions !== "undefined" ? passions : null);
+
+          const loaded = Boolean(idObj || coordObj || adrObj || mobObj || dipObj || passObj);
+          return {
+            loaded,
+            identite: idObj,
+            coordonnees: coordObj,
+            adresse: adrObj,
+            mobilite: mobObj,
+            diplomes: dipObj,
+            passions: passObj
+          };
+        } catch {
+          return { loaded: false };
+        }
+      }
+
+      #str(value) {
+        return typeof value === "string" && value.trim().length > 0 ? value.trim() : "";
+      }
+
+      #arr(value) {
+        if (!Array.isArray(value)) return [];
+        return value.filter((item) => {
+          if (item === null || item === undefined) return false;
+          if (typeof item === "string") return item.trim().length > 0;
+          return typeof item === "object";
+        });
+      }
+
+      #num(value) {
+        return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+      }
+
+      getFullName() {
+        const prenom = this.identite.prenom || PersonalInfoProvider.VARIABLE_DEFAULTS.identite.prenom;
+        const nom = this.identite.nom || PersonalInfoProvider.VARIABLE_DEFAULTS.identite.nom;
+        if (this.identite.prenom && this.identite.nom) {
+          return `${this.identite.prenom} ${this.identite.nom}`;
+        }
+        if (this.identite.prenom || this.identite.nom) {
+          return [this.identite.prenom, this.identite.nom].filter(Boolean).join(" ");
+        }
+        return `${prenom} ${nom}`;
+      }
+
+      getLastFirstName() {
+        const nom = this.identite.nom || PersonalInfoProvider.VARIABLE_DEFAULTS.identite.nom;
+        const prenom = this.identite.prenom || PersonalInfoProvider.VARIABLE_DEFAULTS.identite.prenom;
+        if (this.identite.nom && this.identite.prenom) {
+          return `${this.identite.nom} ${this.identite.prenom}`;
+        }
+        if (this.identite.nom || this.identite.prenom) {
+          return [this.identite.nom, this.identite.prenom].filter(Boolean).join(" ");
+        }
+        return `${nom} ${prenom}`;
+      }
+
+      getDateNaissance() {
+        return this.identite.dateNaissance || PersonalInfoProvider.VARIABLE_DEFAULTS.identite.dateNaissance;
+      }
+
+      getNationalitesText() {
+        return this.identite.nationalites.length > 0
+          ? this.identite.nationalites.join(", ")
+          : PersonalInfoProvider.VARIABLE_DEFAULTS.identite.nationalites;
+      }
+
+      getEmail() {
+        return this.coordonnees.email || PersonalInfoProvider.VARIABLE_DEFAULTS.coordonnees.email;
+      }
+
+      getTelephone() {
+        return this.coordonnees.telephone || PersonalInfoProvider.VARIABLE_DEFAULTS.coordonnees.telephone;
+      }
+
+      getFormattedAddress() {
+        const hasAnyAddress = Boolean(
+          this.adresse.adresse ||
+          this.adresse.complement ||
+          this.adresse.codePostal ||
+          this.adresse.ville ||
+          this.adresse.pays
+        );
+        if (!hasAnyAddress) {
+          const d = PersonalInfoProvider.VARIABLE_DEFAULTS.adresse;
+          return `${d.adresse}, ${d.complement}, ${d.codePostal} ${d.ville}, ${d.pays}`;
+        }
+        const cpVille = [
+          this.adresse.codePostal || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.codePostal,
+          this.adresse.ville || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.ville
+        ].join(" ");
+        return [
+          this.adresse.adresse || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.adresse,
+          this.adresse.complement || null,
+          cpVille,
+          this.adresse.pays || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.pays
+        ].filter(Boolean).join(", ");
+      }
+
+      getShortLocation() {
+        if (!this.adresse.ville && !this.adresse.pays) {
+          return `${PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.ville}, ${PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.pays}`;
+        }
+        return [
+          this.adresse.ville || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.ville,
+          this.adresse.pays || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.pays
+        ].join(", ");
+      }
+
+      getMobilityDetails() {
+        const hasAnyMobility = Boolean(
+          this.mobilite.lieuxDisponibles.length ||
+          this.mobilite.villes.length ||
+          this.mobilite.departements.length ||
+          this.mobilite.regions.length ||
+          this.mobilite.distanceMaxKm > 0 ||
+          this.mobilite.modesDisponibles.length
+        );
+
+        if (!hasAnyMobility) {
+          const m = PersonalInfoProvider.VARIABLE_DEFAULTS.mobilite;
+          return `${m.lieuxDisponibles} • ${m.villes} • ${m.departements} • ${m.regions} • ${m.distanceMaxKm} • ${m.modesDisponibles}`;
+        }
+
+        const parts = [];
+        if (this.mobilite.lieuxDisponibles.length > 0) {
+          parts.push(this.mobilite.lieuxDisponibles.join(" / "));
+        }
+        if (this.mobilite.villes.length > 0) {
+          parts.push(`Villes : ${this.mobilite.villes.join(", ")}`);
+        }
+        if (this.mobilite.departements.length > 0) {
+          parts.push(`Dép. : ${this.mobilite.departements.join(", ")}`);
+        }
+        if (this.mobilite.regions.length > 0) {
+          parts.push(`Régions : ${this.mobilite.regions.join(", ")}`);
+        }
+        if (this.mobilite.distanceMaxKm > 0) {
+          parts.push(`Rayon max : ${this.mobilite.distanceMaxKm} km`);
+        }
+        if (this.mobilite.modesDisponibles.length > 0) {
+          parts.push(`Modes : ${this.mobilite.modesDisponibles.join(", ")}`);
+        }
+        return parts.join(" • ");
+      }
+
+      getDiplomesNormalized() {
+        if (this.diplomes.liste.length === 0) {
+          return [{
+            titre: PersonalInfoProvider.VARIABLE_DEFAULTS.diplomes.liste,
+            details: "",
+            annee: "diplomes.liste"
+          }];
+        }
+
+        const parsed = this.diplomes.liste
+          .map((item) => {
+            if (typeof item === "string") {
+              return { titre: item.trim(), details: "", annee: "Diplôme" };
+            }
+            if (item && typeof item === "object") {
+              const titre = this.#str(item.titre || item.intitule || item.nom || item.diplome);
+              const details = this.#str(item.etablissement || item.ecole || item.organisme || item.specialite || item.description);
+              const annee = this.#str(String(item.annee || item.date || "")) || "Diplôme";
+              if (!titre) return null;
+              return { titre, details, annee };
+            }
+            return null;
+          })
+          .filter(Boolean);
+
+        return parsed.length > 0 ? parsed : [{
+          titre: PersonalInfoProvider.VARIABLE_DEFAULTS.diplomes.liste,
+          details: "",
+          annee: "diplomes.liste"
+        }];
+      }
+
+      getPassionsNormalized() {
+        if (this.passions.liste.length === 0) {
+          return [PersonalInfoProvider.VARIABLE_DEFAULTS.passions.liste];
+        }
+
+        const parsed = this.passions.liste
+          .map((item) => {
+            if (typeof item === "string") return item.trim();
+            if (item && typeof item === "object") {
+              return this.#str(item.titre || item.nom || item.label || item.description);
+            }
+            return "";
+          })
+          .filter(Boolean);
+
+        return parsed.length > 0 ? parsed : [PersonalInfoProvider.VARIABLE_DEFAULTS.passions.liste];
+      }
+
+      static escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 1. GESTIONNAIRE D'ONGLETS COMPLETS EN POO (AVEC ONGLETS D'ACTION À DROITE)
+     * ============================================================================
+     */
+    class TabManager {
+      constructor({ navEl, viewsEl, mobileBtnEl, defaultTabId }) {
+        this.navEl = navEl;
+        this.viewsEl = viewsEl;
+        this.mobileBtnEl = mobileBtnEl;
+        this.defaultTabId = defaultTabId;
+        this.tabs = new Map();
+        this.actionTabs = [];
+        this.activeId = null;
+
+        this.#discoverStaticTabs();
+        this.#bindMobileMenu();
+      }
+
+      #discoverStaticTabs() {
+        const sections = this.viewsEl.querySelectorAll(".tab-page[data-tab]");
+        sections.forEach((section) => {
+          const id = section.dataset.tab;
+          const label = section.dataset.label || id;
+          this.tabs.set(id, { id, label, section, onEnter: null });
+        });
+        this.#renderNavButtons();
+      }
+
+      #bindMobileMenu() {
+        if (!this.mobileBtnEl) return;
+        this.mobileBtnEl.addEventListener("click", () => {
+          const isOpen = this.navEl.classList.toggle("mobile-open");
+          this.mobileBtnEl.setAttribute("aria-expanded", String(isOpen));
+          this.mobileBtnEl.textContent = isOpen ? "Fermer" : "☰ Menu";
+        });
+      }
+
+      #closeMobileMenu() {
+        if (!this.mobileBtnEl) return;
+        this.navEl.classList.remove("mobile-open");
+        this.mobileBtnEl.setAttribute("aria-expanded", "false");
+        this.mobileBtnEl.textContent = "☰ Menu";
+      }
+
+      // Ajouter un onglet de page complet en POO
+      registerDynamicTab({ id, label, html, onEnter = null }) {
+        const section = document.createElement("section");
+        section.className = "tab-page";
+        section.dataset.tab = id;
+        section.dataset.label = label;
+        section.innerHTML = html;
+        this.viewsEl.appendChild(section);
+
+        this.tabs.set(id, { id, label, section, onEnter });
+        this.#renderNavButtons();
+        return this;
+      }
+
+      // Ajouter un onglet d'action (ex: "Quitter" tout à droite)
+      registerActionTab({ id, label, alignRight = true, onClick }) {
+        this.actionTabs.push({ id, label, alignRight, onClick });
+        this.#renderNavButtons();
+        return this;
+      }
+
+      onTabEnter(id, callback) {
+        const tab = this.tabs.get(id);
+        if (tab) tab.onEnter = callback;
+        return this;
+      }
+
+      #renderNavButtons() {
+        this.navEl.innerHTML = "";
+
+        this.tabs.forEach((tab) => {
+          const btn = document.createElement("button");
+          btn.className = "tab-btn";
+          btn.type = "button";
+          btn.dataset.tabTarget = tab.id;
+          btn.textContent = tab.label;
+          btn.addEventListener("click", () => this.switchTo(tab.id));
+          this.navEl.appendChild(btn);
+        });
+
+        this.actionTabs.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.className = act.alignRight ? "tab-btn tab-btn-right" : "tab-btn";
+          btn.type = "button";
+          btn.id = `tabAction_${act.id}`;
+          btn.textContent = act.label;
+          btn.addEventListener("click", () => {
+            this.#closeMobileMenu();
+            if (typeof act.onClick === "function") act.onClick();
+          });
+          this.navEl.appendChild(btn);
+        });
+
+        if (this.activeId) this.#syncActiveClasses();
+      }
+
+      switchTo(id) {
+        if (!this.tabs.has(id)) return;
+        this.activeId = id;
+
+        this.tabs.forEach((tab, key) => {
+          const isActive = key === id;
+          tab.section.classList.toggle("active", isActive);
+          if (isActive && typeof tab.onEnter === "function") {
+            tab.onEnter(tab);
+          }
+        });
+
+        this.#syncActiveClasses();
+        this.#closeMobileMenu();
+        this.viewsEl.scrollTop = 0;
+        this.viewsEl.querySelectorAll(".cv-container, .project-large-card, .project-text-details-card").forEach((el) => {
+          el.scrollTop = 0;
+        });
+      }
+
+      #syncActiveClasses() {
+        this.navEl.querySelectorAll(".tab-btn[data-tab-target]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tabTarget === this.activeId);
+        });
+      }
+
+      init() {
+        const target = this.tabs.has(this.defaultTabId)
+          ? this.defaultTabId
+          : this.tabs.keys().next().value;
+        if (target) this.switchTo(target);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 1B. CADRAN ORBITAL DE DÉFILEMENT UNIVERSEL (POO)
+     * ============================================================================
+     */
+    class OrbitalDialRenderer {
+      static render(containerEl, { total, activeIndex = 0, labels = [], gradientId = "orbitalGrad" }) {
+        if (!containerEl) return;
+        const safeTotal = Math.max(1, total);
+        const cx = 40;
+        const cy = 40;
+        const r = 29;
+        const ptOnCircle = (deg) => {
+          const rad = ((deg - 90) * Math.PI) / 180;
+          return {
+            x: (cx + r * Math.cos(rad)).toFixed(2),
+            y: (cy + r * Math.sin(rad)).toFixed(2)
+          };
+        };
+
+        const sectorsHtml = Array.from({ length: safeTotal }, (_, idx) => {
+          const tip = labels[idx] ? `<title>${PersonalInfoProvider.escapeHtml(labels[idx])}</title>` : "";
+          const isActive = idx === activeIndex;
+
+          if (safeTotal === 1) {
+            return `
+              <circle
+                class="orbital-sector active"
+                cx="${cx}"
+                cy="${cy}"
+                r="${r}"
+                style="stroke: url(#${gradientId});"
+                data-step-page="0"
+                role="button"
+                tabindex="0"
+                aria-label="Position 1 sur 1"
+                aria-current="step"
+              >${tip}</circle>
+            `;
+          }
+
+          const span = 360 / safeTotal;
+          const gapDeg = Math.min(18, span * 0.28);
+          const startDeg = idx * span + gapDeg / 2;
+          const endDeg = (idx + 1) * span - gapDeg / 2;
+          const start = ptOnCircle(startDeg);
+          const end = ptOnCircle(endDeg);
+          const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+          const d = `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+
+          return `
+            <path
+              class="orbital-sector ${isActive ? "active" : ""}"
+              d="${d}"
+              style="${isActive ? `stroke: url(#${gradientId});` : ""}"
+              data-step-page="${idx}"
+              role="button"
+              tabindex="0"
+              aria-label="Position ${idx + 1} sur ${safeTotal}"
+              aria-current="${isActive ? "step" : "false"}"
+            >${tip}</path>
+          `;
+        }).join("");
+
+        containerEl.innerHTML = `
+          <svg class="orbital-dial-svg" viewBox="0 0 80 80" aria-hidden="false">
+            <defs>
+              <linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f4f3ef" />
+                <stop offset="50%" stop-color="#f5c451" />
+                <stop offset="100%" stop-color="#cf8d24" />
+              </linearGradient>
+            </defs>
+            ${sectorsHtml}
+            <g class="orbital-scroll-icon" data-orbital-cycle="true" role="button" tabindex="0" aria-label="Faire défiler">
+              <rect class="orbital-scroll-body" x="33.5" y="29" width="13" height="22" rx="6.5" fill="rgba(12, 12, 14, 0.92)" stroke="rgba(244, 243, 239, 0.78)" stroke-width="1.5"/>
+              <rect class="orbital-scroll-wheel" x="38.6" y="34" width="2.8" height="6" rx="1.4" fill="#e5a93c"/>
+              <circle cx="40" cy="44.5" r="1.15" fill="rgba(229, 169, 60, 0.85)"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      static setActive(containerEl, activeIndex, gradientId = "orbitalGrad") {
+        if (!containerEl) return;
+        containerEl.querySelectorAll(".orbital-sector").forEach((sector) => {
+          const idx = Number(sector.getAttribute("data-step-page"));
+          const isActive = idx === activeIndex;
+          sector.classList.toggle("active", isActive);
+          sector.style.stroke = isActive ? `url(#${gradientId})` : "";
+          sector.setAttribute("aria-current", isActive ? "step" : "false");
+        });
+      }
+    }
+
+    class GlobalOrbitalScrollManager {
+      constructor({ dockEl, viewsEl, isCompactProjectsActive }) {
+        this.dockEl = dockEl;
+        this.viewsEl = viewsEl;
+        this.isCompactProjectsActive = isCompactProjectsActive;
+        this.targetEl = null;
+        this.totalSteps = 0;
+        this.activeStep = 0;
+        this.rafPending = false;
+        this.lastStepAt = 0;
+        this.touchStartY = null;
+
+        this.#bindEvents();
+      }
+
+      #bindEvents() {
+        if (!this.dockEl || !this.viewsEl) return;
+
+        // Aucun défilement continu : molette, tactile et clavier basculent instantanément par blocs
+        this.viewsEl.addEventListener("wheel", (e) => {
+          if (this.isCompactProjectsActive && this.isCompactProjectsActive()) return;
+          if (!this.targetEl || this.totalSteps <= 1) return;
+          const absY = Math.abs(e.deltaY);
+          if (absY < 6) return;
+
+          e.preventDefault();
+          const now = Date.now();
+          if (now - this.lastStepAt < 220) return;
+          this.lastStepAt = now;
+          this.scrollToStep(this.activeStep + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: false, capture: true });
+
+        this.viewsEl.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches.length === 1) {
+            this.touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+
+        this.viewsEl.addEventListener("touchend", (e) => {
+          if (this.isCompactProjectsActive && this.isCompactProjectsActive()) return;
+          if (!this.targetEl || this.totalSteps <= 1 || this.touchStartY === null || !e.changedTouches || e.changedTouches.length === 0) return;
+          const dy = e.changedTouches[0].clientY - this.touchStartY;
+          this.touchStartY = null;
+          if (Math.abs(dy) < 36) return;
+          this.scrollToStep(this.activeStep + (dy < 0 ? 1 : -1));
+        }, { passive: true });
+
+        window.addEventListener("keydown", (e) => {
+          if (this.isCompactProjectsActive && this.isCompactProjectsActive()) return;
+          if (!this.targetEl || this.totalSteps <= 1) return;
+          const tag = document.activeElement ? document.activeElement.tagName : "";
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+          if (e.key === "ArrowDown" || e.key === "PageDown") {
+            e.preventDefault();
+            this.scrollToStep(this.activeStep + 1);
+          } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+            e.preventDefault();
+            this.scrollToStep(this.activeStep - 1);
+          }
+        });
+
+        this.dockEl.addEventListener("click", (e) => {
+          const sector = e.target.closest("[data-step-page]");
+          if (sector) {
+            this.scrollToStep(Number(sector.getAttribute("data-step-page")));
+            return;
+          }
+          const cycleBtn = e.target.closest("[data-orbital-cycle]");
+          if (cycleBtn) {
+            this.scrollToStep((this.activeStep + 1) % Math.max(1, this.totalSteps));
+          }
+        });
+
+        this.dockEl.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const sector = e.target.closest("[data-step-page]");
+          if (sector) {
+            e.preventDefault();
+            this.scrollToStep(Number(sector.getAttribute("data-step-page")));
+            return;
+          }
+          const cycleBtn = e.target.closest("[data-orbital-cycle]");
+          if (cycleBtn) {
+            e.preventDefault();
+            this.scrollToStep((this.activeStep + 1) % Math.max(1, this.totalSteps));
+          }
+        });
+
+        this.dockEl.addEventListener("wheel", (e) => {
+          if (!this.targetEl || this.totalSteps <= 1) return;
+          e.preventDefault();
+          const now = Date.now();
+          if (now - this.lastStepAt < 220) return;
+          this.lastStepAt = now;
+          this.scrollToStep(this.activeStep + (e.deltaY > 0 ? 1 : -1));
+        }, { passive: false });
+
+        window.addEventListener("resize", () => this.scheduleRefresh());
+        if (typeof ResizeObserver === "function") {
+          const ro = new ResizeObserver(() => this.scheduleRefresh());
+          ro.observe(this.viewsEl);
+        }
+        if (typeof MutationObserver === "function") {
+          const mo = new MutationObserver(() => this.scheduleRefresh());
+          mo.observe(this.viewsEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+        }
+      }
+
+      #resolveTarget() {
+        if (this.isCompactProjectsActive && this.isCompactProjectsActive()) {
+          return null;
+        }
+        const activeSection = this.viewsEl.querySelector(".tab-page.active");
+        if (!activeSection) return null;
+
+        const innerCandidates = activeSection.querySelectorAll(
+          ".cv-container, .project-large-card, .project-text-details-card"
+        );
+        for (const el of innerCandidates) {
+          if (el.offsetParent !== null && el.scrollHeight - el.clientHeight > 8) {
+            return el;
+          }
+        }
+
+        if (this.viewsEl.scrollHeight - this.viewsEl.clientHeight > 8) {
+          return this.viewsEl;
+        }
+
+        return null;
+      }
+
+      scrollToStep(stepIdx) {
+        if (!this.targetEl || this.totalSteps <= 1) return;
+        const maxScroll = Math.max(0, this.targetEl.scrollHeight - this.targetEl.clientHeight);
+        const clamped = Math.max(0, Math.min(this.totalSteps - 1, stepIdx));
+        const nextTop = clamped === 0
+          ? 0
+          : clamped === this.totalSteps - 1
+            ? maxScroll
+            : Math.round((clamped / (this.totalSteps - 1)) * maxScroll);
+        this.targetEl.scrollTop = nextTop;
+        this.activeStep = clamped;
+        OrbitalDialRenderer.setActive(this.dockEl, clamped, "globalOrbitalGrad");
+      }
+
+      scheduleRefresh() {
+        if (this.rafPending) return;
+        this.rafPending = true;
+        requestAnimationFrame(() => {
+          this.rafPending = false;
+          this.refresh();
+        });
+      }
+
+      refresh() {
+        const target = this.#resolveTarget();
+        if (!target) {
+          this.targetEl = null;
+          this.totalSteps = 0;
+          this.dockEl.classList.remove("visible");
+          return;
+        }
+
+        const maxScroll = Math.max(0, target.scrollHeight - target.clientHeight);
+        if (maxScroll <= 8) {
+          target.scrollTop = 0;
+          this.targetEl = null;
+          this.totalSteps = 0;
+          this.dockEl.classList.remove("visible");
+          return;
+        }
+
+        const stepUnit = Math.max(110, Math.round(target.clientHeight * 0.78));
+        const nextSteps = Math.max(2, Math.min(8, Math.ceil(maxScroll / stepUnit) + 1));
+        const ratio = Math.max(0, Math.min(1, target.scrollTop / maxScroll));
+        const nextActive = Math.min(nextSteps - 1, Math.round(ratio * (nextSteps - 1)));
+
+        const needsRebuild = this.targetEl !== target || this.totalSteps !== nextSteps;
+        this.targetEl = target;
+        this.totalSteps = nextSteps;
+        this.activeStep = nextActive;
+
+        if (needsRebuild) {
+          OrbitalDialRenderer.render(this.dockEl, {
+            total: nextSteps,
+            activeIndex: nextActive,
+            gradientId: "globalOrbitalGrad"
+          });
+        } else {
+          OrbitalDialRenderer.setActive(this.dockEl, nextActive, "globalOrbitalGrad");
+        }
+
+        this.dockEl.classList.add("visible");
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. MONITEUR DE RESPONSIVITÉ EN TEMPS RÉEL (POO)
+     * ============================================================================
+     */
+    class ResponsiveMonitor {
+      constructor(statusEl, chipContainer) {
+        this.statusEl = statusEl;
+        this.chips = chipContainer.querySelectorAll("[data-vp-chip]");
+        window.addEventListener("resize", () => this.update());
+        this.update();
+      }
+
+      getMode(width) {
+        if (width <= 640) return "mobile";
+        if (width <= 960) return "tablet";
+        return "desktop";
+      }
+
+      update() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const mode = this.getMode(w);
+        const labels = {
+          mobile: "Mode Mobile",
+          tablet: "Mode Tablette",
+          desktop: "Mode Desktop"
+        };
+
+        if (this.statusEl) {
+          this.statusEl.textContent = `${labels[mode]} (${w} × ${h} px)`;
+        }
+        this.chips.forEach((chip) => {
+          chip.classList.toggle("current", chip.dataset.vpChip === mode);
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. THÉORIE MUSICALE & MOTEUR AUDIO 128 BPM
+     * ============================================================================
+     */
+    class MusicTheory {
+      static BPM = 128;
+      static STEP_TIME = 60 / 128 / 4;
+      static BARS = 28;
+      static STEPS_PER_BAR = 16;
+      static TOTAL_STEPS = 28 * 16;
+
+      static CHORDS = [
+        [50, 57, 61, 66],
+        [52, 59, 64, 68],
+        [54, 61, 66, 69],
+        [49, 56, 61, 64]
+      ];
+
+      static BASS_ROOTS = [38, 40, 42, 37];
+
+      static KAWAII_LEAD = [
+        78, 0, 78, 81, 0, 76, 0, 73,  74, 0, 73, 0, 69, 0, 73, 0,
+        76, 0, 76, 80, 0, 76, 0, 71,  73, 0, 71, 0, 68, 0, 71, 0,
+        78, 0, 78, 81, 0, 83, 0, 81,  78, 0, 76, 0, 73, 0, 74, 0,
+        76, 0, 73, 0, 71, 0, 69, 0,   68, 0, 69, 0, 73, 0, 76, 0
+      ];
+
+      static AGGR_LEAD = [
+        66, 0, 66, 69, 0, 66, 73, 0,  74, 0, 73, 69, 0, 66, 0, 64,
+        66, 0, 66, 68, 0, 69, 71, 0,  73, 0, 76, 0, 73, 0, 71, 0,
+        66, 0, 78, 0, 76, 0, 73, 0,   74, 73, 71, 69, 66, 0, 64, 0,
+        66, 66, 0, 69, 0, 73, 0, 76,  78, 0, 76, 0, 73, 0, 69, 0
+      ];
+
+      static LAYER_NAMES = [
+        "Mono & Unison Saws", "Jonas Plucks", "Whistle & Flute Pluck",
+        "Sub & Growly Bass", "FM & Crunchy Bass", "Sidechain (Kickstart)",
+        "OTT + Waveshaper", "Kawaii Summer Arp", "Vocal Chops & Harmony",
+        "Clock Tick & Risers", "Brass & Chord Stabs", "Drums & Reverse SFX"
+      ];
+
+      static mtof(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+    }
+
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.masterIn = null;
+        this.sidechainBus = null;
+        this.leadBus = null;
+        this.bassBus = null;
+        this.drumBus = null;
+        this.fxBus = null;
+        this.reverbSend = null;
+        this.analyser = null;
+        this.dataArray = null;
+        this.noiseBuffer = null;
+        this.waveshaperCurve = null;
+        this.softClipCurve = null;
+        this.isMuted = false;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.noiseBuffer = this.#createNoiseBuffer();
+        this.waveshaperCurve = this.#makeDistortionCurve(42);
+        this.softClipCurve = this.#makeDistortionCurve(10);
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = 1.0;
+
+        this.masterIn = this.ctx.createGain();
+        this.masterIn.gain.value = 0.85;
+
+        const ottComp = this.ctx.createDynamicsCompressor();
+        ottComp.threshold.value = -20;
+        ottComp.knee.value = 12;
+        ottComp.ratio.value = 6;
+        ottComp.attack.value = 0.003;
+        ottComp.release.value = 0.12;
+
+        const soundgoodizer = this.ctx.createWaveShaper();
+        soundgoodizer.curve = this.softClipCurve;
+
+        const limiter = this.ctx.createDynamicsCompressor();
+        limiter.threshold.value = -2.5;
+        limiter.knee.value = 0;
+        limiter.ratio.value = 20;
+        limiter.attack.value = 0.001;
+        limiter.release.value = 0.06;
+
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 256;
+        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+
+        this.masterIn.connect(ottComp);
+        ottComp.connect(soundgoodizer);
+        soundgoodizer.connect(limiter);
+        limiter.connect(this.analyser);
+        this.analyser.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+
+        this.sidechainBus = this.ctx.createGain();
+        this.sidechainBus.gain.value = 1.0;
+        this.sidechainBus.connect(this.masterIn);
+
+        this.leadBus = this.ctx.createGain();
+        this.leadBus.gain.value = 0.72;
+        const leadShaper = this.ctx.createWaveShaper();
+        leadShaper.curve = this.softClipCurve;
+        this.leadBus.connect(leadShaper);
+        leadShaper.connect(this.sidechainBus);
+
+        this.bassBus = this.ctx.createGain();
+        this.bassBus.gain.value = 0.9;
+        const bassComp = this.ctx.createDynamicsCompressor();
+        bassComp.threshold.value = -16;
+        bassComp.ratio.value = 8;
+        bassComp.attack.value = 0.002;
+        bassComp.release.value = 0.1;
+        this.bassBus.connect(bassComp);
+        bassComp.connect(this.sidechainBus);
+
+        this.drumBus = this.ctx.createGain();
+        this.drumBus.gain.value = 0.95;
+        this.drumBus.connect(this.masterIn);
+
+        this.fxBus = this.ctx.createGain();
+        this.fxBus.gain.value = 0.65;
+        this.fxBus.connect(this.sidechainBus);
+
+        const delayNode = this.ctx.createDelay(1.0);
+        delayNode.delayTime.value = MusicTheory.STEP_TIME * 3;
+        const delayFb = this.ctx.createGain();
+        delayFb.gain.value = 0.34;
+        const delayFilter = this.ctx.createBiquadFilter();
+        delayFilter.type = "lowpass";
+        delayFilter.frequency.value = 3800;
+        const delayWet = this.ctx.createGain();
+        delayWet.gain.value = 0.28;
+
+        delayNode.connect(delayFilter);
+        delayFilter.connect(delayFb);
+        delayFb.connect(delayNode);
+        delayFilter.connect(delayWet);
+        delayWet.connect(this.sidechainBus);
+        this.leadBus.connect(delayNode);
+
+        const reverbNode = this.ctx.createConvolver();
+        reverbNode.buffer = this.#createImpulseResponse(2.2, 2.8);
+        this.reverbSend = this.ctx.createGain();
+        this.reverbSend.gain.value = 0.22;
+        this.leadBus.connect(this.reverbSend);
+        this.fxBus.connect(this.reverbSend);
+        this.reverbSend.connect(reverbNode);
+        reverbNode.connect(this.masterIn);
+      }
+
+      async resume() {
+        this.init();
+        if (this.ctx.state === "suspended") {
+          await this.ctx.resume();
+        }
+        this.isMuted = false;
+        this.masterGain.gain.setTargetAtTime(1.0, this.ctx.currentTime, 0.02);
+      }
+
+      async pause() {
+        if (this.ctx && this.ctx.state === "running") {
+          await this.ctx.suspend();
+        }
+      }
+
+      toggleMute() {
+        if (!this.ctx) return false;
+        this.isMuted = !this.isMuted;
+        this.masterGain.gain.setTargetAtTime(this.isMuted ? 0.0 : 1.0, this.ctx.currentTime, 0.03);
+        return this.isMuted;
+      }
+
+      triggerSidechain(t, depth = 0.12) {
+        const g = this.sidechainBus.gain;
+        g.cancelScheduledValues(t);
+        g.setValueAtTime(depth, t);
+        g.exponentialRampToValueAtTime(1.0, t + MusicTheory.STEP_TIME * 3.4);
+      }
+
+      #makeDistortionCurve(amount) {
+        const n = 2048;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      }
+
+      #createImpulseResponse(duration, decay) {
+        const len = Math.floor(this.ctx.sampleRate * duration);
+        const buf = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      #createNoiseBuffer() {
+        const len = this.ctx.sampleRate * 2;
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
+    }
+
+    class SoundPalette {
+      constructor(engine) { this.engine = engine; }
+
+      playKick(t, punchy = true) {
+        const { ctx, drumBus, noiseBuffer } = this.engine;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(punchy ? 165 : 130, t);
+        osc.frequency.exponentialRampToValueAtTime(45, t + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(34, t + 0.28);
+        gain.gain.setValueAtTime(1.15, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+
+        const click = ctx.createBufferSource();
+        click.buffer = noiseBuffer;
+        const cf = ctx.createBiquadFilter();
+        cf.type = "bandpass";
+        cf.frequency.value = punchy ? 3400 : 2200;
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(punchy ? 0.55 : 0.3, t);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+
+        osc.connect(gain); gain.connect(drumBus);
+        click.connect(cf); cf.connect(cg); cg.connect(drumBus);
+        osc.start(t); osc.stop(t + 0.32);
+        click.start(t); click.stop(t + 0.03);
+      }
+
+      playClap(t, preShift = false) {
+        const { ctx, drumBus, noiseBuffer } = this.engine;
+        const startT = preShift ? Math.max(ctx.currentTime, t - 0.015) : t;
+        for (let i = 0; i < 3; i++) {
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 1350 + i * 350;
+          bp.Q.value = 1.2;
+          const g = ctx.createGain();
+          const dt = startT + i * 0.012;
+          g.gain.setValueAtTime(0.45, dt);
+          g.gain.exponentialRampToValueAtTime(0.001, dt + (i === 2 ? 0.19 : 0.04));
+          src.connect(bp); bp.connect(g); g.connect(drumBus);
+          src.start(dt); src.stop(dt + 0.21);
+        }
+      }
+
+      playHiHat(t, open = false) {
+        const { ctx, drumBus, noiseBuffer } = this.engine;
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 7800;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(open ? 0.24 : 0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (open ? 0.18 : 0.045));
+        src.connect(hp); hp.connect(g); g.connect(drumBus);
+        src.start(t); src.stop(t + 0.2);
+      }
+
+      playTom(t, pitch = 140) {
+        const { ctx, drumBus } = this.engine;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(pitch * 1.6, t);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 0.65, t + 0.16);
+        g.gain.setValueAtTime(0.45, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(g); g.connect(drumBus);
+        osc.start(t); osc.stop(t + 0.2);
+      }
+
+      playClockTick(t, accent = false) {
+        const { ctx, drumBus } = this.engine;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(accent ? 2400 : 1800, t);
+        osc.frequency.exponentialRampToValueAtTime(600, t + 0.018);
+        g.gain.setValueAtTime(accent ? 0.28 : 0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+        osc.connect(g); g.connect(drumBus);
+        osc.start(t); osc.stop(t + 0.025);
+      }
+
+      playReverseBassShot(t, dur) {
+        const { ctx, bassBus, waveshaperCurve } = this.engine;
+        const osc = ctx.createOscillator();
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = waveshaperCurve;
+        const f = ctx.createBiquadFilter();
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(140, t);
+        f.frequency.exponentialRampToValueAtTime(2400, t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.8, t + dur * 0.92);
+        g.gain.linearRampToValueAtTime(0.001, t + dur);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(55, t);
+        osc.frequency.exponentialRampToValueAtTime(110, t + dur);
+        osc.connect(shaper); shaper.connect(f); f.connect(g); g.connect(bassBus);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+
+      playRiser(t, dur) {
+        const { ctx, fxBus, noiseBuffer } = this.engine;
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const f = ctx.createBiquadFilter();
+        f.type = "bandpass";
+        f.Q.value = 3.5;
+        f.frequency.setValueAtTime(240, t);
+        f.frequency.exponentialRampToValueAtTime(7500, t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.005, t);
+        g.gain.exponentialRampToValueAtTime(0.45, t + dur * 0.92);
+        g.gain.linearRampToValueAtTime(0.001, t + dur);
+        src.connect(f); f.connect(g); g.connect(fxBus);
+        src.start(t); src.stop(t + dur + 0.05);
+      }
+
+      playSubDrop(t) {
+        const { ctx, drumBus } = this.engine;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(110, t);
+        osc.frequency.exponentialRampToValueAtTime(28, t + 1.2);
+        g.gain.setValueAtTime(0.75, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 1.25);
+        osc.connect(g); g.connect(drumBus);
+        osc.start(t); osc.stop(t + 1.3);
+      }
+
+      playLead(t, midi, dur, mode = "kawaii", cutoff = 6500) {
+        if (!midi) return;
+        const { ctx, leadBus } = this.engine;
+        const freq = MusicTheory.mtof(midi);
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.001, t);
+        master.gain.linearRampToValueAtTime(0.28, t + 0.006);
+        master.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(cutoff, t);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(400, cutoff * 0.45), t + dur);
+        filter.Q.value = mode === "aggressive" ? 3.2 : 1.5;
+        filter.connect(master); master.connect(leadBus);
+
+        const monoSaw = ctx.createOscillator();
+        monoSaw.type = "sawtooth";
+        monoSaw.frequency.setValueAtTime(freq, t);
+        monoSaw.connect(filter);
+        monoSaw.start(t); monoSaw.stop(t + dur + 0.02);
+
+        [-14, 14].forEach((det, idx) => {
+          const osc = ctx.createOscillator();
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = idx === 0 ? -0.65 : 0.65;
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, t);
+          osc.detune.value = mode === "aggressive" ? det * 1.6 : det;
+          osc.connect(pan); pan.connect(filter);
+          osc.start(t); osc.stop(t + dur + 0.02);
+        });
+
+        const pluck = ctx.createOscillator();
+        const pluckG = ctx.createGain();
+        pluck.type = mode === "kawaii" ? "triangle" : "square";
+        pluck.frequency.setValueAtTime(freq * 2, t);
+        pluckG.gain.setValueAtTime(mode === "kawaii" ? 0.35 : 0.2, t);
+        pluckG.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        pluck.connect(pluckG); pluckG.connect(filter);
+        pluck.start(t); pluck.stop(t + 0.07);
+      }
+
+      playArp(t, midi, square = false) {
+        const { ctx, leadBus } = this.engine;
+        const osc = ctx.createOscillator();
+        const f = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = square ? "square" : "sawtooth";
+        osc.frequency.setValueAtTime(MusicTheory.mtof(midi + 12), t);
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(4200, t);
+        f.frequency.exponentialRampToValueAtTime(750, t + 0.09);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+        osc.connect(f); f.connect(g); g.connect(leadBus);
+        osc.start(t); osc.stop(t + 0.11);
+      }
+
+      playChordStab(t, chord, dur = 0.25, cutoff = 2800, brass = false) {
+        const { ctx, fxBus } = this.engine;
+        const f = ctx.createBiquadFilter();
+        f.type = "lowpass";
+        f.frequency.setValueAtTime(brass ? 320 : cutoff, t);
+        if (brass) f.frequency.exponentialRampToValueAtTime(4800, t + 0.06);
+        else f.frequency.exponentialRampToValueAtTime(600, t + dur);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(brass ? 0.26 : 0.2, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        f.connect(g); g.connect(fxBus);
+
+        chord.forEach((m, idx) => {
+          const osc = ctx.createOscillator();
+          const pan = ctx.createStereoPanner();
+          pan.pan.value = (idx - 1.5) * 0.4;
+          osc.type = idx % 2 === 0 ? "sawtooth" : "square";
+          osc.frequency.setValueAtTime(MusicTheory.mtof(m), t);
+          osc.detune.value = (idx - 1.5) * 8;
+          osc.connect(pan); pan.connect(f);
+          osc.start(t); osc.stop(t + dur + 0.02);
+        });
+      }
+
+      playVocalChop(t, midi, vowelIdx = 0) {
+        const { ctx, leadBus } = this.engine;
+        const vowels = [[730, 1090], [400, 2000], [500, 900], [320, 2300]];
+        const [f1Freq, f2Freq] = vowels[vowelIdx % vowels.length];
+        const osc = ctx.createOscillator();
+        const harm = ctx.createOscillator();
+        osc.type = "sawtooth"; harm.type = "sawtooth";
+        osc.frequency.setValueAtTime(MusicTheory.mtof(midi + 12), t);
+        harm.frequency.setValueAtTime(MusicTheory.mtof(midi + 19), t);
+
+        const f1 = ctx.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = f1Freq; f1.Q.value = 5.5;
+        const f2 = ctx.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = f2Freq; f2.Q.value = 6.5;
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.24, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+
+        osc.connect(f1); osc.connect(f2); harm.connect(f1);
+        f1.connect(g); f2.connect(g); g.connect(leadBus);
+        osc.start(t); harm.start(t);
+        osc.stop(t + 0.21); harm.stop(t + 0.21);
+      }
+
+      playBass(t, midi, dur, style = "bounce") {
+        const { ctx, bassBus, waveshaperCurve, softClipCurve } = this.engine;
+        const freq = MusicTheory.mtof(midi);
+
+        const sub = ctx.createOscillator();
+        const subG = ctx.createGain();
+        sub.type = "sine"; sub.frequency.setValueAtTime(freq, t);
+        subG.gain.setValueAtTime(0.001, t);
+        subG.gain.linearRampToValueAtTime(0.65, t + 0.008);
+        subG.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        sub.connect(subG); subG.connect(bassBus);
+        sub.start(t); sub.stop(t + dur + 0.02);
+
+        const mid = ctx.createOscillator();
+        const mid2 = ctx.createOscillator();
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = style === "aggressive" ? waveshaperCurve : softClipCurve;
+        const mf = ctx.createBiquadFilter();
+        mf.type = "lowpass";
+        mf.frequency.setValueAtTime(style === "aggressive" ? 3200 : 2100, t);
+        mf.frequency.exponentialRampToValueAtTime(220, t + dur);
+        mf.Q.value = 2.4;
+
+        const mg = ctx.createGain();
+        mg.gain.setValueAtTime(0.001, t);
+        mg.gain.linearRampToValueAtTime(0.42, t + 0.005);
+        mg.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        mid.type = "sawtooth"; mid2.type = "square";
+        mid.frequency.setValueAtTime(freq * 2, t);
+        mid2.frequency.setValueAtTime(freq * 2, t);
+        mid2.detune.value = 16;
+        mid.connect(shaper); mid2.connect(shaper);
+        shaper.connect(mf); mf.connect(mg); mg.connect(bassBus);
+        mid.start(t); mid2.start(t);
+        mid.stop(t + dur + 0.02); mid2.stop(t + dur + 0.02);
+
+        if (style === "growl" || style === "aggressive") {
+          const mod = ctx.createOscillator();
+          const modG = ctx.createGain();
+          const car = ctx.createOscillator();
+          const growlF = ctx.createBiquadFilter();
+          const growlG = ctx.createGain();
+
+          mod.type = "sawtooth"; car.type = "sawtooth";
+          mod.frequency.setValueAtTime(freq * 3, t);
+          car.frequency.setValueAtTime(freq * 2, t);
+          modG.gain.setValueAtTime(style === "growl" ? 420 : 260, t);
+          modG.gain.exponentialRampToValueAtTime(20, t + dur);
+
+          growlF.type = "bandpass";
+          growlF.frequency.setValueAtTime(style === "growl" ? 450 : 900, t);
+          growlF.frequency.exponentialRampToValueAtTime(1600, t + dur * 0.7);
+          growlF.Q.value = 2.2;
+
+          growlG.gain.setValueAtTime(0.38, t);
+          growlG.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+          mod.connect(modG); modG.connect(car.frequency);
+          car.connect(growlF); growlF.connect(growlG); growlG.connect(bassBus);
+          mod.start(t); car.start(t);
+          mod.stop(t + dur + 0.02); car.stop(t + dur + 0.02);
+        }
+      }
+    }
+
+    class EdmSequencer {
+      constructor(engine, palette, onStepScheduled) {
+        this.engine = engine;
+        this.palette = palette;
+        this.onStepScheduled = onStepScheduled;
+        this.currentStep = 0;
+        this.nextNoteTime = 0;
+        this.timer = null;
+        this.started = false;
+      }
+
+      start() {
+        if (this.started) return;
+        this.started = true;
+        this.nextNoteTime = this.engine.ctx.currentTime + 0.05;
+        this.timer = setInterval(() => this.#tick(), 25);
+      }
+
+      stop() {
+        if (this.timer) {
+          clearInterval(this.timer);
+          this.timer = null;
+        }
+        this.started = false;
+        this.currentStep = 0;
+      }
+
+      #tick() {
+        if (!this.started) return;
+        while (this.nextNoteTime < this.engine.ctx.currentTime + 0.16) {
+          this.#scheduleStep(this.currentStep, this.nextNoteTime);
+          this.nextNoteTime += MusicTheory.STEP_TIME;
+          this.currentStep = (this.currentStep + 1) % MusicTheory.TOTAL_STEPS;
+        }
+      }
+
+      #scheduleStep(step, t) {
+        const bar = Math.floor(step / 16);
+        const s = step % 16;
+        const chordIdx = bar % 4;
+        const chord = MusicTheory.CHORDS[chordIdx];
+        const root = MusicTheory.BASS_ROOTS[chordIdx];
+        const melIdx = step % 64;
+        const activeLayers = new Set();
+        let sectionName = "";
+
+        if (bar < 4) {
+          sectionName = "STEP 1-6 • INTRO & KAWAII ARP";
+          const cutoff = 1200 + (bar * 16 + s) * 65;
+          if (s === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 12, cutoff * 0.8); activeLayers.add(10); }
+          if (s % 2 === 0) { this.palette.playArp(t, chord[(s / 2) % chord.length], bar >= 2); activeLayers.add(7); }
+          if (MusicTheory.KAWAII_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.8, "kawaii", cutoff); activeLayers.add(0); activeLayers.add(1); }
+          if (bar >= 2 && s % 4 === 0) { this.palette.playKick(t, false); this.engine.triggerSidechain(t, 0.25); activeLayers.add(5); activeLayers.add(11); }
+          if (bar === 3 && s === 12) { this.palette.playVocalChop(t, chord[2], 3); activeLayers.add(8); }
+          this.engine.reverbSend.gain.setTargetAtTime(0.32, t, 0.05);
+        } else if (bar < 8) {
+          sectionName = "BUILD-UP • RISERS & SNARE ROLL";
+          const prog = (bar - 4) * 16 + s;
+          this.engine.reverbSend.gain.setTargetAtTime(0.2 + (prog / 64) * 0.45, t, 0.04);
+          if (bar === 4 && s === 0) { this.palette.playRiser(t, MusicTheory.STEP_TIME * 62); activeLayers.add(9); }
+          const kickHit = bar < 6 ? s % 4 === 0 : bar === 6 ? s % 2 === 0 : s < 12;
+          if (kickHit) { this.palette.playKick(t, false); this.palette.playTom(t, 120 + prog * 2); this.engine.triggerSidechain(t, 0.2); activeLayers.add(5); activeLayers.add(11); }
+          if (s % 2 === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 1.4, 900 + prog * 70); activeLayers.add(10); }
+          if (MusicTheory.KAWAII_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.3, "kawaii", 1800 + prog * 90); activeLayers.add(0); }
+          if (bar === 7 && s === 12) { this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8); activeLayers.add(3); activeLayers.add(11); }
+        } else if (bar < 16) {
+          sectionName = "DROP 1 • KAWAII FUTURE BOUNCE";
+          this.engine.reverbSend.gain.setTargetAtTime(0.22, t, 0.02);
+          activeLayers.add(6);
+          if (bar === 8 && s === 0) this.palette.playSubDrop(t);
+          if (s % 4 === 0) { this.palette.playKick(t, true); this.engine.triggerSidechain(t, 0.09); activeLayers.add(5); activeLayers.add(11); }
+          if (s === 4 || s === 12) this.palette.playClap(t, false);
+          if (s % 4 === 2) this.palette.playHiHat(t, s === 10);
+          if (MusicTheory.KAWAII_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.7, "kawaii", 7800); activeLayers.add(0); activeLayers.add(2); }
+          if ([0, 3, 6, 8, 10, 14].includes(s)) { const isGrowl = s === 14 && bar % 2 === 1; this.palette.playBass(t, root, MusicTheory.STEP_TIME * 1.7, isGrowl ? "growl" : "bounce"); activeLayers.add(3); }
+          if (s % 2 === 1) { this.palette.playArp(t, chord[s % 4], s % 4 === 3); activeLayers.add(7); }
+          if (s === 0 || s === 6 || (bar % 2 === 1 && s === 12)) { this.palette.playVocalChop(t, chord[s % 3], s); activeLayers.add(8); }
+          if (bar === 15 && s >= 12) { this.palette.playTom(t, 180 - (s - 12) * 22); }
+        } else if (bar < 20) {
+          sectionName = "AGGRESSIVE BUILD-UP • CLOCK & TENSION";
+          const prog = (bar - 16) * 16 + s;
+          this.engine.reverbSend.gain.setTargetAtTime(0.28 + (prog / 64) * 0.4, t, 0.04);
+          if (bar === 16 && s === 0) { this.palette.playRiser(t, MusicTheory.STEP_TIME * 62); activeLayers.add(9); }
+          if (s % 2 === 0) { this.palette.playClockTick(t, s % 4 === 0); activeLayers.add(9); }
+          if (bar >= 17 && (bar < 19 ? s % 2 === 0 : s < 12)) { this.palette.playKick(t, true); this.engine.triggerSidechain(t, 0.16); activeLayers.add(11); }
+          if (s % 4 === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 2, 1400 + prog * 70, true); activeLayers.add(10); }
+          if (MusicTheory.AGGR_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.AGGR_LEAD[melIdx], MusicTheory.STEP_TIME * 1.4, "aggressive", 1600 + prog * 95); activeLayers.add(0); }
+          if (bar === 19 && s === 12) { this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8); activeLayers.add(4); }
+        } else {
+          sectionName = "DROP 2 • AGGRESSIVE ELECTRO / BOUNCE";
+          this.engine.reverbSend.gain.setTargetAtTime(bar % 4 === 3 && s > 8 ? 0.45 : 0.16, t, 0.02);
+          activeLayers.add(6);
+          if (bar === 20 && s === 0) this.palette.playSubDrop(t);
+          if (s % 4 === 0) { this.palette.playKick(t, true); this.engine.triggerSidechain(t, 0.06); activeLayers.add(5); activeLayers.add(11); }
+          if (s === 4 || s === 12) this.palette.playClap(t, true);
+          if (s % 2 === 1) this.palette.playHiHat(t, s === 7 || s === 15);
+          if (s % 4 === 2) { this.palette.playClockTick(t, true); activeLayers.add(9); }
+          if (s === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 2.5, 4200, true); activeLayers.add(10); }
+          if (MusicTheory.AGGR_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.AGGR_LEAD[melIdx], MusicTheory.STEP_TIME * 1.6, "aggressive", 8800); activeLayers.add(0); activeLayers.add(1); }
+          if ([0, 2, 3, 6, 8, 10, 11, 14].includes(s)) { const isGrowl = s === 6 || s === 14; const note = s === 11 ? root + 3 : root; this.palette.playBass(t, note, MusicTheory.STEP_TIME * 1.4, isGrowl ? "growl" : "aggressive"); activeLayers.add(3); activeLayers.add(4); }
+          if (bar === 27 && s === 12) { this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8); }
+        }
+
+        const delayMs = Math.max(0, (t - this.engine.ctx.currentTime) * 1000);
+        setTimeout(() => {
+          if (this.started) {
+            this.onStepScheduled({ bar, stepInBar: s, sectionName, activeLayers });
+          }
+        }, delayMs);
+      }
+    }
+
+    class AudioVisualizer {
+      constructor(canvas, engine) {
+        this.canvas = canvas;
+        this.c2d = canvas.getContext("2d");
+        this.engine = engine;
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth * devicePixelRatio;
+        this.canvas.height = window.innerHeight * devicePixelRatio;
+      }
+
+      start() {
+        const render = () => {
+          requestAnimationFrame(render);
+          const w = this.canvas.width;
+          const h = this.canvas.height;
+          this.c2d.fillStyle = "rgba(5, 5, 6, 0.28)";
+          this.c2d.fillRect(0, 0, w, h);
+          if (!this.engine.analyser) return;
+
+          this.engine.analyser.getByteFrequencyData(this.engine.dataArray);
+          const data = this.engine.dataArray;
+          const barsCount = data.length;
+          const cx = w / 2;
+          const cy = h / 2;
+          const baseRadius = Math.min(w, h) * 0.16;
+          const bassEnergy = (data[1] + data[2] + data[3]) / (3 * 255);
+
+          this.c2d.beginPath();
+          this.c2d.arc(cx, cy, baseRadius * (1 + bassEnergy * 0.45), 0, Math.PI * 2);
+          this.c2d.strokeStyle = `rgba(229, 169, 60, ${0.22 + bassEnergy * 0.55})`;
+          this.c2d.lineWidth = 2.5 * devicePixelRatio;
+          this.c2d.stroke();
+
+          const barW = w / barsCount;
+          for (let i = 0; i < barsCount; i++) {
+            const v = data[i] / 255;
+            const barH = v * h * 0.26;
+            const hue = 36 + (i / barsCount) * 14;
+            const sat = i % 4 === 0 ? 18 : 82;
+            const light = i % 4 === 0 ? 84 : 58;
+            this.c2d.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${0.14 + v * 0.46})`;
+            this.c2d.fillRect(i * barW, h - barH, Math.max(2, barW - 2), barH);
+
+            const angle = (i / barsCount) * Math.PI * 2 - Math.PI / 2;
+            const r1 = baseRadius * (1.05 + bassEnergy * 0.25);
+            const r2 = r1 + v * Math.min(w, h) * 0.2;
+            this.c2d.beginPath();
+            this.c2d.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+            this.c2d.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
+            this.c2d.strokeStyle = `hsla(${hue}, ${sat}%, ${light + 6}%, ${0.22 + v * 0.5})`;
+            this.c2d.lineWidth = 1.8 * devicePixelRatio;
+            this.c2d.stroke();
+          }
+        };
+        render();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. VÉRIFICATEUR DE DISPONIBILITÉ + CONTRÔLEUR D'APERÇU TEMPS RÉEL (ŒIL)
+     * ============================================================================
+     */
+    class GameAvailabilityChecker {
+      static cache = new Map();
+
+      static async check(project) {
+        if (!project || !project.projectHref) {
+          return { canEmbed: false, reason: "Aucun fichier cible configuré." };
+        }
+
+        const key = project.projectHref;
+        if (this.cache.has(key)) {
+          return this.cache.get(key);
+        }
+
+        // En file://, fetch() est bloqué par CORS : on autorise la tentative d'iframe avec gestion d'erreur non bloquante.
+        if (window.location.protocol === "file:") {
+          const result = { canEmbed: true, isFileProtocol: true, verified: false };
+          this.cache.set(key, result);
+          return result;
+        }
+
+        try {
+          const res = await fetch(encodeURI(project.projectHref), { cache: "no-store" });
+          if (!res.ok) {
+            const fail = {
+              canEmbed: false,
+              reason: `Impossible d'ouvrir ou prévisualiser ce projet (HTTP ${res.status}).`
+            };
+            this.cache.set(key, fail);
+            return fail;
+          }
+
+          const html = await res.text();
+          const marker = project.gameMarker || project.title;
+          if (!html || (marker && !html.includes(marker))) {
+            const fail = {
+              canEmbed: false,
+              reason: "Le projet externe est introuvable ou inaccessible."
+            };
+            this.cache.set(key, fail);
+            return fail;
+          }
+
+          const ok = { canEmbed: true, isFileProtocol: false, verified: true };
+          this.cache.set(key, ok);
+          return ok;
+        } catch {
+          const fail = {
+            canEmbed: false,
+            reason: "Impossible de prévisualiser ce projet pour le moment."
+          };
+          this.cache.set(key, fail);
+          return fail;
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. DONNÉES DU PORTFOLIO
+     * ============================================================================
+     */
+    class PortfolioContent {
+      static PROJECTS = [
+        {
+          id: "apex-championship",
+          category: "audio",
+          liveMode: "iframe",
+          projectHref: "APEX CHAMPIONSHIP/index.html",
+          gameMarker: "APEX CHAMPIONSHIP",
+          tag: "Jeu 3D Wireframe & Rythme",
+          title: "APEX CHAMPIONSHIP",
+          desc: "Jeu de course 3D wireframe rythmique avec bifurcations de voies continues, ronds-points, mode Genesis +90°, tutoriel et succès.",
+          tech: "HTML5 Canvas 3D • Web Audio • JS",
+          metric: "Temps réel"
+        },
+        {
+          id: "synth-engine",
+          category: "audio",
+          liveMode: "audio-canvas",
+          gotoTab: "accueil",
+          tag: "Web Audio & POO",
+          title: "128 BPM Synth Engine (Live)",
+          desc: "Moteur sonore temps réel en fond : 12 couches, compression dynamique, sidechain et zéro fichier externe.",
+          tech: "JS POO • Web Audio • Canvas",
+          metric: "Temps réel"
+        },
+        {
+          id: "spectrum-ui",
+          category: "audio",
+          liveMode: "audio-canvas",
+          gotoTab: "accueil",
+          tag: "Creative Coding",
+          title: "Spectrum UI — Visualiseur FFT",
+          desc: "Composant graphique réactif aux fréquences basses et hautes pour interfaces web immersives.",
+          tech: "Canvas API • FFT • POO",
+          metric: "60 FPS"
+        },
+        {
+          id: "nexus-router",
+          category: "ia",
+          liveMode: "status",
+          gotoTab: "philosophie",
+          tag: "Orchestration Multi-IA",
+          title: "Nexus Router — Sélecteur LLM",
+          desc: "Passerelle qui choisit automatiquement le modèle d'IA adapté selon le besoin : architecture, vitesse ou relecture.",
+          tech: "Python • FastAPI • Multi-LLM",
+          metric: "Routage ciblé"
+        },
+        {
+          id: "sentinel-audit",
+          category: "ia",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Sécurité & Qualité",
+          title: "Sentinel Audit — Contrôle POO",
+          desc: "Contrôle qualité vérifiant les failles courantes, le découpage objet et la clarté avant production.",
+          tech: "TypeScript • Sécurité • Docker",
+          metric: "Audit continu"
+        },
+        {
+          id: "prompt-guard",
+          category: "ia",
+          liveMode: "status",
+          gotoTab: "philosophie",
+          tag: "IA & Orchestration",
+          title: "PromptGuard — Filtrage Contextuel",
+          desc: "Validation stricte des entrées et sorties structurées pour fiabiliser les chaînes de traitement automatisées.",
+          tech: "TypeScript • JSON Schema • Validation",
+          metric: "Sortie stricte"
+        },
+        {
+          id: "pulse-board",
+          category: "fullstack",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "SaaS & SQL Temps Réel",
+          title: "PulseBoard — Cockpit Supervision",
+          desc: "Suivi d'activité connecté à une base SQL sécurisée avec graphiques en direct et gestion des accès.",
+          tech: "TypeScript • React • PostgreSQL",
+          metric: "Flux continu"
+        },
+        {
+          id: "novastore",
+          category: "fullstack",
+          liveMode: "status",
+          gotoTab: "coordonnees",
+          tag: "E-Commerce Responsive",
+          title: "NovaStore — Boutique Sécurisée",
+          desc: "Boutique Mobile-First avec gestion des stocks en base relationnelle, cache rapide et tunnel fiable.",
+          tech: "Next.js • SQL • Redis",
+          metric: "Mobile-First"
+        },
+        {
+          id: "auth-vault",
+          category: "fullstack",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Full-Stack & Sécurité",
+          title: "AuthVault — Sessions & Droits RBAC",
+          desc: "Gestion des rôles, jetons signés, hachage sécurisé et journalisation des accès applicatifs.",
+          tech: "Node.js • Express • RBAC",
+          metric: "Zero Trust"
+        },
+        {
+          id: "sql-forge",
+          category: "data",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Data & Architecture",
+          title: "SQLForge — Modélisation & Index",
+          desc: "Schémas relationnels normalisés, requêtes préparées et indexation optimisée pour fortes volumétries.",
+          tech: "PostgreSQL • MySQL • Indexation",
+          metric: "Requêtes rapides"
+        },
+        {
+          id: "flux-sync",
+          category: "data",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Data & Architecture",
+          title: "FluxSync — Pipeline Temps Réel",
+          desc: "Synchronisation d'événements et agrégation métier fiable avec reprise sur erreur sans perte de données.",
+          tech: "TypeScript • Queues • SQL",
+          metric: "Zéro perte"
+        },
+        {
+          id: "grid-pulse",
+          category: "mobile",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Responsive & Perf",
+          title: "GridPulse — UI Multi-Écrans",
+          desc: "Système d'interfaces fluides adaptées du smartphone au grand écran sans débordement ni latence.",
+          tech: "CSS Grid • Flexbox • Mobile-First",
+          metric: "Multi-écrans"
+        },
+        {
+          id: "wave-studio",
+          category: "audio",
+          liveMode: "audio-canvas",
+          gotoTab: "accueil",
+          tag: "Audio & Creative",
+          title: "WaveStudio — Oscilloscope DSP",
+          desc: "Analyseur temporel haute fréquence rendu sur Canvas avec curseurs précis et synchronisation tempo.",
+          tech: "Canvas 2D • Web Audio • JS",
+          metric: "Temps réel"
+        },
+        {
+          id: "agent-mesh",
+          category: "ia",
+          liveMode: "status",
+          gotoTab: "philosophie",
+          tag: "IA & Orchestration",
+          title: "AgentMesh — Graphe de Tâches",
+          desc: "Coordination structurée entre planification, exécution outillée et vérification automatisée.",
+          tech: "TypeScript • Orchestration • JSON",
+          metric: "Fiabilité"
+        },
+        {
+          id: "gatekeeper-api",
+          category: "fullstack",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Full-Stack & Sécurité",
+          title: "GateKeeper — Proxy & Rate Limit",
+          desc: "Passerelle Node.js protégeant les routes sensibles contre la surcharge et les accès non autorisés.",
+          tech: "Node.js • TypeScript • Sécurité",
+          metric: "Haute dispo"
+        },
+        {
+          id: "touch-motion",
+          category: "mobile",
+          liveMode: "status",
+          gotoTab: "competences",
+          tag: "Responsive & Perf",
+          title: "TouchMotion — Gestes Tactiles",
+          desc: "Bibliothèque légère d'interactions tactiles fluides adaptées aux écrans mobiles et tablettes.",
+          tech: "Pointer Events • CSS • Vanilla JS",
+          metric: "Zéro latence"
+        }
+      ];
+
+      static REFLECTION_QUOTES = [
+        "L'IA est un miroir amplificateur : donne-lui du flou, elle te rendra du bruit ; donne-lui une vision, elle te construira une cathédrale.",
+        "Tout le monde a accès aux mêmes moteurs aujourd'hui. La différence entre un spectateur et un pilote, ce n'est pas la voiture, c'est la lecture des virages.",
+        "Ce n'est pas le nombre d'années sur un CV qui écrit un code propre : c'est l'exigence quotidienne, la compréhension des bases et le refus du bricolage.",
+        "Ce n'est pas le fait d'utiliser une IA qui te définit. C'est de savoir exactement pourquoi tu choisis tel modèle, et quand tu dois rejeter sa réponse.",
+        "Le vrai développeur ne tape pas juste plus vite : il pense plus juste, sécurise ce qu'il livre et assume chaque ligne qui part en production.",
+        "N'aie jamais peur d'un outil qui va vite. Aie peur de la paresse qui empêche de comprendre comment fonctionne une simple variable, un breakpoint CSS ou une requête SQL."
+      ];
+    }
+
+    /**
+     * ============================================================================
+     * 6. EXPORTATEUR DE CV EN PDF NATIF (POO) DYNAMISÉ AVEC INFOS PERSONNELLES
+     * ============================================================================
+     */
+    class CvPdfExporter {
+      constructor(personalInfo) {
+        this.personalInfo = personalInfo;
+      }
+
+      download() {
+        const info = this.personalInfo;
+        const fullName = info.getFullName();
+        const headerTitle = `CV - ${fullName}`;
+        const contactLine = `Email : ${info.getEmail()} | Tel : ${info.getTelephone()} | ${info.getShortLocation()}`;
+
+        const lines = [
+          headerTitle,
+          contactLine,
+          `Naissance : ${info.getDateNaissance()} | Nationalites : ${info.getNationalitesText()}`,
+          `Adresse : ${info.getFormattedAddress()}`,
+          `Mobilite : ${info.getMobilityDetails()}`,
+          "----------------------------------------------------------------------",
+          "PROFIL & ENGAGEMENT",
+          "Developpeur rigoureux maitrisant les bases jusqu'a la POO, la",
+          "responsivite multi-ecrans, les bases de donnees, la securite web",
+          "et le pilotage intelligent de l'IA. Pret a integrer votre entreprise",
+          "meme a cout accessible pour prouver ma qualite sur le terrain.",
+          "",
+          "PROGRESSION & COMPETENCES TECHNIQUES",
+          "- Fondamentaux : Variables (var/let/const), Algorithmique, Procedural -> POO",
+          "- Web & UI     : HTML5, CSS3 Mobile-First, Flexbox/Grid, JavaScript, React",
+          "- Donnees      : Modelisation SQL, PostgreSQL, MySQL, Redis, Integrite",
+          "- Securite     : Validation entrees, Anti-XSS/SQLi/CSRF, Hashage & Secrets",
+          "- Qualite & IA : Clean Code, Refactoring continu, Selection & pilotage Multi-IA",
+          "",
+          "PARCOURS & REALISATIONS",
+          "- 2024 - Present : Developpeur Creatif & Architecte Applicatif",
+          "  Moteurs Web Audio POO, interfaces responsives et workflows IA.",
+          "",
+          "DIPLOMES & FORMATIONS"
+        ];
+
+        info.getDiplomesNormalized().forEach((d) => {
+          const label = d.details ? `- ${d.annee} : ${d.titre} (${d.details})` : `- ${d.annee} : ${d.titre}`;
+          lines.push(label);
+        });
+
+        lines.push("", "PASSIONS & CENTRES D'INTERET");
+        info.getPassionsNormalized().forEach((p) => {
+          lines.push(`- ${p}`);
+        });
+
+        const asciiLines = lines.map((line) => this.#toPdfAscii(line));
+        const pdfBytes = this.#buildPdfBytes(asciiLines);
+        const blob = new Blob([pdfBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+
+        const safeSlug = this.#toPdfAscii(fullName).replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `CV-${safeSlug || "Portfolio"}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      #toPdfAscii(str) {
+        return String(str)
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^\x20-\x7E]/g, " ");
+      }
+
+      #escapePdfText(str) {
+        return str.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      }
+
+      #buildPdfBytes(lines) {
+        let streamContent = "BT\n/F1 14 Tf\n48 795 Td\n";
+        lines.forEach((line, idx) => {
+          if (idx === 1) streamContent += "/F1 9.5 Tf\n0 -19 Td\n";
+          else if (idx > 1) streamContent += "0 -15.5 Td\n";
+          streamContent += `(${this.#escapePdfText(line)}) Tj\n`;
+        });
+        streamContent += "ET";
+
+        const objects = [
+          "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+          "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+          "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+          `4 0 obj\n<< /Length ${streamContent.length} >>\nstream\n${streamContent}\nendstream\nendobj\n`,
+          "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+        ];
+
+        let pdf = "%PDF-1.4\n";
+        const offsets = [0];
+        for (const obj of objects) {
+          offsets.push(pdf.length);
+          pdf += obj;
+        }
+        const xrefStart = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n`;
+        pdf += "0000000000 65535 f \n";
+        for (let i = 1; i < offsets.length; i++) {
+          pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+        }
+        pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+        return new TextEncoder().encode(pdf);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. GESTIONNAIRE DE PRÉVISUALISATION TEMPS RÉEL SUR CARTE (ŒIL FERMÉ PAR DÉFAUT)
+     * ============================================================================
+     */
+    class LiveProjectCardManager {
+      static EYE_CLOSED_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+      static EYE_OPEN_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      static EXPAND_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+      constructor({ engine, onExternalPreviewChange }) {
+        this.engine = engine;
+        this.onExternalPreviewChange = onExternalPreviewChange || (() => {});
+        this.openEyeIds = new Set(); // Tous les yeux fermés par défaut
+        this.canvasLoops = new Map();
+        this.telemetryTimers = new Map();
+        this.checkTokens = new Map();
+      }
+
+      isOpen(projectId) {
+        return this.openEyeIds.has(projectId);
+      }
+
+      hasActiveExternalPreview() {
+        for (const id of this.openEyeIds) {
+          const p = PortfolioContent.PROJECTS.find((item) => item.id === id);
+          if (p && p.projectHref) return true;
+        }
+        return false;
+      }
+
+      async toggle(project, containerEl) {
+        if (!project || !containerEl) return;
+        const willOpen = !this.openEyeIds.has(project.id);
+
+        if (willOpen) {
+          this.openEyeIds.add(project.id);
+          await this.#renderOpenStage(project, containerEl);
+        } else {
+          this.openEyeIds.delete(project.id);
+          this.#renderClosedStage(project, containerEl);
+        }
+
+        this.onExternalPreviewChange(this.hasActiveExternalPreview());
+      }
+
+      async syncContainer(project, containerEl) {
+        if (!project || !containerEl) return;
+        if (this.isOpen(project.id)) {
+          await this.#renderOpenStage(project, containerEl);
+        } else {
+          this.#renderClosedStage(project, containerEl);
+        }
+      }
+
+      closeAll() {
+        this.openEyeIds.clear();
+        for (const rafId of this.canvasLoops.values()) {
+          cancelAnimationFrame(rafId);
+        }
+        this.canvasLoops.clear();
+        for (const timerId of this.telemetryTimers.values()) {
+          clearInterval(timerId);
+        }
+        this.telemetryTimers.clear();
+        this.onExternalPreviewChange(false);
+      }
+
+      #stopLoops(projectId) {
+        if (this.canvasLoops.has(projectId)) {
+          cancelAnimationFrame(this.canvasLoops.get(projectId));
+          this.canvasLoops.delete(projectId);
+        }
+        if (this.telemetryTimers.has(projectId)) {
+          clearInterval(this.telemetryTimers.get(projectId));
+          this.telemetryTimers.delete(projectId);
+        }
+      }
+
+      #syncEyeButton(containerEl, open) {
+        const btn = containerEl.querySelector("[data-eye-toggle]");
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", open ? "true" : "false");
+        btn.title = open ? "Fermer la prévisualisation en temps réel" : "Voir le projet en temps réel (lecture seule)";
+        btn.innerHTML = open
+          ? `${LiveProjectCardManager.EYE_OPEN_SVG}<span>Aperçu actif</span>`
+          : `${LiveProjectCardManager.EYE_CLOSED_SVG}<span>Prévisualiser</span>`;
+      }
+
+      #renderClosedStage(project, containerEl) {
+        this.#stopLoops(project.id);
+        this.checkTokens.set(project.id, (this.checkTokens.get(project.id) || 0) + 1);
+
+        this.#syncEyeButton(containerEl, false);
+        const existingContent = containerEl.querySelector(".project-preview-content");
+        if (existingContent) {
+          existingContent.innerHTML = `
+            <div class="project-preview-closed">
+              <div style="color:#8e8d87; opacity:0.85;">${LiveProjectCardManager.EYE_CLOSED_SVG}</div>
+              <div class="project-preview-closed-note">
+                16:9 • Fermé par défaut
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      async #renderOpenStage(project, containerEl) {
+        const content = containerEl.querySelector(".project-preview-content");
+        if (!content) return;
+
+        document.querySelectorAll(`[data-preview-container="${project.id}"]`).forEach((otherEl) => {
+          if (otherEl !== containerEl) {
+            const otherContent = otherEl.querySelector(".project-preview-content");
+            if (otherContent) {
+              otherContent.innerHTML = `
+                <div class="project-preview-closed">
+                  <div style="color:#8e8d87; opacity:0.85;">${LiveProjectCardManager.EYE_CLOSED_SVG}</div>
+                  <div class="project-preview-closed-note">16:9 • Fermé par défaut</div>
+                </div>
+              `;
+            }
+          }
+        });
+
+        this.#syncEyeButton(containerEl, true);
+        this.#stopLoops(project.id);
+
+        if (project.liveMode === "iframe" && project.projectHref) {
+          const token = (this.checkTokens.get(project.id) || 0) + 1;
+          this.checkTokens.set(project.id, token);
+
+          content.innerHTML = `
+            <div class="project-live-unavailable">
+              Chargement temps réel…
+            </div>
+          `;
+
+          const availability = await GameAvailabilityChecker.check(project);
+          if (this.checkTokens.get(project.id) !== token || !this.isOpen(project.id)) return;
+
+          if (!availability.canEmbed) {
+            content.innerHTML = `
+              <div class="project-live-unavailable">
+                <strong>Aperçu indisponible</strong>
+                <span>${PersonalInfoProvider.escapeHtml(availability.reason)}</span>
+              </div>
+            `;
+            this.#updateStatusNote(containerEl, "Fichier introuvable ou bloqué — le reste du portfolio reste fonctionnel.");
+            return;
+          }
+
+          try {
+            content.innerHTML = "";
+            const viewport = document.createElement("div");
+            viewport.className = "project-live-viewport";
+
+            const iframe = document.createElement("iframe");
+            iframe.className = "project-live-iframe";
+            iframe.title = `Prévisualisation temps réel de ${project.title}`;
+            iframe.src = encodeURI(project.projectHref);
+            iframe.setAttribute("tabindex", "-1");
+            iframe.setAttribute("aria-hidden", "true");
+            iframe.setAttribute("allow", "autoplay");
+
+            const shield = document.createElement("div");
+            shield.className = "project-live-shield";
+            shield.setAttribute("aria-hidden", "true");
+
+            const tag = document.createElement("span");
+            tag.className = "project-live-tag";
+            tag.textContent = "TEMPS RÉEL • LECTURE SEULE";
+
+            iframe.addEventListener("error", () => {
+              if (this.checkTokens.get(project.id) !== token || !this.isOpen(project.id)) return;
+              content.innerHTML = `
+                <div class="project-live-unavailable">
+                  <strong>Aperçu impossible</strong>
+                  <span>Le site reste pleinement fonctionnel.</span>
+                </div>
+              `;
+            });
+
+            viewport.appendChild(iframe);
+            viewport.appendChild(shield);
+            viewport.appendChild(tag);
+            content.appendChild(viewport);
+          } catch {
+            content.innerHTML = `
+              <div class="project-live-unavailable">
+                <strong>Aperçu bloqué</strong>
+                <span>Le lien d'ouverture reste fonctionnel.</span>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        if (project.liveMode === "audio-canvas") {
+          content.innerHTML = `
+            <div class="project-live-viewport">
+              <canvas class="project-live-canvas"></canvas>
+              <div class="project-live-shield" aria-hidden="true"></div>
+              <span class="project-live-tag">TEMPS RÉEL • LECTURE SEULE</span>
+            </div>
+          `;
+          const canvas = content.querySelector("canvas");
+          if (canvas) {
+            this.#startAudioCanvasLoop(project.id, canvas);
+          }
+          return;
+        }
+
+        content.innerHTML = `
+          <div class="project-live-viewport">
+            <div class="project-live-telemetry" data-telemetry-box>
+              <div style="color:#e5a93c; font-weight:700;">● ACTIF • LECTURE SEULE</div>
+              <div>${PersonalInfoProvider.escapeHtml(project.tech)}</div>
+              <div data-telemetry-tick style="color:#f4f3ef;">Cycle 01 • Temps réel</div>
+            </div>
+            <div class="project-live-shield" aria-hidden="true"></div>
+          </div>
+        `;
+        let tick = 1;
+        const tickEl = content.querySelector("[data-telemetry-tick]");
+        const timerId = setInterval(() => {
+          if (!this.isOpen(project.id) || !content.isConnected) {
+            this.#stopLoops(project.id);
+            return;
+          }
+          tick += 1;
+          if (tickEl) {
+            const now = new Date().toLocaleTimeString("fr-FR", { hour12: false });
+            tickEl.textContent = `${now} • Cycle ${String(tick).padStart(2, "0")} • OK`;
+          }
+        }, 450);
+        this.telemetryTimers.set(project.id, timerId);
+      }
+
+      #startAudioCanvasLoop(projectId, canvas) {
+        const ctx2d = canvas.getContext("2d");
+        const draw = () => {
+          if (!this.isOpen(projectId) || !canvas.isConnected) {
+            this.#stopLoops(projectId);
+            return;
+          }
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(128, Math.round(rect.width || 256));
+          const h = Math.max(72, Math.round(rect.height || 144));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+
+          ctx2d.fillStyle = "rgba(8, 8, 10, 0.34)";
+          ctx2d.fillRect(0, 0, w, h);
+
+          if (this.engine && this.engine.analyser && this.engine.dataArray) {
+            this.engine.analyser.getByteFrequencyData(this.engine.dataArray);
+            const data = this.engine.dataArray;
+            const bars = Math.min(24, data.length);
+            const bw = w / bars;
+            for (let i = 0; i < bars; i++) {
+              const v = data[i] / 255;
+              const bh = Math.max(3, v * (h - 10));
+              ctx2d.fillStyle = i % 2 === 0 ? "rgba(229, 169, 60, 0.9)" : "rgba(244, 243, 239, 0.78)";
+              ctx2d.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 2), bh);
+            }
+          } else {
+            const now = performance.now() * 0.004;
+            const bars = 20;
+            const bw = w / bars;
+            for (let i = 0; i < bars; i++) {
+              const v = 0.25 + 0.5 * Math.abs(Math.sin(now + i * 0.45));
+              const bh = v * (h - 12);
+              ctx2d.fillStyle = i % 2 === 0 ? "rgba(229, 169, 60, 0.76)" : "rgba(244, 243, 239, 0.62)";
+              ctx2d.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 2), bh);
+            }
+          }
+
+          this.canvasLoops.set(projectId, requestAnimationFrame(draw));
+        };
+        this.canvasLoops.set(projectId, requestAnimationFrame(draw));
+      }
+
+      #updateStatusNote(containerEl, message) {
+        const noteEl = containerEl.querySelector(".project-status-note");
+        if (noteEl) noteEl.textContent = message;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. CONTRÔLEUR PRINCIPAL DE L'APPLICATION PORTFOLIO
+     * ============================================================================
+     */
+    class PortfolioApp {
+      constructor() {
+        this.personalInfo = new PersonalInfoProvider();
+        this.engine = new AudioEngine();
+        this.palette = new SoundPalette(this.engine);
+        this.sequencer = new EdmSequencer(this.engine, this.palette, (state) => this.#updateAudioHUD(state));
+        this.visualizer = new AudioVisualizer(document.getElementById("viz"), this.engine);
+        this.audioSuspendedByGame = false;
+        this.cardPreviewManager = new LiveProjectCardManager({
+          engine: this.engine,
+          onExternalPreviewChange: (active) => this.#handleExternalMediaAudio(active)
+        });
+        this.cvExporter = new CvPdfExporter(this.personalInfo);
+
+        this.responsiveMonitor = new ResponsiveMonitor(
+          document.getElementById("responsiveStatusText"),
+          document.querySelector(".device-badges")
+        );
+
+        this.tabs = new TabManager({
+          navEl: document.getElementById("tabNav"),
+          viewsEl: document.getElementById("tabViews"),
+          mobileBtnEl: document.getElementById("mobileMenuBtn"),
+          defaultTabId: "accueil"
+        });
+
+        // Onglet "Quitter" placé tout à droite dans la barre d'onglets
+        this.tabs.registerActionTab({
+          id: "quitter",
+          label: "Quitter",
+          alignRight: true,
+          onClick: () => this.quitPortfolio()
+        });
+
+        this.quoteIndex = 0;
+        this.pillEls = [];
+        this.currentProjectFilter = "all";
+        this.projectSearchQuery = "";
+        this.largeProjectId = null;
+        this.largeViewMode = "preview";
+        this.currentProjectPage = 0;
+        this.totalProjectPages = 1;
+        this.projectPerPage = this.#computeProjectsPerPage();
+        this.lastWheelStepAt = 0;
+        this.touchStartX = null;
+
+        this.#applyPersonalInfo();
+        this.#initDOM();
+      }
+
+      #applyPersonalInfo() {
+        const info = this.personalInfo;
+        const fullName = info.getFullName();
+        const email = info.getEmail();
+        const telephone = info.getTelephone();
+        const shortLoc = info.getShortLocation();
+        const formattedAddress = info.getFormattedAddress();
+        const mobilitySummary = info.getMobilityDetails();
+
+        // Titre, pré-accueil, barre de navigation, accueil et pied de page (sans pseudo)
+        document.title = `${fullName} • Portfolio & Projets`;
+
+        const kicker = document.getElementById("splashKicker");
+        if (kicker) kicker.textContent = `${fullName} • Portfolio Professionnel`;
+
+        const brandEl = document.getElementById("brandHomeBtn");
+        if (brandEl) brandEl.textContent = fullName;
+
+        const heroKicker = document.getElementById("heroKicker");
+        if (heroKicker) heroKicker.textContent = `${fullName} • ${shortLoc}`;
+
+        const footerEl = document.getElementById("portfolioFooter");
+        if (footerEl) footerEl.textContent = `${info.getLastFirstName()} • Tout droit réservé`;
+
+        // Onglet 5 : Mon CV
+        const cvTitle = document.getElementById("cvFullNameTitle");
+        if (cvTitle) cvTitle.textContent = fullName;
+
+        const cvSubMeta = document.getElementById("cvSubMeta");
+        if (cvSubMeta) {
+          cvSubMeta.textContent = `${email} • ${telephone} • ${shortLoc} • Né(e) le ${info.getDateNaissance()} • ${info.getNationalitesText()}`;
+        }
+
+        const cvMobilityText = document.getElementById("cvMobilityText");
+        if (cvMobilityText) {
+          cvMobilityText.textContent = mobilitySummary;
+        }
+
+        const diplomesList = info.getDiplomesNormalized();
+        const diplomesContainer = document.getElementById("cvDiplomesContainer");
+        if (diplomesContainer) {
+          const entriesHtml = diplomesList.map((d) => `
+            <div class="cv-entry">
+              <div class="cv-entry-date">${PersonalInfoProvider.escapeHtml(d.annee)}</div>
+              <h4>${PersonalInfoProvider.escapeHtml(d.titre)}</h4>
+              ${d.details ? `<p>${PersonalInfoProvider.escapeHtml(d.details)}</p>` : ""}
+            </div>
+          `).join("");
+          diplomesContainer.innerHTML = `
+            <div class="cv-block-title" style="margin-top:14px;">Diplômes &amp; Formations</div>
+            ${entriesHtml}
+          `;
+        }
+
+        const passionsList = info.getPassionsNormalized();
+        const passionsContainer = document.getElementById("cvPassionsContainer");
+        if (passionsContainer) {
+          const itemsHtml = passionsList.map((p) => `
+            <div class="cv-passion-item">${PersonalInfoProvider.escapeHtml(p)}</div>
+          `).join("");
+          passionsContainer.innerHTML = `
+            <div class="cv-block-title" style="margin-top:14px;">Passions &amp; Centres d'intérêt</div>
+            <div class="cv-passions-list">${itemsHtml}</div>
+          `;
+        }
+
+        // Onglet 6 : Coordonnées
+        const identityText = document.getElementById("myIdentityText");
+        const identitySub = document.getElementById("myIdentitySub");
+        if (identityText) identityText.textContent = fullName;
+        if (identitySub) {
+          identitySub.textContent = `${info.getDateNaissance()} • ${info.getNationalitesText()}`;
+        }
+
+        const emailTextEl = document.getElementById("myEmailText");
+        if (emailTextEl) emailTextEl.textContent = email;
+
+        const mailtoLink = document.getElementById("emailMailtoLink");
+        if (mailtoLink) {
+          mailtoLink.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Prise de contact — ${fullName}`)}`;
+        }
+
+        const phoneTextEl = document.getElementById("myPhoneText");
+        if (phoneTextEl) phoneTextEl.textContent = telephone;
+
+        const locTextEl = document.getElementById("myLocationText");
+        if (locTextEl) locTextEl.textContent = formattedAddress;
+
+        const mobSubEl = document.getElementById("myMobilitySub");
+        if (mobSubEl) mobSubEl.textContent = mobilitySummary;
+      }
+
+      #initDOM() {
+        this.tabs.init();
+
+        document.getElementById("brandHomeBtn").addEventListener("click", () => {
+          this.tabs.switchTo("accueil");
+        });
+
+        document.body.addEventListener("click", (e) => {
+          const trigger = e.target.closest("[data-goto-tab]");
+          if (trigger) this.tabs.switchTo(trigger.dataset.gotoTab);
+        });
+
+        const pillContainer = document.getElementById("layerPills");
+        this.pillEls = MusicTheory.LAYER_NAMES.map((name) => {
+          const el = document.createElement("div");
+          el.className = "pill";
+          el.textContent = name;
+          pillContainer.appendChild(el);
+          return el;
+        });
+
+        this.#renderProjects();
+        const filterTrigger = document.getElementById("projectFilterTrigger");
+        const filterDropdown = document.getElementById("projectFilters");
+        const filterBadge = document.getElementById("projectFilterBadge");
+        const toolbarEl = document.getElementById("projectsToolbar");
+
+        const setFilterMenuOpen = (open) => {
+          if (!filterDropdown || !filterTrigger) return;
+          filterDropdown.hidden = !open;
+          filterTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+
+        filterTrigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setFilterMenuOpen(filterDropdown.hidden);
+        });
+
+        filterDropdown.addEventListener("click", (e) => {
+          const btn = e.target.closest(".filter-btn");
+          if (!btn) return;
+          filterDropdown.querySelectorAll(".filter-btn").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-checked", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-checked", "true");
+
+          const chosen = btn.dataset.filter;
+          this.currentProjectFilter = chosen;
+          this.largeProjectId = null;
+
+          if (filterBadge) filterBadge.textContent = btn.textContent.trim();
+          filterTrigger.classList.toggle("has-filter", chosen !== "all");
+          setFilterMenuOpen(false);
+          this.#renderProjects();
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!filterDropdown.hidden && toolbarEl && !toolbarEl.contains(e.target)) {
+            setFilterMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !filterDropdown.hidden) {
+            setFilterMenuOpen(false);
+          }
+        });
+
+        const searchInput = document.getElementById("projectSearchInput");
+        const searchClear = document.getElementById("projectSearchClear");
+        searchInput.addEventListener("input", () => {
+          this.projectSearchQuery = searchInput.value;
+          searchClear.classList.toggle("visible", searchInput.value.trim().length > 0);
+          this.largeProjectId = null;
+          this.#renderProjects();
+        });
+        searchClear.addEventListener("click", () => {
+          searchInput.value = "";
+          this.projectSearchQuery = "";
+          searchClear.classList.remove("visible");
+          this.largeProjectId = null;
+          this.#renderProjects();
+          searchInput.focus();
+        });
+
+        this.globalScroll = new GlobalOrbitalScrollManager({
+          dockEl: document.getElementById("globalOrbitalScroll"),
+          viewsEl: document.getElementById("tabViews"),
+          isCompactProjectsActive: () => this.tabs.activeId === "projets" && !this.largeProjectId
+        });
+        this.tabs.tabs.forEach((tab, id) => {
+          const prevOnEnter = tab.onEnter;
+          this.tabs.onTabEnter(id, (t) => {
+            if (typeof prevOnEnter === "function") prevOnEnter(t);
+            if (id === "projets") {
+              requestAnimationFrame(() => {
+                const nextPerPage = this.#computeProjectsPerPage();
+                if (nextPerPage !== this.projectPerPage && !this.largeProjectId) {
+                  this.#renderProjects();
+                }
+                this.globalScroll.scheduleRefresh();
+              });
+            } else {
+              this.globalScroll.scheduleRefresh();
+            }
+          });
+        });
+
+        const orbitalDock = document.getElementById("projProgressTrack");
+        orbitalDock.addEventListener("click", (e) => {
+          const sector = e.target.closest("[data-step-page]");
+          if (sector) {
+            this.#goToProjectPage(Number(sector.getAttribute("data-step-page")));
+            return;
+          }
+          const cycleBtn = e.target.closest("[data-orbital-cycle]");
+          if (cycleBtn && this.totalProjectPages > 1) {
+            this.#goToProjectPage((this.currentProjectPage + 1) % this.totalProjectPages);
+          }
+        });
+        orbitalDock.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const sector = e.target.closest("[data-step-page]");
+          if (sector) {
+            e.preventDefault();
+            this.#goToProjectPage(Number(sector.getAttribute("data-step-page")));
+            return;
+          }
+          const cycleBtn = e.target.closest("[data-orbital-cycle]");
+          if (cycleBtn && this.totalProjectPages > 1) {
+            e.preventDefault();
+            this.#goToProjectPage((this.currentProjectPage + 1) % this.totalProjectPages);
+          }
+        });
+
+        this.globalScroll.scheduleRefresh();
+
+        document.getElementById("largeBackBtn").addEventListener("click", () => {
+          this.#closeLargeProject();
+        });
+        document.getElementById("largePrevBtn").addEventListener("click", () => {
+          this.#stepLargeProject(-1);
+        });
+        document.getElementById("largeNextBtn").addEventListener("click", () => {
+          this.#stepLargeProject(1);
+        });
+
+        const stageWrap = document.getElementById("projectsCompactView");
+        stageWrap.addEventListener("wheel", (e) => {
+          if (this.largeProjectId || this.totalProjectPages <= 1) return;
+          const absY = Math.abs(e.deltaY);
+          const absX = Math.abs(e.deltaX);
+          if (absY < 8 && absX < 8) return;
+
+          e.preventDefault();
+          const now = Date.now();
+          if (now - this.lastWheelStepAt < 240) return;
+          this.lastWheelStepAt = now;
+
+          const delta = absX > absY ? e.deltaX : e.deltaY;
+          this.#goToProjectPage(this.currentProjectPage + (delta > 0 ? 1 : -1));
+        }, { passive: false });
+
+        stageWrap.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches.length === 1) {
+            this.touchStartX = e.touches[0].clientX;
+          }
+        }, { passive: true });
+
+        stageWrap.addEventListener("touchend", (e) => {
+          if (this.largeProjectId || this.touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+          const dx = e.changedTouches[0].clientX - this.touchStartX;
+          this.touchStartX = null;
+          if (Math.abs(dx) < 42) return;
+          this.#goToProjectPage(this.currentProjectPage + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+
+        window.addEventListener("keydown", (e) => {
+          if (this.tabs.activeId !== "projets") return;
+          if (document.activeElement && document.activeElement.id === "projectSearchInput") return;
+
+          if (this.largeProjectId) {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              this.#closeLargeProject();
+            } else if (e.key === "ArrowRight" || e.key === "PageDown") {
+              e.preventDefault();
+              this.#stepLargeProject(1);
+            } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+              e.preventDefault();
+              this.#stepLargeProject(-1);
+            }
+            return;
+          }
+
+          if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
+            e.preventDefault();
+            this.#goToProjectPage(this.currentProjectPage + 1);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+            e.preventDefault();
+            this.#goToProjectPage(this.currentProjectPage - 1);
+          }
+        });
+
+        const handleViewportResize = () => {
+          requestAnimationFrame(() => {
+            const nextPerPage = this.#computeProjectsPerPage();
+            if (nextPerPage !== this.projectPerPage) {
+              this.projectPerPage = nextPerPage;
+              if (!this.largeProjectId) {
+                this.#renderProjects();
+              }
+            }
+          });
+        };
+        window.addEventListener("resize", handleViewportResize);
+        const projectsViewport = document.getElementById("projectsViewport");
+        if (typeof ResizeObserver === "function" && projectsViewport) {
+          const ro = new ResizeObserver(() => {
+            if (this.tabs.activeId === "projets" && !this.largeProjectId) {
+              handleViewportResize();
+            }
+          });
+          ro.observe(projectsViewport);
+        }
+
+        document.getElementById("projectsGrid").addEventListener("click", (e) => {
+          this.#handleProjectActionClick(e);
+        });
+
+        document.getElementById("largeProjectContainer").addEventListener("click", (e) => {
+          this.#handleProjectActionClick(e);
+        });
+
+        this.#renderQuotesWall();
+        document.getElementById("nextQuoteBtn").addEventListener("click", () => this.#nextQuote());
+
+        // Clic ou touche Entrée/Espace sur la page de pré-accueil -> ouvre le portfolio en plein écran + lance l'audio
+        const splash = document.getElementById("splashScreen");
+        splash.addEventListener("click", () => this.enterPortfolio());
+        splash.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            this.enterPortfolio();
+          }
+        });
+
+        document.getElementById("toggleAudioBtn").addEventListener("click", () => this.#toggleAudio());
+
+        document.getElementById("downloadCvBtn").addEventListener("click", () => {
+          this.cvExporter.download();
+        });
+
+        const copyBtn = document.getElementById("copyEmailBtn");
+        copyBtn.addEventListener("click", async () => {
+          const email = document.getElementById("myEmailText").textContent.trim();
+          try {
+            await navigator.clipboard.writeText(email);
+            copyBtn.textContent = "✓ Email copié !";
+            setTimeout(() => { copyBtn.textContent = "Copier l'email"; }, 2000);
+          } catch {
+            copyBtn.textContent = email;
+          }
+        });
+
+        this.visualizer.start();
+      }
+
+      async enterPortfolio() {
+        try {
+          await this.engine.resume();
+          this.sequencer.start();
+          this.#syncAudioBtnUI(false);
+        } catch {
+          this.#syncAudioBtnUI(true);
+        }
+
+        this.tabs.switchTo("accueil");
+        document.getElementById("splashScreen").classList.add("hidden");
+        document.getElementById("portfolioApp").classList.add("visible");
+      }
+
+      async quitPortfolio() {
+        this.cardPreviewManager.closeAll();
+        this.sequencer.stop();
+        await this.engine.pause();
+
+        document.getElementById("portfolioApp").classList.remove("visible");
+        document.getElementById("splashScreen").classList.remove("hidden");
+      }
+
+      async #handleExternalMediaAudio(active) {
+        try {
+          if (active) {
+            if (!this.engine.isMuted && !this.audioSuspendedByGame) {
+              this.audioSuspendedByGame = true;
+              this.sequencer.stop();
+              await this.engine.pause();
+            }
+          } else if (this.audioSuspendedByGame) {
+            this.audioSuspendedByGame = false;
+            if (!this.engine.isMuted) {
+              await this.engine.resume();
+              this.sequencer.start();
+            }
+          }
+        } catch {
+          // Ne jamais bloquer l'interface si Web Audio refuse la reprise automatique
+        }
+      }
+
+      #toggleAudio() {
+        const muted = this.engine.toggleMute();
+        this.#syncAudioBtnUI(muted);
+      }
+
+      #syncAudioBtnUI(muted) {
+        const dot = document.getElementById("audioDot");
+        const txt = document.getElementById("audioBtnText");
+        dot.classList.toggle("muted", muted);
+        txt.textContent = muted ? "Audio OFF (Muet)" : "Audio ON • 128 BPM";
+      }
+
+      #updateAudioHUD({ bar, stepInBar, sectionName, activeLayers }) {
+        document.getElementById("sectionLabel").textContent = sectionName;
+        document.getElementById("metaLabel").textContent =
+          `BAR ${String(bar + 1).padStart(2, "0")} / ${MusicTheory.BARS} • STEP ${String(stepInBar + 1).padStart(2, "0")} • 128 BPM`;
+
+        this.pillEls.forEach((el, idx) => {
+          el.classList.toggle("active", activeLayers.has(idx));
+        });
+      }
+
+      #computeProjectsPerPage() {
+        const w = window.innerWidth;
+        const viewport = document.getElementById("projectsViewport");
+        const isStacked = w <= 820;
+        const rowGap = 6;
+        const estRowHeight = isStacked ? 108 : 75;
+        const measuredHeight = viewport && viewport.clientHeight > 110
+          ? viewport.clientHeight
+          : Math.max(220, window.innerHeight - (w <= 720 ? 310 : 230));
+        return Math.max(2, Math.floor((measuredHeight + rowGap) / (estRowHeight + rowGap)));
+      }
+
+      #getFilteredProjects() {
+        const q = (this.projectSearchQuery || "").trim().toLowerCase();
+        return PortfolioContent.PROJECTS.filter((p) => {
+          const matchesCat = this.currentProjectFilter === "all" || p.category === this.currentProjectFilter;
+          if (!matchesCat) return false;
+          if (!q) return true;
+          const haystack = `${p.title} ${p.tag} ${p.tech} ${p.desc} ${p.metric}`.toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      #handleProjectActionClick(e) {
+        const eyeBtn = e.target.closest("[data-eye-toggle]");
+        if (eyeBtn) {
+          const project = PortfolioContent.PROJECTS.find((p) => p.id === eyeBtn.dataset.eyeToggle);
+          const containerEl = eyeBtn.closest("[data-preview-container]");
+          if (project && containerEl) {
+            this.cardPreviewManager.toggle(project, containerEl);
+          }
+          return;
+        }
+
+        const detailsBtn = e.target.closest("[data-details-toggle]");
+        if (detailsBtn) {
+          this.#openLargeProject(detailsBtn.dataset.detailsToggle, "details");
+          return;
+        }
+
+        const enlargeBtn = e.target.closest("[data-enlarge-project]");
+        if (enlargeBtn) {
+          this.#openLargeProject(enlargeBtn.dataset.enlargeProject, "preview");
+          return;
+        }
+
+        const backBtn = e.target.closest("[data-back-compact]");
+        if (backBtn) {
+          this.#closeLargeProject();
+          return;
+        }
+
+        const internalOpenBtn = e.target.closest("[data-open-tab]");
+        if (internalOpenBtn) {
+          this.tabs.switchTo(internalOpenBtn.dataset.openTab);
+        }
+      }
+
+      #syncProjectModeViews() {
+        const compactView = document.getElementById("projectsCompactView");
+        const largeView = document.getElementById("projectLargeView");
+        const isLarge = Boolean(this.largeProjectId);
+        if (compactView) compactView.classList.toggle("active", !isLarge);
+        if (largeView) largeView.classList.toggle("active", isLarge);
+      }
+
+      #openLargeProject(projectId, mode = "preview") {
+        this.largeProjectId = projectId;
+        this.largeViewMode = mode === "details" ? "details" : "preview";
+        this.#syncProjectModeViews();
+        this.#renderLargeProject();
+      }
+
+      #closeLargeProject() {
+        this.largeProjectId = null;
+        this.largeViewMode = "preview";
+        this.#syncProjectModeViews();
+        const items = this.#getFilteredProjects();
+        const activeSlide = document.querySelector("#projectsGrid .projects-slide.active");
+        if (activeSlide) {
+          items.forEach((p) => {
+            const rowEl = activeSlide.querySelector(`[data-preview-container="${p.id}"]`);
+            if (rowEl) this.cardPreviewManager.syncContainer(p, rowEl);
+          });
+        }
+      }
+
+      #stepLargeProject(delta) {
+        const items = this.#getFilteredProjects();
+        if (items.length === 0) return;
+        const currentIdx = items.findIndex((p) => p.id === this.largeProjectId);
+        const nextIdx = Math.max(0, Math.min(items.length - 1, (currentIdx >= 0 ? currentIdx : 0) + delta));
+        this.largeProjectId = items[nextIdx].id;
+        this.#renderLargeProject();
+      }
+
+      #renderLargeProject() {
+        const items = this.#getFilteredProjects();
+        const idx = items.findIndex((p) => p.id === this.largeProjectId);
+        const project = idx >= 0 ? items[idx] : items[0];
+        if (!project) {
+          this.#closeLargeProject();
+          return;
+        }
+        this.largeProjectId = project.id;
+
+        const counterEl = document.getElementById("largeCounter");
+        const prevBtn = document.getElementById("largePrevBtn");
+        const nextBtn = document.getElementById("largeNextBtn");
+        const container = document.getElementById("largeProjectContainer");
+
+        if (counterEl) {
+          counterEl.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`;
+        }
+        if (prevBtn) prevBtn.disabled = idx <= 0;
+        if (nextBtn) nextBtn.disabled = idx >= items.length - 1;
+
+        const openBtnHtml = project.projectHref
+          ? `<a class="open-project-btn" href="${project.projectHref}" target="_blank" rel="noopener noreferrer">Ouvrir le projet</a>`
+          : `<button type="button" class="open-project-btn" data-open-tab="${project.gotoTab || "accueil"}">Ouvrir le projet</button>`;
+
+        if (this.largeViewMode === "details") {
+          container.innerHTML = `
+            <article class="project-text-details-card" data-preview-container="${project.id}">
+              <div>
+                <span class="project-tag">${PersonalInfoProvider.escapeHtml(project.tag)}</span>
+                <h3 class="project-text-details-title">${PersonalInfoProvider.escapeHtml(project.title)}</h3>
+              </div>
+
+              <div class="project-text-sections">
+                <div class="project-text-block full">
+                  <span class="project-text-label">Présentation &amp; Détails</span>
+                  <p class="project-text-body">${PersonalInfoProvider.escapeHtml(project.desc)}</p>
+                </div>
+                <div class="project-text-block">
+                  <span class="project-text-label">Technologies</span>
+                  <p class="project-text-body">${PersonalInfoProvider.escapeHtml(project.tech)}</p>
+                </div>
+                <div class="project-text-block">
+                  <span class="project-text-label">Indicateur</span>
+                  <p class="project-text-body">${PersonalInfoProvider.escapeHtml(project.metric)}</p>
+                </div>
+              </div>
+
+              <div class="project-text-footer">
+                <button type="button" class="large-back-btn" data-back-compact="true">← Retour</button>
+                <div class="project-large-actions">
+                  <button type="button" class="row-action-btn enlarge-btn" data-enlarge-project="${project.id}" aria-label="Afficher en plus grand (16:9)" title="Afficher en plus grand (16:9)">
+                    ${LiveProjectCardManager.EXPAND_ICON_SVG}
+                  </button>
+                  ${openBtnHtml}
+                </div>
+              </div>
+            </article>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <article class="project-large-card" data-preview-container="${project.id}">
+            <div class="project-large-stage">
+              <div class="project-preview-content"></div>
+            </div>
+            <div class="project-large-bar">
+              <h3 class="project-large-title">${PersonalInfoProvider.escapeHtml(project.title)}</h3>
+              <div class="project-large-actions">
+                <button type="button" class="large-back-btn" data-back-compact="true">← Retour</button>
+                <button type="button" class="row-action-btn" data-eye-toggle="${project.id}" aria-pressed="false">
+                  ${LiveProjectCardManager.EYE_CLOSED_SVG}<span>Prévisualiser</span>
+                </button>
+                <button type="button" class="row-action-btn" data-details-toggle="${project.id}">
+                  Voir les détails
+                </button>
+                ${openBtnHtml}
+              </div>
+            </div>
+            <div class="project-status-note" aria-live="polite"></div>
+          </article>
+        `;
+
+        const cardEl = container.querySelector(`[data-preview-container="${project.id}"]`);
+        if (cardEl) {
+          this.cardPreviewManager.syncContainer(project, cardEl);
+        }
+      }
+
+      #goToProjectPage(targetPage) {
+        const clamped = Math.max(0, Math.min(this.totalProjectPages - 1, targetPage));
+        this.currentProjectPage = clamped;
+
+        const slides = document.querySelectorAll("#projectsGrid .projects-slide");
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle("active", idx === clamped);
+        });
+
+        this.#updateProjectsPositionIndicator();
+      }
+
+      #updateProjectsPositionIndicator() {
+        OrbitalDialRenderer.setActive(
+          document.getElementById("projProgressTrack"),
+          this.currentProjectPage,
+          "projOrbitalGrad"
+        );
+      }
+
+      #renderProjects() {
+        this.cardPreviewManager.closeAll();
+        this.projectPerPage = this.#computeProjectsPerPage();
+        this.#syncProjectModeViews();
+
+        const track = document.getElementById("projectsGrid");
+        const progressTrack = document.getElementById("projProgressTrack");
+        const items = this.#getFilteredProjects();
+
+        const perPage = this.projectPerPage;
+        const slides = [];
+        for (let i = 0; i < items.length; i += perPage) {
+          slides.push(items.slice(i, i + perPage));
+        }
+        if (slides.length === 0) slides.push([]);
+
+        this.totalProjectPages = slides.length;
+        this.currentProjectPage = 0;
+
+        track.innerHTML = slides.map((group, idx) => `
+          <div class="projects-slide ${idx === 0 ? "active" : ""}">
+            ${group.length === 0 ? `
+              <div class="projects-empty-state">
+                Aucun projet trouvé pour cette recherche ou ce filtre.
+              </div>
+            ` : group.map((p) => {
+              const openBtnHtml = p.projectHref
+                ? `<a class="open-project-btn" href="${p.projectHref}" target="_blank" rel="noopener noreferrer">Ouvrir le projet</a>`
+                : `<button type="button" class="open-project-btn" data-open-tab="${p.gotoTab || "accueil"}">Ouvrir le projet</button>`;
+
+              return `
+                <article class="project-row" data-preview-container="${p.id}">
+                  <div class="project-thumb-169">
+                    <div class="project-preview-content">
+                      <div class="project-preview-closed">
+                        <div style="color:#8e8d87; opacity:0.85;">${LiveProjectCardManager.EYE_CLOSED_SVG}</div>
+                        <div class="project-preview-closed-note">16:9 • Fermé par défaut</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="project-row-main">
+                    <h3 class="project-row-title">${PersonalInfoProvider.escapeHtml(p.title)}</h3>
+                    <div class="project-status-note" aria-live="polite"></div>
+                  </div>
+                  <div class="project-row-actions">
+                    <button type="button" class="row-action-btn" data-eye-toggle="${p.id}" aria-pressed="false" title="Voir le projet en temps réel (lecture seule)">
+                      ${LiveProjectCardManager.EYE_CLOSED_SVG}<span>Prévisualiser</span>
+                    </button>
+                    <button type="button" class="row-action-btn" data-details-toggle="${p.id}" title="Voir les détails (texte uniquement)">
+                      Voir les détails
+                    </button>
+                    <button type="button" class="row-action-btn enlarge-btn" data-enlarge-project="${p.id}" aria-label="Afficher en plus grand" title="Afficher en plus grand">
+                      ${LiveProjectCardManager.EXPAND_ICON_SVG}
+                    </button>
+                    ${openBtnHtml}
+                  </div>
+                </article>
+              `;
+            }).join("")}
+          </div>
+        `).join("");
+
+        if (progressTrack) {
+          const labels = slides.map((group) =>
+            group.length > 0 ? group.map((g) => g.title.split("—")[0].trim()).join(" • ") : "Aucun"
+          );
+          OrbitalDialRenderer.render(progressTrack, {
+            total: slides.length,
+            activeIndex: 0,
+            labels,
+            gradientId: "projOrbitalGrad"
+          });
+        }
+
+        this.#goToProjectPage(0);
+        if (this.globalScroll) this.globalScroll.scheduleRefresh();
+
+        // Vérification silencieuse non bloquante pour les projets ayant un fichier externe
+        items.forEach(async (p) => {
+          if (!p.projectHref) return;
+          const availability = await GameAvailabilityChecker.check(p);
+          if (!availability.canEmbed) {
+            const cardEl = track.querySelector(`[data-preview-container="${p.id}"]`);
+            const noteEl = cardEl ? cardEl.querySelector(".project-status-note") : null;
+            if (noteEl) {
+              noteEl.textContent = "Fichier externe introuvable ou bloqué — le reste du portfolio reste fonctionnel.";
+            }
+          }
+        });
+      }
+
+      #renderQuotesWall() {
+        const wall = document.getElementById("quotesWall");
+        wall.innerHTML = PortfolioContent.REFLECTION_QUOTES.slice(1, 4).map((q) => `
+          <div class="quote-mini">“${q}”</div>
+        `).join("");
+      }
+
+      #nextQuote() {
+        this.quoteIndex = (this.quoteIndex + 1) % PortfolioContent.REFLECTION_QUOTES.length;
+        document.getElementById("featuredQuote").textContent =
+          `"${PortfolioContent.REFLECTION_QUOTES[this.quoteIndex]}"`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      window.portfolioApp = new PortfolioApp();
+    });
+  </script>
+</body>
 </html>
