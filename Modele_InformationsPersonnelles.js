@@ -41,10 +41,10 @@
     // ============================================================
 
     const identite = new Identite(
-        "Lucas",
-        "Martin",
-        "14/05/2001",
-        ["Française"]
+        "Luca",
+        "Turberg",
+        "22/09/2004",
+        ["Française", "Suisse"]
     );
 
     // ============================================================
@@ -52,8 +52,8 @@
     // ============================================================
 
     const coordonnees = new Coordonnees(
-        "lucas.martin@exemple.fr",
-        "+33 6 12 34 56 78"
+        "luca.turberg@outlook.fr",
+        "+33 6 59 86 74 72"
     );
 
     // ============================================================
@@ -63,8 +63,8 @@
     const adresse = new AdresseActuelle(
         "12 Rue de la République",
         "Bâtiment B",
-        "69002",
-        "Lyon",
+        "68260",
+        "Kingersheim",
         "France"
     );
 
