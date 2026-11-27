@@ -2181,7 +2181,7 @@
             <button type="button" class="large-back-btn" id="largeBackBtn">← Retour</button>
             <div class="project-large-nav">
               <button type="button" class="proj-step-btn" id="largePrevBtn">← Précédent</button>
-              <span class="project-large-counter" id="largeCounter">01 / 12</span>
+              <span class="project-large-counter" id="largeCounter">01 / 01</span>
               <button type="button" class="proj-step-btn" id="largeNextBtn">Suivant →</button>
             </div>
           </div>
@@ -2204,7 +2204,7 @@
             <div>
               <h3 id="cvFullNameTitle" style="font-size:1.22rem; margin-bottom:4px;">identite.prenom identite.nom</h3>
               <p id="cvSubMeta" style="color:var(--muted); font-size:0.9rem;">
-                coordonnees.email • coordonnees.telephone • adresse.ville, adresse.pays
+                coordonnees.email • coordonnees.telephone • adresseActuelle.ville, adresseActuelle.pays
               </p>
             </div>
           </div>
@@ -2235,7 +2235,7 @@
               <div class="cv-entry">
                 <div class="cv-entry-date">Mobilité &amp; Langues</div>
                 <h4 id="cvLanguesTitle">Français &amp; Anglais Technique</h4>
-                <p id="cvMobilityText">mobilite.lieuxDisponibles • mobilite.villes • mobilite.departements • mobilite.regions • mobilite.distanceMaxKm • mobilite.modesDisponibles</p>
+                <p id="cvMobilityText">mobiliteProfessionnelle.lieuxDisponibles • mobiliteProfessionnelle.departements • mobiliteProfessionnelle.regions • mobiliteProfessionnelle.zonesRayon • mobiliteProfessionnelle.modesDisponibles</p>
               </div>
               <div id="cvPassionsContainer"></div>
             </div>
@@ -2269,8 +2269,8 @@
             </div>
             <div class="coord-card">
               <div class="coord-label">Adresse &amp; Mobilité</div>
-              <div class="coord-value" id="myLocationText">adresse.adresse, adresse.complement, adresse.codePostal adresse.ville, adresse.pays</div>
-              <div class="coord-sub" id="myMobilitySub">mobilite.lieuxDisponibles • mobilite.villes • mobilite.departements • mobilite.regions • mobilite.distanceMaxKm • mobilite.modesDisponibles</div>
+              <div class="coord-value" id="myLocationText">adresseActuelle.codePostal adresseActuelle.ville, adresseActuelle.pays</div>
+              <div class="coord-sub" id="myMobilitySub">mobiliteProfessionnelle.lieuxDisponibles • mobiliteProfessionnelle.departements • mobiliteProfessionnelle.regions • mobiliteProfessionnelle.zonesRayon • mobiliteProfessionnelle.modesDisponibles</div>
             </div>
           </div>
 
@@ -2308,6 +2308,7 @@
     /**
      * ============================================================================
      * 0. LECTURE SÉCURISÉE DES INFORMATIONS PERSONNELLES (AVEC REPLI AUTOMATIQUE)
+     *    Compatible avec Classe_InformationsPersonnelles.js & Modele_InformationsPersonnelles.js
      * ============================================================================
      */
     class PersonalInfoProvider {
@@ -2322,20 +2323,18 @@
           email: "coordonnees.email",
           telephone: "coordonnees.telephone"
         },
-        adresse: {
-          adresse: "adresse.adresse",
-          complement: "adresse.complement",
-          codePostal: "adresse.codePostal",
-          ville: "adresse.ville",
-          pays: "adresse.pays"
+        adresseActuelle: {
+          codePostal: "adresseActuelle.codePostal",
+          ville: "adresseActuelle.ville",
+          pays: "adresseActuelle.pays"
         },
         mobilite: {
           lieuxDisponibles: "mobilite.lieuxDisponibles",
-          villes: "mobilite.villes",
           departements: "mobilite.departements",
           regions: "mobilite.regions",
-          distanceMaxKm: "mobilite.distanceMaxKm",
-          modesDisponibles: "mobilite.modesDisponibles"
+          modesDisponibles: "mobilite.modesDisponibles",
+          zonesRayon: "mobilite.zonesRayon",
+          pays: "mobilite.pays"
         },
         diplomes: {
           liste: "diplomes.liste"
@@ -2349,7 +2348,7 @@
         const raw = this.#readRawSafely();
         this.loadedFromExternalFile = raw.loaded;
 
-        // Priorité absolue aux valeurs lues depuis les fichiers personnels lorsqu'elles existent
+        // Priorité absolue aux valeurs lues depuis les instances des classes (Modele_InformationsPersonnelles.js)
         this.identite = {
           prenom: this.#str(raw.identite?.prenom),
           nom: this.#str(raw.identite?.nom),
@@ -2362,21 +2361,28 @@
           telephone: this.#str(raw.coordonnees?.telephone)
         };
 
-        this.adresse = {
-          adresse: this.#str(raw.adresse?.adresse),
-          complement: this.#str(raw.adresse?.complement),
-          codePostal: this.#str(raw.adresse?.codePostal),
-          ville: this.#str(raw.adresse?.ville),
-          pays: this.#str(raw.adresse?.pays)
+        this.adresseActuelle = {
+          codePostal: this.#str(raw.adresseActuelle?.codePostal),
+          ville: this.#str(raw.adresseActuelle?.ville),
+          pays: this.#str(raw.adresseActuelle?.pays)
         };
 
         this.mobilite = {
           lieuxDisponibles: this.#arr(raw.mobilite?.lieuxDisponibles),
-          villes: this.#arr(raw.mobilite?.villes),
           departements: this.#arr(raw.mobilite?.departements),
           regions: this.#arr(raw.mobilite?.regions),
-          distanceMaxKm: this.#num(raw.mobilite?.distanceMaxKm),
-          modesDisponibles: this.#arr(raw.mobilite?.modesDisponibles)
+          modesDisponibles: this.#arr(raw.mobilite?.modesDisponibles),
+          zonesRayon: this.#arr(raw.mobilite?.zonesRayon).map((z) => ({
+            nom: this.#str(z.nom),
+            centre: this.#str(z.centre),
+            distanceMaxKm: this.#num(z.distanceMaxKm),
+            type: this.#str(z.type) || "rayon",
+            paysAutorises: this.#arr(z.paysAutorises),
+            departementsAutorises: this.#arr(z.departementsAutorises),
+            regionsAutorisees: this.#arr(z.regionsAutorisees),
+            description: this.#str(z.description)
+          })),
+          pays: this.#arr(raw.mobilite?.pays)
         };
 
         this.diplomes = {
@@ -2391,21 +2397,32 @@
       #readRawSafely() {
         try {
           const scope = typeof globalThis !== "undefined" ? globalThis : window;
-          const pack = scope.PortfolioInfos || {};
+          const Classes = scope.PortfolioClasses || {};
+          const pack = scope.PortfolioModele || {};
 
-          const idObj = pack.identite || (typeof identite !== "undefined" ? identite : null);
-          const coordObj = pack.coordonnees || (typeof coordonnees !== "undefined" ? coordonnees : null);
-          const adrObj = pack.adresse || (typeof adresse !== "undefined" ? adresse : null);
-          const mobObj = pack.mobilite || (typeof mobilite !== "undefined" ? mobilite : null);
-          const dipObj = pack.diplomes || (typeof diplomes !== "undefined" ? diplomes : null);
-          const passObj = pack.passions || (typeof passions !== "undefined" ? passions : null);
+          const idObj = pack.identite || scope.identite || null;
+          const coordObj = pack.coordonnees || scope.coordonnees || null;
+          const adrObj = pack.adresseActuelle || scope.adresseActuelle || null;
+          const mobObj = pack.mobilite || scope.mobiliteProfessionnelle || null;
+          const dipObj = pack.diplomes || scope.diplomes || null;
+          const passObj = pack.passions || scope.passions || null;
 
-          const loaded = Boolean(idObj || coordObj || adrObj || mobObj || dipObj || passObj);
+          // Validation optionnelle par rapport aux classes exposées si présentes
+          const isValidInstance = (obj, Cls) => !Cls || !obj || obj instanceof Cls || typeof obj === "object";
+          const loaded = Boolean(
+            (idObj && isValidInstance(idObj, Classes.Identite)) ||
+            (coordObj && isValidInstance(coordObj, Classes.Coordonnees)) ||
+            (adrObj && isValidInstance(adrObj, Classes.AdresseActuelle)) ||
+            (mobObj && isValidInstance(mobObj, Classes.MobiliteProfessionnelle)) ||
+            (dipObj && isValidInstance(dipObj, Classes.Diplomes)) ||
+            (passObj && isValidInstance(passObj, Classes.Passions))
+          );
+
           return {
             loaded,
             identite: idObj,
             coordonnees: coordObj,
-            adresse: adrObj,
+            adresseActuelle: adrObj,
             mobilite: mobObj,
             diplomes: dipObj,
             passions: passObj
@@ -2476,59 +2493,53 @@
 
       getFormattedAddress() {
         const hasAnyAddress = Boolean(
-          this.adresse.adresse ||
-          this.adresse.complement ||
-          this.adresse.codePostal ||
-          this.adresse.ville ||
-          this.adresse.pays
+          this.adresseActuelle.codePostal ||
+          this.adresseActuelle.ville ||
+          this.adresseActuelle.pays
         );
         if (!hasAnyAddress) {
-          const d = PersonalInfoProvider.VARIABLE_DEFAULTS.adresse;
-          return `${d.adresse}, ${d.complement}, ${d.codePostal} ${d.ville}, ${d.pays}`;
+          const d = PersonalInfoProvider.VARIABLE_DEFAULTS.adresseActuelle;
+          return `${d.codePostal} ${d.ville}, ${d.pays}`;
         }
-        const cpVille = [
-          this.adresse.codePostal || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.codePostal,
-          this.adresse.ville || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.ville
-        ].join(" ");
-        return [
-          this.adresse.adresse || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.adresse,
-          this.adresse.complement || null,
-          cpVille,
-          this.adresse.pays || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.pays
-        ].filter(Boolean).join(", ");
+        const cpVille = [this.adresseActuelle.codePostal, this.adresseActuelle.ville]
+          .filter(Boolean)
+          .join(" ");
+        return [cpVille || null, this.adresseActuelle.pays || null]
+          .filter(Boolean)
+          .join(", ");
       }
 
       getShortLocation() {
-        if (!this.adresse.ville && !this.adresse.pays) {
-          return `${PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.ville}, ${PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.pays}`;
+        if (!this.adresseActuelle.ville && !this.adresseActuelle.pays) {
+          const d = PersonalInfoProvider.VARIABLE_DEFAULTS.adresseActuelle;
+          return `${d.ville}, ${d.pays}`;
         }
-        return [
-          this.adresse.ville || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.ville,
-          this.adresse.pays || PersonalInfoProvider.VARIABLE_DEFAULTS.adresse.pays
-        ].join(", ");
+        return [this.adresseActuelle.ville, this.adresseActuelle.pays]
+          .filter(Boolean)
+          .join(", ");
       }
 
       getMobilityDetails() {
         const hasAnyMobility = Boolean(
           this.mobilite.lieuxDisponibles.length ||
-          this.mobilite.villes.length ||
           this.mobilite.departements.length ||
           this.mobilite.regions.length ||
-          this.mobilite.distanceMaxKm > 0 ||
-          this.mobilite.modesDisponibles.length
+          this.mobilite.modesDisponibles.length ||
+          this.mobilite.zonesRayon.length ||
+          this.mobilite.pays.length
         );
 
         if (!hasAnyMobility) {
           const m = PersonalInfoProvider.VARIABLE_DEFAULTS.mobilite;
-          return `${m.lieuxDisponibles} • ${m.villes} • ${m.departements} • ${m.regions} • ${m.distanceMaxKm} • ${m.modesDisponibles}`;
+          return `${m.lieuxDisponibles} • ${m.pays} • ${m.departements} • ${m.regions} • ${m.zonesRayon} • ${m.modesDisponibles}`;
         }
 
         const parts = [];
         if (this.mobilite.lieuxDisponibles.length > 0) {
           parts.push(this.mobilite.lieuxDisponibles.join(" / "));
         }
-        if (this.mobilite.villes.length > 0) {
-          parts.push(`Villes : ${this.mobilite.villes.join(", ")}`);
+        if (this.mobilite.pays.length > 0) {
+          parts.push(`Pays : ${this.mobilite.pays.join(", ")}`);
         }
         if (this.mobilite.departements.length > 0) {
           parts.push(`Dép. : ${this.mobilite.departements.join(", ")}`);
@@ -2536,8 +2547,18 @@
         if (this.mobilite.regions.length > 0) {
           parts.push(`Régions : ${this.mobilite.regions.join(", ")}`);
         }
-        if (this.mobilite.distanceMaxKm > 0) {
-          parts.push(`Rayon max : ${this.mobilite.distanceMaxKm} km`);
+        if (this.mobilite.zonesRayon.length > 0) {
+          const zonesText = this.mobilite.zonesRayon.map((z) => {
+            const label = z.nom || z.centre || "Zone";
+            if (z.distanceMaxKm > 0 && z.centre) {
+              return `${label} (${z.distanceMaxKm} km autour de ${z.centre})`;
+            }
+            if (z.distanceMaxKm > 0) {
+              return `${label} (${z.distanceMaxKm} km)`;
+            }
+            return label;
+          }).join(" ; ");
+          parts.push(`Zones : ${zonesText}`);
         }
         if (this.mobilite.modesDisponibles.length > 0) {
           parts.push(`Modes : ${this.mobilite.modesDisponibles.join(", ")}`);
@@ -3861,171 +3882,6 @@
           desc: "Jeu de course 3D wireframe rythmique avec bifurcations de voies continues, ronds-points, mode Genesis +90°, tutoriel et succès.",
           tech: "HTML5 Canvas 3D • Web Audio • JS",
           metric: "Temps réel"
-        },
-        {
-          id: "synth-engine",
-          category: "audio",
-          liveMode: "audio-canvas",
-          gotoTab: "accueil",
-          tag: "Web Audio & POO",
-          title: "128 BPM Synth Engine (Live)",
-          desc: "Moteur sonore temps réel en fond : 12 couches, compression dynamique, sidechain et zéro fichier externe.",
-          tech: "JS POO • Web Audio • Canvas",
-          metric: "Temps réel"
-        },
-        {
-          id: "spectrum-ui",
-          category: "audio",
-          liveMode: "audio-canvas",
-          gotoTab: "accueil",
-          tag: "Creative Coding",
-          title: "Spectrum UI — Visualiseur FFT",
-          desc: "Composant graphique réactif aux fréquences basses et hautes pour interfaces web immersives.",
-          tech: "Canvas API • FFT • POO",
-          metric: "60 FPS"
-        },
-        {
-          id: "nexus-router",
-          category: "ia",
-          liveMode: "status",
-          gotoTab: "philosophie",
-          tag: "Orchestration Multi-IA",
-          title: "Nexus Router — Sélecteur LLM",
-          desc: "Passerelle qui choisit automatiquement le modèle d'IA adapté selon le besoin : architecture, vitesse ou relecture.",
-          tech: "Python • FastAPI • Multi-LLM",
-          metric: "Routage ciblé"
-        },
-        {
-          id: "sentinel-audit",
-          category: "ia",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Sécurité & Qualité",
-          title: "Sentinel Audit — Contrôle POO",
-          desc: "Contrôle qualité vérifiant les failles courantes, le découpage objet et la clarté avant production.",
-          tech: "TypeScript • Sécurité • Docker",
-          metric: "Audit continu"
-        },
-        {
-          id: "prompt-guard",
-          category: "ia",
-          liveMode: "status",
-          gotoTab: "philosophie",
-          tag: "IA & Orchestration",
-          title: "PromptGuard — Filtrage Contextuel",
-          desc: "Validation stricte des entrées et sorties structurées pour fiabiliser les chaînes de traitement automatisées.",
-          tech: "TypeScript • JSON Schema • Validation",
-          metric: "Sortie stricte"
-        },
-        {
-          id: "pulse-board",
-          category: "fullstack",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "SaaS & SQL Temps Réel",
-          title: "PulseBoard — Cockpit Supervision",
-          desc: "Suivi d'activité connecté à une base SQL sécurisée avec graphiques en direct et gestion des accès.",
-          tech: "TypeScript • React • PostgreSQL",
-          metric: "Flux continu"
-        },
-        {
-          id: "novastore",
-          category: "fullstack",
-          liveMode: "status",
-          gotoTab: "coordonnees",
-          tag: "E-Commerce Responsive",
-          title: "NovaStore — Boutique Sécurisée",
-          desc: "Boutique Mobile-First avec gestion des stocks en base relationnelle, cache rapide et tunnel fiable.",
-          tech: "Next.js • SQL • Redis",
-          metric: "Mobile-First"
-        },
-        {
-          id: "auth-vault",
-          category: "fullstack",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Full-Stack & Sécurité",
-          title: "AuthVault — Sessions & Droits RBAC",
-          desc: "Gestion des rôles, jetons signés, hachage sécurisé et journalisation des accès applicatifs.",
-          tech: "Node.js • Express • RBAC",
-          metric: "Zero Trust"
-        },
-        {
-          id: "sql-forge",
-          category: "data",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Data & Architecture",
-          title: "SQLForge — Modélisation & Index",
-          desc: "Schémas relationnels normalisés, requêtes préparées et indexation optimisée pour fortes volumétries.",
-          tech: "PostgreSQL • MySQL • Indexation",
-          metric: "Requêtes rapides"
-        },
-        {
-          id: "flux-sync",
-          category: "data",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Data & Architecture",
-          title: "FluxSync — Pipeline Temps Réel",
-          desc: "Synchronisation d'événements et agrégation métier fiable avec reprise sur erreur sans perte de données.",
-          tech: "TypeScript • Queues • SQL",
-          metric: "Zéro perte"
-        },
-        {
-          id: "grid-pulse",
-          category: "mobile",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Responsive & Perf",
-          title: "GridPulse — UI Multi-Écrans",
-          desc: "Système d'interfaces fluides adaptées du smartphone au grand écran sans débordement ni latence.",
-          tech: "CSS Grid • Flexbox • Mobile-First",
-          metric: "Multi-écrans"
-        },
-        {
-          id: "wave-studio",
-          category: "audio",
-          liveMode: "audio-canvas",
-          gotoTab: "accueil",
-          tag: "Audio & Creative",
-          title: "WaveStudio — Oscilloscope DSP",
-          desc: "Analyseur temporel haute fréquence rendu sur Canvas avec curseurs précis et synchronisation tempo.",
-          tech: "Canvas 2D • Web Audio • JS",
-          metric: "Temps réel"
-        },
-        {
-          id: "agent-mesh",
-          category: "ia",
-          liveMode: "status",
-          gotoTab: "philosophie",
-          tag: "IA & Orchestration",
-          title: "AgentMesh — Graphe de Tâches",
-          desc: "Coordination structurée entre planification, exécution outillée et vérification automatisée.",
-          tech: "TypeScript • Orchestration • JSON",
-          metric: "Fiabilité"
-        },
-        {
-          id: "gatekeeper-api",
-          category: "fullstack",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Full-Stack & Sécurité",
-          title: "GateKeeper — Proxy & Rate Limit",
-          desc: "Passerelle Node.js protégeant les routes sensibles contre la surcharge et les accès non autorisés.",
-          tech: "Node.js • TypeScript • Sécurité",
-          metric: "Haute dispo"
-        },
-        {
-          id: "touch-motion",
-          category: "mobile",
-          liveMode: "status",
-          gotoTab: "competences",
-          tag: "Responsive & Perf",
-          title: "TouchMotion — Gestes Tactiles",
-          desc: "Bibliothèque légère d'interactions tactiles fluides adaptées aux écrans mobiles et tablettes.",
-          tech: "Pointer Events • CSS • Vanilla JS",
-          metric: "Zéro latence"
         }
       ];
 
@@ -4060,7 +3916,7 @@
           contactLine,
           `Naissance : ${info.getDateNaissance()} | Nationalites : ${info.getNationalitesText()}`,
           `Adresse : ${info.getFormattedAddress()}`,
-          `Mobilite : ${info.getMobilityDetails()}`,
+          ...this.#wrapLine(`Mobilite : ${info.getMobilityDetails()}`, 88),
           "----------------------------------------------------------------------",
           "PROFIL & ENGAGEMENT",
           "Developpeur rigoureux maitrisant les bases jusqu'a la POO, la",
@@ -4084,12 +3940,12 @@
 
         info.getDiplomesNormalized().forEach((d) => {
           const label = d.details ? `- ${d.annee} : ${d.titre} (${d.details})` : `- ${d.annee} : ${d.titre}`;
-          lines.push(label);
+          lines.push(...this.#wrapLine(label, 88));
         });
 
         lines.push("", "PASSIONS & CENTRES D'INTERET");
         info.getPassionsNormalized().forEach((p) => {
-          lines.push(`- ${p}`);
+          lines.push(...this.#wrapLine(`- ${p}`, 88));
         });
 
         const asciiLines = lines.map((line) => this.#toPdfAscii(line));
@@ -4106,6 +3962,26 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      #wrapLine(text, maxLen = 88) {
+        const clean = String(text || "");
+        if (clean.length <= maxLen) return [clean];
+        const words = clean.split(/\s+/);
+        const result = [];
+        let current = "";
+        for (const w of words) {
+          if (!current) {
+            current = w;
+          } else if (current.length + 1 + w.length <= maxLen) {
+            current += " " + w;
+          } else {
+            result.push(current);
+            current = "  " + w;
+          }
+        }
+        if (current) result.push(current);
+        return result;
       }
 
       #toPdfAscii(str) {
