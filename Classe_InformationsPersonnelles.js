@@ -1,3 +1,4 @@
+```javascript
 /**
  * ============================================================
  * FICHIER : Classe_InformationsPersonnelles.js
@@ -35,12 +36,11 @@
 
     // ============================================================
     // 3. ADRESSE ACTUELLE
+    // Code postal, ville et pays uniquement
     // ============================================================
 
     class AdresseActuelle {
-        constructor(adresse = "", complement = "", codePostal = "", ville = "", pays = "") {
-            this.adresse = adresse;
-            this.complement = complement;
+        constructor(codePostal = "", ville = "", pays = "") {
             this.codePostal = codePostal;
             this.ville = ville;
             this.pays = pays;
@@ -138,8 +138,10 @@
     globalScope.Diplomes = Diplomes;
     globalScope.Passions = Passions;
 
+    // Compatibilité CommonJS
     if (typeof module !== "undefined" && module.exports) {
         module.exports = classes;
     }
 
 })(typeof globalThis !== "undefined" ? globalThis : window);
+```
