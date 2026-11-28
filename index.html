@@ -224,6 +224,16 @@
       100% { background-position: 0 0, 0% 50%; }
     }
 
+    @keyframes aaaButtonSheen {
+      0%, 24% {
+        transform: translate3d(-140%, 0, 0) skewX(-18deg);
+        animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      86%, 100% {
+        transform: translate3d(245%, 0, 0) skewX(-18deg);
+      }
+    }
+
     @keyframes aaaDotPulse {
       0% { opacity: 0.68; transform: rotate(45deg) scale(0.92); }
       100% { opacity: 1; transform: rotate(45deg) scale(1.08); }
@@ -743,20 +753,69 @@
     }
 
     .btn-primary {
+      overflow: hidden;
       color: #090806;
-      background-image:
-        repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 1px, rgba(120, 84, 24, 0.045) 1px, rgba(120, 84, 24, 0.045) 2px, transparent 2px, transparent 4px),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(236, 242, 250, 0.08) 28%, rgba(138, 96, 28, 0.12) 66%, rgba(255, 244, 212, 0.16) 100%),
-        linear-gradient(90deg, #dfa348 0%, #e5b258 9.62%, #ecc068 19.23%, #e5b258 28.85%, #dfa348 38.46%, #e9bc6c 42%, #f4d8a6 45.2%, #dfe7f2 47.8%, #f1f5fb 49.2%, #f8fbff 50%, #f1f5fb 50.8%, #dfe7f2 52.2%, #f4d8a6 54.8%, #e9bc6c 58%, #dfa348 61.54%, #e5b258 71.16%, #ecc068 80.77%, #e5b258 90.39%, #dfa348 100%);
-      background-size: 100% 100%, 100% 100%, 260% 100%;
-      background-repeat: no-repeat, no-repeat, no-repeat;
-      animation: aaaBorderSweepMed 3.0s linear infinite;
+      background: transparent;
       clip-path: polygon(13px 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
       padding: 10px 28px;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.12) 0px, rgba(255, 255, 255, 0.12) 1px, rgba(110, 76, 18, 0.05) 1px, rgba(110, 76, 18, 0.05) 2px, transparent 2px, transparent 4px),
+        linear-gradient(180deg, rgba(255, 252, 236, 0.38) 0%, rgba(255, 240, 198, 0.06) 36%, rgba(120, 82, 20, 0.14) 78%, rgba(255, 236, 182, 0.2) 100%),
+        linear-gradient(105deg, #c98c32 0%, #e5aa46 24%, #f4cd73 50%, #e5aa46 76%, #c98c32 100%);
+      transition: filter 0.18s ease;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: 0;
+      width: 46%;
+      z-index: -1;
+      pointer-events: none;
+      will-change: transform;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 248, 224, 0) 0%,
+        rgba(255, 243, 205, 0.22) 26%,
+        rgba(255, 251, 238, 0.72) 48%,
+        rgba(255, 255, 255, 0.88) 52%,
+        rgba(255, 243, 205, 0.22) 68%,
+        rgba(255, 248, 224, 0) 100%
+      );
+      transform: translate3d(-140%, 0, 0) skewX(-18deg);
+      animation: aaaButtonSheen 3.0s infinite;
     }
 
     .btn-primary:hover {
-      filter: brightness(1.08);
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+
+    .btn-primary:hover::after {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 248, 224, 0) 0%,
+        rgba(255, 246, 214, 0.34) 24%,
+        rgba(255, 255, 255, 0.94) 50%,
+        rgba(255, 246, 214, 0.34) 72%,
+        rgba(255, 248, 224, 0) 100%
+      );
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.99);
+      filter: brightness(0.98);
     }
 
     .btn-secondary {
@@ -1435,6 +1494,9 @@
     }
 
     .filter-btn {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
       width: 100%;
       text-align: left;
       padding: 8px 16px;
@@ -1451,6 +1513,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      transition: background 0.16s ease, color 0.16s ease;
     }
 
     .filter-btn:hover {
@@ -1461,13 +1524,42 @@
     .filter-btn.active {
       color: #090806;
       font-weight: 800;
+      background: transparent;
+    }
+
+    .filter-btn.active::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
       background-image:
-        repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 1px, rgba(120, 84, 24, 0.045) 1px, rgba(120, 84, 24, 0.045) 2px, transparent 2px, transparent 4px),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(236, 242, 250, 0.08) 28%, rgba(138, 96, 28, 0.12) 66%, rgba(255, 244, 212, 0.16) 100%),
-        linear-gradient(90deg, #dfa348 0%, #e5b258 9.62%, #ecc068 19.23%, #e5b258 28.85%, #dfa348 38.46%, #e9bc6c 42%, #f4d8a6 45.2%, #dfe7f2 47.8%, #f1f5fb 49.2%, #f8fbff 50%, #f1f5fb 50.8%, #dfe7f2 52.2%, #f4d8a6 54.8%, #e9bc6c 58%, #dfa348 61.54%, #e5b258 71.16%, #ecc068 80.77%, #e5b258 90.39%, #dfa348 100%);
-      background-size: 100% 100%, 100% 100%, 260% 100%;
-      background-repeat: no-repeat, no-repeat, no-repeat;
-      animation: aaaBorderSweepShort 3.0s linear infinite;
+        repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.12) 0px, rgba(255, 255, 255, 0.12) 1px, rgba(110, 76, 18, 0.05) 1px, rgba(110, 76, 18, 0.05) 2px, transparent 2px, transparent 4px),
+        linear-gradient(180deg, rgba(255, 252, 236, 0.36) 0%, rgba(255, 240, 198, 0.06) 36%, rgba(120, 82, 20, 0.14) 78%, rgba(255, 236, 182, 0.2) 100%),
+        linear-gradient(105deg, #c98c32 0%, #e5aa46 24%, #f4cd73 50%, #e5aa46 76%, #c98c32 100%);
+    }
+
+    .filter-btn.active::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: 0;
+      width: 46%;
+      z-index: -1;
+      pointer-events: none;
+      will-change: transform;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 248, 224, 0) 0%,
+        rgba(255, 243, 205, 0.22) 26%,
+        rgba(255, 251, 238, 0.72) 48%,
+        rgba(255, 255, 255, 0.88) 52%,
+        rgba(255, 243, 205, 0.22) 68%,
+        rgba(255, 248, 224, 0) 100%
+      );
+      transform: translate3d(-140%, 0, 0) skewX(-18deg);
+      animation: aaaButtonSheen 3.0s infinite;
     }
 
     @media (max-width: 480px) {
@@ -2604,6 +2696,23 @@
       background-repeat: no-repeat;
       animation: aaaBorderSweepFull 3.0s linear infinite;
       pointer-events: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-primary::after,
+      .filter-btn.active::after {
+        animation: none;
+        display: none;
+      }
+      .btn-primary {
+        transition: none;
+      }
     }
   </style>
 </head>
