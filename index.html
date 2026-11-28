@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio Développeur • Plein Écran POO & Synthèse 128 BPM</title>
-  <meta name="description" content="Portfolio développeur plein écran POO avec synthèse Web Audio 128 BPM, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
+  <title>Portfolio Développeur • Plein Écran POO & Synthèse</title>
+  <meta name="description" content="Portfolio développeur plein écran POO avec synthèse Web Audio, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
   <meta property="og:title" content="Portfolio Développeur POO & APEX CHAMPIONSHIP" />
-  <meta property="og:description" content="Portfolio développeur plein écran POO avec synthèse Web Audio 128 BPM, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
+  <meta property="og:description" content="Portfolio développeur plein écran POO avec synthèse Web Audio, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2770,10 +2770,9 @@
           <aside class="engine-card">
             <div class="engine-header">
               <span class="section-kicker" style="margin:0;">LIVE AUDIO ENGINE (POO)</span>
-              <span style="font-size:12px; color:#e5a93c; font-weight:700; font-family:var(--font-mono);">128 BPM</span>
             </div>
             <div class="engine-section" id="sectionLabel">EN ATTENTE DU DÉMARRAGE...</div>
-            <div class="engine-meta" id="metaLabel">BAR 01 / 28 • STEP 01 • 128 BPM</div>
+            <div class="engine-meta" id="metaLabel">BAR 01 / 28 • STEP 01</div>
             <div class="layers-grid" id="layerPills"></div>
           </aside>
         </div>
@@ -3945,7 +3944,7 @@
 
     /**
      * ============================================================================
-     * 3. THÉORIE MUSICALE & MOTEUR AUDIO 128 BPM
+     * 3. THÉORIE MUSICALE & MOTEUR AUDIO
      * ============================================================================
      */
     class MusicTheory {
@@ -5648,13 +5647,13 @@
         const dot = document.getElementById("audioDot");
         const txt = document.getElementById("audioBtnText");
         dot.classList.toggle("muted", muted);
-        txt.textContent = muted ? "Audio OFF (Muet)" : "Audio ON • 128 BPM";
+        txt.textContent = muted ? "Audio OFF" : "Audio ON";
       }
 
       #updateAudioHUD({ bar, stepInBar, sectionName, activeLayers }) {
         document.getElementById("sectionLabel").textContent = sectionName;
         document.getElementById("metaLabel").textContent =
-          `BAR ${String(bar + 1).padStart(2, "0")} / ${MusicTheory.BARS} • STEP ${String(stepInBar + 1).padStart(2, "0")} • 128 BPM`;
+          `BAR ${String(bar + 1).padStart(2, "0")} / ${MusicTheory.BARS} • STEP ${String(stepInBar + 1).padStart(2, "0")}`;
 
         this.pillEls.forEach((el, idx) => {
           el.classList.toggle("active", activeLayers.has(idx));
