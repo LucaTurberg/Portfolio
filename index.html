@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio Développeur • Plein Écran POO & Synthèse</title>
-  <meta name="description" content="Portfolio développeur plein écran POO avec synthèse Web Audio, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
+  <title>Portfolio Développeur • Plein Écran POO & Synthèse 128 BPM</title>
+  <meta name="description" content="Portfolio développeur plein écran POO avec synthèse Web Audio 128 BPM, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
   <meta property="og:title" content="Portfolio Développeur POO & APEX CHAMPIONSHIP" />
-  <meta property="og:description" content="Portfolio développeur plein écran POO avec synthèse Web Audio, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
+  <meta property="og:description" content="Portfolio développeur plein écran POO avec synthèse Web Audio 128 BPM, modèle d'informations personnelles et projet APEX CHAMPIONSHIP." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,7 +65,7 @@
       z-index: 1;
       pointer-events: none;
       background-image:
-        radial-gradient(circle at 50% 24%, rgba(229, 169, 60, 0.055), rgba(5, 5, 6, 0.9) 76%),
+        radial-gradient(circle at 50% 42%, rgba(229, 169, 60, 0.045), rgba(5, 5, 6, 0.52) 76%),
         linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
       background-size: 100% 100%, 48px 48px, 48px 48px;
@@ -2769,7 +2769,7 @@
 
           <aside class="engine-card">
             <div class="engine-header">
-              <span class="section-kicker" style="margin:0;">LIVE AUDIO ENGINE (POO)</span>
+              <span class="section-kicker" style="margin:0;">LIVE AUDIO ENGINE</span>
             </div>
             <div class="engine-section" id="sectionLabel">EN ATTENTE DU DÉMARRAGE...</div>
             <div class="engine-meta" id="metaLabel">BAR 01 / 28 • STEP 01</div>
@@ -3944,7 +3944,7 @@
 
     /**
      * ============================================================================
-     * 3. THÉORIE MUSICALE & MOTEUR AUDIO
+     * 3. THÉORIE MUSICALE & MOTEUR AUDIO 128 BPM
      * ============================================================================
      */
     class MusicTheory {
@@ -3977,6 +3977,8 @@
         66, 66, 0, 69, 0, 73, 0, 76,  78, 0, 76, 0, 73, 0, 69, 0
       ];
 
+      static HARMONY_SCALE = [61, 62, 64, 66, 68, 69, 71, 73, 74, 76, 78, 81];
+
       static LAYER_NAMES = [
         "Mono & Unison Saws", "Jonas Plucks", "Whistle & Flute Pluck",
         "Sub & Growly Bass", "FM & Crunchy Bass", "Sidechain (Kickstart)",
@@ -3997,14 +3999,32 @@
         this.sidechainBus = null;
         this.leadBus = null;
         this.bassBus = null;
+        this.bassSoftBus = null;
+        this.bassHardBus = null;
         this.drumBus = null;
         this.fxBus = null;
         this.reverbSend = null;
         this.analyser = null;
+        this.ottAnalyser = null;
+        this.leadAnalyser = null;
+        this.bassAnalyser = null;
+        this.drumAnalyser = null;
+        this.fxAnalyser = null;
         this.dataArray = null;
+        this.ottData = null;
+        this.leadData = null;
+        this.bassData = null;
+        this.drumData = null;
+        this.fxData = null;
+        this.ottTimeData = null;
+        this.leadTimeData = null;
+        this.bassTimeData = null;
+        this.drumTimeData = null;
+        this.fxTimeData = null;
         this.noiseBuffer = null;
         this.waveshaperCurve = null;
         this.softClipCurve = null;
+        this.sidechainEvents = [];
         this.isMuted = false;
       }
 
@@ -4041,7 +4061,8 @@
         limiter.release.value = 0.06;
 
         this.analyser = this.ctx.createAnalyser();
-        this.analyser.fftSize = 256;
+        this.analyser.fftSize = 1024;
+        this.analyser.smoothingTimeConstant = 0.45;
         this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
 
         this.masterIn.connect(ottComp);
@@ -4053,31 +4074,78 @@
 
         this.sidechainBus = this.ctx.createGain();
         this.sidechainBus.gain.value = 1.0;
+
+        this.ottAnalyser = this.ctx.createAnalyser();
+        this.ottAnalyser.fftSize = 1024;
+        this.ottAnalyser.smoothingTimeConstant = 0.35;
+        this.ottData = new Uint8Array(this.ottAnalyser.frequencyBinCount);
+        this.ottTimeData = new Float32Array(this.ottAnalyser.fftSize);
+        this.sidechainBus.connect(this.ottAnalyser);
         this.sidechainBus.connect(this.masterIn);
 
         this.leadBus = this.ctx.createGain();
         this.leadBus.gain.value = 0.72;
+        this.leadAnalyser = this.ctx.createAnalyser();
+        this.leadAnalyser.fftSize = 1024;
+        this.leadAnalyser.smoothingTimeConstant = 0.35;
+        this.leadData = new Uint8Array(this.leadAnalyser.frequencyBinCount);
+        this.leadTimeData = new Float32Array(this.leadAnalyser.fftSize);
+
         const leadShaper = this.ctx.createWaveShaper();
         leadShaper.curve = this.softClipCurve;
+        this.leadBus.connect(this.leadAnalyser);
         this.leadBus.connect(leadShaper);
         leadShaper.connect(this.sidechainBus);
 
         this.bassBus = this.ctx.createGain();
         this.bassBus.gain.value = 0.9;
+        this.bassAnalyser = this.ctx.createAnalyser();
+        this.bassAnalyser.fftSize = 1024;
+        this.bassAnalyser.smoothingTimeConstant = 0.35;
+        this.bassData = new Uint8Array(this.bassAnalyser.frequencyBinCount);
+        this.bassTimeData = new Float32Array(this.bassAnalyser.fftSize);
+
+        const bassSoftShaper = this.ctx.createWaveShaper();
+        bassSoftShaper.curve = this.softClipCurve;
+        this.bassSoftBus = this.ctx.createGain();
+        this.bassSoftBus.gain.value = 1.0;
+        this.bassSoftBus.connect(bassSoftShaper);
+        bassSoftShaper.connect(this.bassBus);
+
+        const bassHardShaper = this.ctx.createWaveShaper();
+        bassHardShaper.curve = this.waveshaperCurve;
+        this.bassHardBus = this.ctx.createGain();
+        this.bassHardBus.gain.value = 1.0;
+        this.bassHardBus.connect(bassHardShaper);
+        bassHardShaper.connect(this.bassBus);
+
         const bassComp = this.ctx.createDynamicsCompressor();
         bassComp.threshold.value = -16;
         bassComp.ratio.value = 8;
         bassComp.attack.value = 0.002;
         bassComp.release.value = 0.1;
+        this.bassBus.connect(this.bassAnalyser);
         this.bassBus.connect(bassComp);
         bassComp.connect(this.sidechainBus);
 
         this.drumBus = this.ctx.createGain();
         this.drumBus.gain.value = 0.95;
+        this.drumAnalyser = this.ctx.createAnalyser();
+        this.drumAnalyser.fftSize = 512;
+        this.drumAnalyser.smoothingTimeConstant = 0.28;
+        this.drumData = new Uint8Array(this.drumAnalyser.frequencyBinCount);
+        this.drumTimeData = new Float32Array(this.drumAnalyser.fftSize);
+        this.drumBus.connect(this.drumAnalyser);
         this.drumBus.connect(this.masterIn);
 
         this.fxBus = this.ctx.createGain();
         this.fxBus.gain.value = 0.65;
+        this.fxAnalyser = this.ctx.createAnalyser();
+        this.fxAnalyser.fftSize = 512;
+        this.fxAnalyser.smoothingTimeConstant = 0.40;
+        this.fxData = new Uint8Array(this.fxAnalyser.frequencyBinCount);
+        this.fxTimeData = new Float32Array(this.fxAnalyser.fftSize);
+        this.fxBus.connect(this.fxAnalyser);
         this.fxBus.connect(this.sidechainBus);
 
         const delayNode = this.ctx.createDelay(1.0);
@@ -4094,6 +4162,7 @@
         delayFilter.connect(delayFb);
         delayFb.connect(delayNode);
         delayFilter.connect(delayWet);
+        delayWet.connect(this.leadAnalyser);
         delayWet.connect(this.sidechainBus);
         this.leadBus.connect(delayNode);
 
@@ -4130,10 +4199,29 @@
       }
 
       triggerSidechain(t, depth = 0.12) {
+        const safeT = Math.max(this.ctx.currentTime, t);
+        const safeDepth = Math.max(0.02, depth);
+        const dur = MusicTheory.STEP_TIME * 3.2;
         const g = this.sidechainBus.gain;
-        g.cancelScheduledValues(t);
-        g.setValueAtTime(depth, t);
-        g.exponentialRampToValueAtTime(1.0, t + MusicTheory.STEP_TIME * 3.4);
+        g.cancelScheduledValues(safeT);
+        g.setValueAtTime(safeDepth, safeT);
+        g.exponentialRampToValueAtTime(1.0, safeT + dur);
+
+        this.sidechainEvents.push({ time: safeT, depth: safeDepth, dur });
+        if (this.sidechainEvents.length > 16) this.sidechainEvents.shift();
+      }
+
+      evalSidechainEnvelope(audioNow) {
+        while (this.sidechainEvents.length > 1 && this.sidechainEvents[1].time <= audioNow) {
+          this.sidechainEvents.shift();
+        }
+        if (this.sidechainEvents.length === 0) return 1.0;
+        const sc = this.sidechainEvents[0];
+        if (audioNow < sc.time) return 1.0;
+        const elapsed = audioNow - sc.time;
+        if (elapsed >= sc.dur) return 1.0;
+        const p = elapsed / sc.dur;
+        return Math.min(1.0, sc.depth * Math.pow(1 / sc.depth, p));
       }
 
       #makeDistortionCurve(amount) {
@@ -4172,14 +4260,15 @@
 
       playKick(t, punchy = true) {
         const { ctx, drumBus, noiseBuffer } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(punchy ? 165 : 130, t);
-        osc.frequency.exponentialRampToValueAtTime(45, t + 0.08);
-        osc.frequency.exponentialRampToValueAtTime(34, t + 0.28);
-        gain.gain.setValueAtTime(1.15, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.frequency.setValueAtTime(punchy ? 165 : 130, st);
+        osc.frequency.exponentialRampToValueAtTime(45, st + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(34, st + 0.28);
+        gain.gain.setValueAtTime(1.15, st);
+        gain.gain.exponentialRampToValueAtTime(0.001, st + 0.3);
 
         const click = ctx.createBufferSource();
         click.buffer = noiseBuffer;
@@ -4187,18 +4276,18 @@
         cf.type = "bandpass";
         cf.frequency.value = punchy ? 3400 : 2200;
         const cg = ctx.createGain();
-        cg.gain.setValueAtTime(punchy ? 0.55 : 0.3, t);
-        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+        cg.gain.setValueAtTime(punchy ? 0.55 : 0.3, st);
+        cg.gain.exponentialRampToValueAtTime(0.001, st + 0.025);
 
         osc.connect(gain); gain.connect(drumBus);
         click.connect(cf); cf.connect(cg); cg.connect(drumBus);
-        osc.start(t); osc.stop(t + 0.32);
-        click.start(t); click.stop(t + 0.03);
+        osc.start(st); osc.stop(st + 0.32);
+        click.start(st); click.stop(st + 0.03);
       }
 
       playClap(t, preShift = false) {
         const { ctx, drumBus, noiseBuffer } = this.engine;
-        const startT = preShift ? Math.max(ctx.currentTime, t - 0.015) : t;
+        const startT = preShift ? Math.max(ctx.currentTime, t - 0.015) : Math.max(ctx.currentTime, t);
         for (let i = 0; i < 3; i++) {
           const src = ctx.createBufferSource();
           src.buffer = noiseBuffer;
@@ -4217,165 +4306,172 @@
 
       playHiHat(t, open = false) {
         const { ctx, drumBus, noiseBuffer } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const src = ctx.createBufferSource();
         src.buffer = noiseBuffer;
         const hp = ctx.createBiquadFilter();
         hp.type = "highpass";
         hp.frequency.value = 7800;
         const g = ctx.createGain();
-        g.gain.setValueAtTime(open ? 0.24 : 0.16, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + (open ? 0.18 : 0.045));
+        g.gain.setValueAtTime(open ? 0.24 : 0.16, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + (open ? 0.18 : 0.045));
         src.connect(hp); hp.connect(g); g.connect(drumBus);
-        src.start(t); src.stop(t + 0.2);
+        src.start(st); src.stop(st + 0.2);
       }
 
       playTom(t, pitch = 140) {
         const { ctx, drumBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(pitch * 1.6, t);
-        osc.frequency.exponentialRampToValueAtTime(pitch * 0.65, t + 0.16);
-        g.gain.setValueAtTime(0.45, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.frequency.setValueAtTime(Math.max(40, pitch * 1.6), st);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, pitch * 0.65), st + 0.16);
+        g.gain.setValueAtTime(0.45, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.18);
         osc.connect(g); g.connect(drumBus);
-        osc.start(t); osc.stop(t + 0.2);
+        osc.start(st); osc.stop(st + 0.2);
       }
 
       playClockTick(t, accent = false) {
         const { ctx, drumBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(accent ? 2400 : 1800, t);
-        osc.frequency.exponentialRampToValueAtTime(600, t + 0.018);
-        g.gain.setValueAtTime(accent ? 0.28 : 0.18, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+        osc.frequency.setValueAtTime(accent ? 2400 : 1800, st);
+        osc.frequency.exponentialRampToValueAtTime(600, st + 0.018);
+        g.gain.setValueAtTime(accent ? 0.28 : 0.18, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.022);
         osc.connect(g); g.connect(drumBus);
-        osc.start(t); osc.stop(t + 0.025);
+        osc.start(st); osc.stop(st + 0.025);
       }
 
       playReverseBassShot(t, dur) {
-        const { ctx, bassBus, waveshaperCurve } = this.engine;
+        const { ctx, bassHardBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const osc = ctx.createOscillator();
-        const shaper = ctx.createWaveShaper();
-        shaper.curve = waveshaperCurve;
         const f = ctx.createBiquadFilter();
         f.type = "lowpass";
-        f.frequency.setValueAtTime(140, t);
-        f.frequency.exponentialRampToValueAtTime(2400, t + dur);
+        f.frequency.setValueAtTime(140, st);
+        f.frequency.exponentialRampToValueAtTime(2400, st + dur);
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.exponentialRampToValueAtTime(0.8, t + dur * 0.92);
-        g.gain.linearRampToValueAtTime(0.001, t + dur);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.exponentialRampToValueAtTime(0.75, st + dur * 0.92);
+        g.gain.linearRampToValueAtTime(0.001, st + dur);
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(55, t);
-        osc.frequency.exponentialRampToValueAtTime(110, t + dur);
-        osc.connect(shaper); shaper.connect(f); f.connect(g); g.connect(bassBus);
-        osc.start(t); osc.stop(t + dur + 0.02);
+        osc.frequency.setValueAtTime(55, st);
+        osc.frequency.exponentialRampToValueAtTime(110, st + dur);
+        osc.connect(f); f.connect(g); g.connect(bassHardBus);
+        osc.start(st); osc.stop(st + dur + 0.02);
       }
 
       playRiser(t, dur) {
         const { ctx, fxBus, noiseBuffer } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const src = ctx.createBufferSource();
         src.buffer = noiseBuffer;
         const f = ctx.createBiquadFilter();
         f.type = "bandpass";
         f.Q.value = 3.5;
-        f.frequency.setValueAtTime(240, t);
-        f.frequency.exponentialRampToValueAtTime(7500, t + dur);
+        f.frequency.setValueAtTime(240, st);
+        f.frequency.exponentialRampToValueAtTime(7500, st + dur);
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.005, t);
-        g.gain.exponentialRampToValueAtTime(0.45, t + dur * 0.92);
-        g.gain.linearRampToValueAtTime(0.001, t + dur);
+        g.gain.setValueAtTime(0.005, st);
+        g.gain.exponentialRampToValueAtTime(0.45, st + dur * 0.92);
+        g.gain.linearRampToValueAtTime(0.001, st + dur);
         src.connect(f); f.connect(g); g.connect(fxBus);
-        src.start(t); src.stop(t + dur + 0.05);
+        src.start(st); src.stop(st + dur + 0.05);
       }
 
       playSubDrop(t) {
         const { ctx, drumBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(110, t);
-        osc.frequency.exponentialRampToValueAtTime(28, t + 1.2);
-        g.gain.setValueAtTime(0.75, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 1.25);
+        osc.frequency.setValueAtTime(110, st);
+        osc.frequency.exponentialRampToValueAtTime(28, st + 1.2);
+        g.gain.setValueAtTime(0.75, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 1.25);
         osc.connect(g); g.connect(drumBus);
-        osc.start(t); osc.stop(t + 1.3);
+        osc.start(st); osc.stop(st + 1.3);
       }
 
       playLead(t, midi, dur, mode = "kawaii", cutoff = 6500) {
         if (!midi) return;
         const { ctx, leadBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const freq = MusicTheory.mtof(midi);
         const master = ctx.createGain();
-        master.gain.setValueAtTime(0.001, t);
-        master.gain.linearRampToValueAtTime(0.28, t + 0.006);
-        master.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        master.gain.setValueAtTime(0.001, st);
+        master.gain.linearRampToValueAtTime(0.28, st + 0.006);
+        master.gain.exponentialRampToValueAtTime(0.001, st + dur);
 
         const filter = ctx.createBiquadFilter();
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(cutoff, t);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(400, cutoff * 0.45), t + dur);
+        filter.frequency.setValueAtTime(cutoff, st);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(400, cutoff * 0.45), st + dur);
         filter.Q.value = mode === "aggressive" ? 3.2 : 1.5;
         filter.connect(master); master.connect(leadBus);
 
         const monoSaw = ctx.createOscillator();
         monoSaw.type = "sawtooth";
-        monoSaw.frequency.setValueAtTime(freq, t);
+        monoSaw.frequency.setValueAtTime(freq, st);
         monoSaw.connect(filter);
-        monoSaw.start(t); monoSaw.stop(t + dur + 0.02);
+        monoSaw.start(st); monoSaw.stop(st + dur + 0.02);
 
         [-14, 14].forEach((det, idx) => {
           const osc = ctx.createOscillator();
           const pan = ctx.createStereoPanner();
           pan.pan.value = idx === 0 ? -0.65 : 0.65;
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(freq, t);
+          osc.frequency.setValueAtTime(freq, st);
           osc.detune.value = mode === "aggressive" ? det * 1.6 : det;
           osc.connect(pan); pan.connect(filter);
-          osc.start(t); osc.stop(t + dur + 0.02);
+          osc.start(st); osc.stop(st + dur + 0.02);
         });
 
         const pluck = ctx.createOscillator();
         const pluckG = ctx.createGain();
         pluck.type = mode === "kawaii" ? "triangle" : "square";
-        pluck.frequency.setValueAtTime(freq * 2, t);
-        pluckG.gain.setValueAtTime(mode === "kawaii" ? 0.35 : 0.2, t);
-        pluckG.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        pluck.frequency.setValueAtTime(freq * 2, st);
+        pluckG.gain.setValueAtTime(mode === "kawaii" ? 0.35 : 0.2, st);
+        pluckG.gain.exponentialRampToValueAtTime(0.001, st + 0.06);
         pluck.connect(pluckG); pluckG.connect(filter);
-        pluck.start(t); pluck.stop(t + 0.07);
+        pluck.start(st); pluck.stop(st + 0.07);
       }
 
       playArp(t, midi, square = false) {
         const { ctx, leadBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const osc = ctx.createOscillator();
         const f = ctx.createBiquadFilter();
         const g = ctx.createGain();
         osc.type = square ? "square" : "sawtooth";
-        osc.frequency.setValueAtTime(MusicTheory.mtof(midi + 12), t);
+        osc.frequency.setValueAtTime(MusicTheory.mtof(midi + 12), st);
         f.type = "lowpass";
-        f.frequency.setValueAtTime(4200, t);
-        f.frequency.exponentialRampToValueAtTime(750, t + 0.09);
-        g.gain.setValueAtTime(0.14, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+        f.frequency.setValueAtTime(4200, st);
+        f.frequency.exponentialRampToValueAtTime(750, st + 0.09);
+        g.gain.setValueAtTime(0.14, st);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.095);
         osc.connect(f); f.connect(g); g.connect(leadBus);
-        osc.start(t); osc.stop(t + 0.11);
+        osc.start(st); osc.stop(st + 0.11);
       }
 
       playChordStab(t, chord, dur = 0.25, cutoff = 2800, brass = false) {
         const { ctx, fxBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const f = ctx.createBiquadFilter();
         f.type = "lowpass";
-        f.frequency.setValueAtTime(brass ? 320 : cutoff, t);
-        if (brass) f.frequency.exponentialRampToValueAtTime(4800, t + 0.06);
-        else f.frequency.exponentialRampToValueAtTime(600, t + dur);
+        f.frequency.setValueAtTime(brass ? 320 : cutoff, st);
+        if (brass) f.frequency.exponentialRampToValueAtTime(4800, st + 0.06);
+        else f.frequency.exponentialRampToValueAtTime(600, st + dur);
 
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(brass ? 0.26 : 0.2, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(brass ? 0.26 : 0.2, st + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, st + dur);
         f.connect(g); g.connect(fxBus);
 
         chord.forEach((m, idx) => {
@@ -4383,73 +4479,73 @@
           const pan = ctx.createStereoPanner();
           pan.pan.value = (idx - 1.5) * 0.4;
           osc.type = idx % 2 === 0 ? "sawtooth" : "square";
-          osc.frequency.setValueAtTime(MusicTheory.mtof(m), t);
+          osc.frequency.setValueAtTime(MusicTheory.mtof(m), st);
           osc.detune.value = (idx - 1.5) * 8;
           osc.connect(pan); pan.connect(f);
-          osc.start(t); osc.stop(t + dur + 0.02);
+          osc.start(st); osc.stop(st + dur + 0.02);
         });
       }
 
       playVocalChop(t, midi, vowelIdx = 0) {
         const { ctx, leadBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const vowels = [[730, 1090], [400, 2000], [500, 900], [320, 2300]];
         const [f1Freq, f2Freq] = vowels[vowelIdx % vowels.length];
         const osc = ctx.createOscillator();
         const harm = ctx.createOscillator();
         osc.type = "sawtooth"; harm.type = "sawtooth";
-        osc.frequency.setValueAtTime(MusicTheory.mtof(midi + 12), t);
-        harm.frequency.setValueAtTime(MusicTheory.mtof(midi + 19), t);
+        osc.frequency.setValueAtTime(MusicTheory.mtof(midi + 12), st);
+        harm.frequency.setValueAtTime(MusicTheory.mtof(midi + 19), st);
 
         const f1 = ctx.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = f1Freq; f1.Q.value = 5.5;
         const f2 = ctx.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = f2Freq; f2.Q.value = 6.5;
 
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(0.24, t + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.24, st + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.19);
 
         osc.connect(f1); osc.connect(f2); harm.connect(f1);
         f1.connect(g); f2.connect(g); g.connect(leadBus);
-        osc.start(t); harm.start(t);
-        osc.stop(t + 0.21); harm.stop(t + 0.21);
+        osc.start(st); harm.start(st);
+        osc.stop(st + 0.21); harm.stop(st + 0.21);
       }
 
       playBass(t, midi, dur, style = "bounce") {
-        const { ctx, bassBus, waveshaperCurve, softClipCurve } = this.engine;
+        const { ctx, bassBus, bassSoftBus, bassHardBus } = this.engine;
+        const st = Math.max(ctx.currentTime, t);
         const freq = MusicTheory.mtof(midi);
 
         const sub = ctx.createOscillator();
         const subG = ctx.createGain();
-        sub.type = "sine"; sub.frequency.setValueAtTime(freq, t);
-        subG.gain.setValueAtTime(0.001, t);
-        subG.gain.linearRampToValueAtTime(0.65, t + 0.008);
-        subG.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        sub.type = "sine"; sub.frequency.setValueAtTime(freq, st);
+        subG.gain.setValueAtTime(0.001, st);
+        subG.gain.linearRampToValueAtTime(0.65, st + 0.008);
+        subG.gain.exponentialRampToValueAtTime(0.001, st + dur);
         sub.connect(subG); subG.connect(bassBus);
-        sub.start(t); sub.stop(t + dur + 0.02);
+        sub.start(st); sub.stop(st + dur + 0.02);
 
         const mid = ctx.createOscillator();
         const mid2 = ctx.createOscillator();
-        const shaper = ctx.createWaveShaper();
-        shaper.curve = style === "aggressive" ? waveshaperCurve : softClipCurve;
         const mf = ctx.createBiquadFilter();
         mf.type = "lowpass";
-        mf.frequency.setValueAtTime(style === "aggressive" ? 3200 : 2100, t);
-        mf.frequency.exponentialRampToValueAtTime(220, t + dur);
-        mf.Q.value = 2.4;
+        mf.frequency.setValueAtTime(style === "aggressive" ? 3200 : 2300, st);
+        mf.frequency.exponentialRampToValueAtTime(240, st + dur);
+        mf.Q.value = 2.6;
 
         const mg = ctx.createGain();
-        mg.gain.setValueAtTime(0.001, t);
-        mg.gain.linearRampToValueAtTime(0.42, t + 0.005);
-        mg.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        mg.gain.setValueAtTime(0.001, st);
+        mg.gain.linearRampToValueAtTime(0.44, st + 0.005);
+        mg.gain.exponentialRampToValueAtTime(0.001, st + dur);
 
         mid.type = "sawtooth"; mid2.type = "square";
-        mid.frequency.setValueAtTime(freq * 2, t);
-        mid2.frequency.setValueAtTime(freq * 2, t);
+        mid.frequency.setValueAtTime(freq * 2, st);
+        mid2.frequency.setValueAtTime(freq * 2, st);
         mid2.detune.value = 16;
-        mid.connect(shaper); mid2.connect(shaper);
-        shaper.connect(mf); mf.connect(mg); mg.connect(bassBus);
-        mid.start(t); mid2.start(t);
-        mid.stop(t + dur + 0.02); mid2.stop(t + dur + 0.02);
+        mid.connect(mf); mid2.connect(mf);
+        mf.connect(mg); mg.connect(style === "aggressive" ? bassHardBus : bassSoftBus);
+        mid.start(st); mid2.start(st);
+        mid.stop(st + dur + 0.02); mid2.stop(st + dur + 0.02);
 
         if (style === "growl" || style === "aggressive") {
           const mod = ctx.createOscillator();
@@ -4459,23 +4555,23 @@
           const growlG = ctx.createGain();
 
           mod.type = "sawtooth"; car.type = "sawtooth";
-          mod.frequency.setValueAtTime(freq * 3, t);
-          car.frequency.setValueAtTime(freq * 2, t);
-          modG.gain.setValueAtTime(style === "growl" ? 420 : 260, t);
-          modG.gain.exponentialRampToValueAtTime(20, t + dur);
+          mod.frequency.setValueAtTime(freq * 3, st);
+          car.frequency.setValueAtTime(freq * 2, st);
+          modG.gain.setValueAtTime(style === "growl" ? 420 : 260, st);
+          modG.gain.exponentialRampToValueAtTime(20, st + dur);
 
           growlF.type = "bandpass";
-          growlF.frequency.setValueAtTime(style === "growl" ? 450 : 900, t);
-          growlF.frequency.exponentialRampToValueAtTime(1600, t + dur * 0.7);
+          growlF.frequency.setValueAtTime(style === "growl" ? 450 : 900, st);
+          growlF.frequency.exponentialRampToValueAtTime(1600, st + dur * 0.7);
           growlF.Q.value = 2.2;
 
-          growlG.gain.setValueAtTime(0.38, t);
-          growlG.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          growlG.gain.setValueAtTime(0.38, st);
+          growlG.gain.exponentialRampToValueAtTime(0.001, st + dur);
 
           mod.connect(modG); modG.connect(car.frequency);
           car.connect(growlF); growlF.connect(growlG); growlG.connect(bassBus);
-          mod.start(t); car.start(t);
-          mod.stop(t + dur + 0.02); car.stop(t + dur + 0.02);
+          mod.start(st); car.start(st);
+          mod.stop(st + dur + 0.02); car.stop(st + dur + 0.02);
         }
       }
     }
@@ -4489,6 +4585,7 @@
         this.nextNoteTime = 0;
         this.timer = null;
         this.started = false;
+        this.visualEventQueue = [];
       }
 
       start() {
@@ -4505,14 +4602,25 @@
         }
         this.started = false;
         this.currentStep = 0;
+        this.visualEventQueue.length = 0;
+        if (this.engine && this.engine.sidechainEvents) {
+          this.engine.sidechainEvents.length = 0;
+        }
       }
 
       #tick() {
-        if (!this.started) return;
-        while (this.nextNoteTime < this.engine.ctx.currentTime + 0.16) {
-          this.#scheduleStep(this.currentStep, this.nextNoteTime);
+        if (!this.started || !this.engine.ctx || this.engine.ctx.state !== "running") return;
+        if (this.engine.ctx.currentTime - this.nextNoteTime > 0.4) {
+          this.nextNoteTime = this.engine.ctx.currentTime + 0.04;
+        }
+        let stepsScheduled = 0;
+        while (this.nextNoteTime < this.engine.ctx.currentTime + 0.16 && stepsScheduled < 6) {
+          try {
+            this.#scheduleStep(this.currentStep, this.nextNoteTime);
+          } catch {}
           this.nextNoteTime += MusicTheory.STEP_TIME;
           this.currentStep = (this.currentStep + 1) % MusicTheory.TOTAL_STEPS;
+          stepsScheduled++;
         }
       }
 
@@ -4526,62 +4634,317 @@
         const activeLayers = new Set();
         let sectionName = "";
 
+        let stepCharge = 0;
+        let stepPunch = 0;
+        let stepClack = 0;
+        let stepBass = 0;
+        let stepBassPitch = null;
+        let stepLead = 0;
+        let stepLeadPitch = null;
+        let stepFx = 0;
+        let stepBigHarmony = 0;
+        const harmonyNotes = [];
+        let stepDrop = 0;
+        let stepPreDrop = 0;
+        let stepPreDropProg = 0;
+        let stepAggr = 0;
+
         if (bar < 4) {
           sectionName = "INTRO";
           const cutoff = 1200 + (bar * 16 + s) * 65;
-          if (s === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 12, cutoff * 0.8); activeLayers.add(10); }
-          if (s % 2 === 0) { this.palette.playArp(t, chord[(s / 2) % chord.length], bar >= 2); activeLayers.add(7); }
-          if (MusicTheory.KAWAII_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.8, "kawaii", cutoff); activeLayers.add(0); activeLayers.add(1); }
-          if (bar >= 2 && s % 4 === 0) { this.palette.playKick(t, false); this.engine.triggerSidechain(t, 0.25); activeLayers.add(5); activeLayers.add(11); }
-          if (bar === 3 && s === 12) { this.palette.playVocalChop(t, chord[2], 3); activeLayers.add(8); }
-          this.engine.reverbSend.gain.setTargetAtTime(0.32, t, 0.05);
+          if (s === 0) {
+            this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 12, cutoff * 0.8);
+            activeLayers.add(10);
+            stepFx = 0.72;
+            stepBigHarmony = 0.72;
+            chord.forEach((n) => harmonyNotes.push({ midi: n + 12, amp: 0.7 }));
+          }
+          if (s % 2 === 0) {
+            const note = chord[(s / 2) % chord.length];
+            this.palette.playArp(t, note, bar >= 2);
+            activeLayers.add(7);
+            stepClack = Math.max(stepClack, 0.35);
+            harmonyNotes.push({ midi: note + 12, amp: 0.85 });
+          }
+          if (MusicTheory.KAWAII_LEAD[melIdx]) {
+            this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.8, "kawaii", cutoff);
+            activeLayers.add(0); activeLayers.add(1);
+            stepLead = 0.95;
+            stepLeadPitch = 0.15 + Math.max(0, Math.min(1, (MusicTheory.KAWAII_LEAD[melIdx] - 68) / 15)) * 0.85;
+            harmonyNotes.push({ midi: MusicTheory.KAWAII_LEAD[melIdx], amp: 0.82 });
+            stepClack = Math.max(stepClack, 0.45);
+          }
+          if (bar >= 2 && s % 4 === 0) {
+            this.palette.playKick(t, false);
+            this.engine.triggerSidechain(t, 0.25);
+            activeLayers.add(5); activeLayers.add(11);
+            stepPunch = 0.78;
+            stepBass = Math.max(stepBass, 0.88);
+            stepBassPitch = s === 0 ? 0.25 : 0.75;
+          }
+          if (bar >= 2 && s % 4 === 2) stepCharge = 0.35;
+          if (bar >= 2 && s % 4 === 3) stepCharge = 0.68;
+          if (bar === 3 && s === 12) {
+            this.palette.playVocalChop(t, chord[2], 3);
+            activeLayers.add(8);
+            stepClack = Math.max(stepClack, 0.72);
+            stepBigHarmony = Math.max(stepBigHarmony, 0.85);
+            harmonyNotes.push({ midi: chord[2] + 12, amp: 0.92 });
+          }
+          this.engine.reverbSend.gain.setTargetAtTime(0.32, Math.max(this.engine.ctx.currentTime, t), 0.05);
         } else if (bar < 8) {
           sectionName = "BUILD-UP";
+          stepPreDrop = 1;
           const prog = (bar - 4) * 16 + s;
-          this.engine.reverbSend.gain.setTargetAtTime(0.2 + (prog / 64) * 0.45, t, 0.04);
-          if (bar === 4 && s === 0) { this.palette.playRiser(t, MusicTheory.STEP_TIME * 62); activeLayers.add(9); }
+          stepPreDropProg = prog / 63;
+          this.engine.reverbSend.gain.setTargetAtTime(0.2 + (prog / 64) * 0.45, Math.max(this.engine.ctx.currentTime, t), 0.04);
+          if (bar === 4 && s === 0) {
+            this.palette.playRiser(t, MusicTheory.STEP_TIME * 62);
+            activeLayers.add(9);
+          }
+          stepCharge = 0.35 + (prog / 64) * 0.65;
+          stepFx = 0.35 + (prog / 64) * 0.55;
+
           const kickHit = bar < 6 ? s % 4 === 0 : bar === 6 ? s % 2 === 0 : s < 12;
-          if (kickHit) { this.palette.playKick(t, false); this.palette.playTom(t, 120 + prog * 2); this.engine.triggerSidechain(t, 0.2); activeLayers.add(5); activeLayers.add(11); }
-          if (s % 2 === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 1.4, 900 + prog * 70); activeLayers.add(10); }
-          if (MusicTheory.KAWAII_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.3, "kawaii", 1800 + prog * 90); activeLayers.add(0); }
-          if (bar === 7 && s === 12) { this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8); activeLayers.add(3); activeLayers.add(11); }
+          if (kickHit) {
+            this.palette.playKick(t, false);
+            this.palette.playTom(t, 120 + prog * 2);
+            this.engine.triggerSidechain(t, 0.2);
+            activeLayers.add(5); activeLayers.add(11);
+            stepPunch = 0.72 + (prog / 64) * 0.22;
+            stepClack = Math.max(stepClack, 0.50);
+            stepBass = Math.max(stepBass, 0.82);
+            stepBassPitch = (s % 8) / 8;
+          }
+          if (s % 2 === 0) {
+            this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 1.4, 900 + prog * 70);
+            activeLayers.add(10);
+            const hAmp = 0.62 + (prog / 64) * 0.35;
+            stepFx = Math.max(stepFx, hAmp);
+            stepBigHarmony = Math.max(stepBigHarmony, hAmp);
+            harmonyNotes.push({ midi: chord[(s / 2) % chord.length] + 12, amp: 0.78 });
+          }
+          if (MusicTheory.KAWAII_LEAD[melIdx]) {
+            this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.3, "kawaii", 1800 + prog * 90);
+            activeLayers.add(0);
+            stepLead = 0.95;
+            stepLeadPitch = 0.15 + Math.max(0, Math.min(1, (MusicTheory.KAWAII_LEAD[melIdx] - 68) / 15)) * 0.85;
+            harmonyNotes.push({ midi: MusicTheory.KAWAII_LEAD[melIdx], amp: 0.82 });
+          }
+          if (bar === 7 && s >= 12) {
+            if (s === 12) this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8);
+            activeLayers.add(3); activeLayers.add(11);
+            stepBass = 0.42 + ((s - 12) / 3) * 0.58;
+            stepBassPitch = (s - 12) / 3;
+            stepCharge = 1.0;
+          }
         } else if (bar < 16) {
           sectionName = "DROP";
-          this.engine.reverbSend.gain.setTargetAtTime(0.22, t, 0.02);
+          stepDrop = 1;
+          this.engine.reverbSend.gain.setTargetAtTime(0.22, Math.max(this.engine.ctx.currentTime, t), 0.02);
           activeLayers.add(6);
-          if (bar === 8 && s === 0) this.palette.playSubDrop(t);
-          if (s % 4 === 0) { this.palette.playKick(t, true); this.engine.triggerSidechain(t, 0.09); activeLayers.add(5); activeLayers.add(11); }
-          if (s === 4 || s === 12) this.palette.playClap(t, false);
-          if (s % 4 === 2) this.palette.playHiHat(t, s === 10);
-          if (MusicTheory.KAWAII_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.7, "kawaii", 7800); activeLayers.add(0); activeLayers.add(2); }
-          if ([0, 3, 6, 8, 10, 14].includes(s)) { const isGrowl = s === 14 && bar % 2 === 1; this.palette.playBass(t, root, MusicTheory.STEP_TIME * 1.7, isGrowl ? "growl" : "bounce"); activeLayers.add(3); }
-          if (s % 2 === 1) { this.palette.playArp(t, chord[s % 4], s % 4 === 3); activeLayers.add(7); }
-          if (s === 0 || s === 6 || (bar % 2 === 1 && s === 12)) { this.palette.playVocalChop(t, chord[s % 3], s); activeLayers.add(8); }
-          if (bar === 15 && s >= 12) { this.palette.playTom(t, 180 - (s - 12) * 22); }
+          if (bar === 8 && s === 0) {
+            this.palette.playSubDrop(t);
+            stepPunch = 1.0;
+          }
+          if (s % 4 === 1) stepCharge = 0.25;
+          if (s % 4 === 2) stepCharge = 0.56;
+          if (s % 4 === 3) stepCharge = 0.96;
+          if (s === 13 && bar % 2 === 1) stepCharge = 0.86;
+
+          if (s % 4 === 0) {
+            this.palette.playKick(t, true);
+            this.engine.triggerSidechain(t, 0.08);
+            activeLayers.add(5); activeLayers.add(11);
+            stepPunch = Math.max(stepPunch, 1.0);
+          }
+          if (s === 4 || s === 12) {
+            this.palette.playClap(t, false);
+            stepClack = 1.0;
+          }
+          if (s % 4 === 2) {
+            this.palette.playHiHat(t, s === 10);
+            stepClack = Math.max(stepClack, 0.40);
+          }
+          if (MusicTheory.KAWAII_LEAD[melIdx]) {
+            this.palette.playLead(t, MusicTheory.KAWAII_LEAD[melIdx], MusicTheory.STEP_TIME * 1.7, "kawaii", 7800);
+            activeLayers.add(0); activeLayers.add(2);
+            stepLead = 1.0;
+            stepLeadPitch = 0.15 + Math.max(0, Math.min(1, (MusicTheory.KAWAII_LEAD[melIdx] - 68) / 15)) * 0.85;
+            stepClack = Math.max(stepClack, 0.45);
+          }
+          if ([0, 3, 6, 8, 10, 14].includes(s)) {
+            const isGrowl = s === 14 && bar % 2 === 1;
+            const bounceOffset =
+              s === 3 ? 12 :
+              s === 6 ? 7 :
+              s === 10 ? 12 :
+              s === 14 ? (bar % 2 === 1 ? 5 : 12) : 0;
+            const bassNote = root + bounceOffset;
+            this.palette.playBass(t, bassNote, MusicTheory.STEP_TIME * 1.65, isGrowl ? "growl" : "bounce");
+            activeLayers.add(3);
+            stepBass = isGrowl ? 1.0 : 0.92;
+            stepBassPitch = bounceOffset / 12;
+            if (isGrowl) stepPunch = Math.max(stepPunch, 0.92);
+          }
+          if (s % 2 === 1) {
+            const arpNote = chord[s % 4];
+            this.palette.playArp(t, arpNote, s % 4 === 3);
+            activeLayers.add(7);
+            harmonyNotes.push({ midi: arpNote + 12, amp: 0.85 });
+            if (s % 4 === 3) stepBigHarmony = Math.max(stepBigHarmony, 0.75);
+          }
+          if (s === 0 || s === 6 || (bar % 2 === 1 && s === 12)) {
+            this.palette.playVocalChop(t, chord[s % 3], s);
+            activeLayers.add(8);
+            stepBigHarmony = Math.max(stepBigHarmony, 0.92);
+            harmonyNotes.push({ midi: chord[s % 3] + 12, amp: 0.95 });
+          }
+          if (bar === 15 && s >= 12) {
+            this.palette.playTom(t, 180 - (s - 12) * 22);
+            stepPunch = Math.max(stepPunch, 0.78);
+            if (s === 15) stepCharge = 1.0;
+          }
         } else if (bar < 20) {
           sectionName = "BUILD-UP";
+          stepAggr = 0.6;
+          stepPreDrop = 1;
           const prog = (bar - 16) * 16 + s;
-          this.engine.reverbSend.gain.setTargetAtTime(0.28 + (prog / 64) * 0.4, t, 0.04);
-          if (bar === 16 && s === 0) { this.palette.playRiser(t, MusicTheory.STEP_TIME * 62); activeLayers.add(9); }
-          if (s % 2 === 0) { this.palette.playClockTick(t, s % 4 === 0); activeLayers.add(9); }
-          if (bar >= 17 && (bar < 19 ? s % 2 === 0 : s < 12)) { this.palette.playKick(t, true); this.engine.triggerSidechain(t, 0.16); activeLayers.add(11); }
-          if (s % 4 === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 2, 1400 + prog * 70, true); activeLayers.add(10); }
-          if (MusicTheory.AGGR_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.AGGR_LEAD[melIdx], MusicTheory.STEP_TIME * 1.4, "aggressive", 1600 + prog * 95); activeLayers.add(0); }
-          if (bar === 19 && s === 12) { this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8); activeLayers.add(4); }
+          stepPreDropProg = prog / 63;
+          this.engine.reverbSend.gain.setTargetAtTime(0.28 + (prog / 64) * 0.4, Math.max(this.engine.ctx.currentTime, t), 0.04);
+          if (bar === 16 && s === 0) {
+            this.palette.playRiser(t, MusicTheory.STEP_TIME * 62);
+            activeLayers.add(9);
+          }
+          stepCharge = 0.35 + (prog / 64) * 0.65;
+          stepFx = 0.38 + (prog / 64) * 0.58;
+
+          if (s % 2 === 0) {
+            this.palette.playClockTick(t, s % 4 === 0);
+            activeLayers.add(9);
+            stepClack = Math.max(stepClack, s % 4 === 0 ? 0.48 : 0.30);
+            harmonyNotes.push({ midi: chord[(s / 2) % chord.length] + 12, amp: 0.65 });
+          }
+          if (bar >= 17 && (bar < 19 ? s % 2 === 0 : s < 12)) {
+            this.palette.playKick(t, true);
+            this.engine.triggerSidechain(t, 0.16);
+            activeLayers.add(11);
+            stepPunch = 0.72 + (prog / 64) * 0.22;
+            stepBass = Math.max(stepBass, 0.85);
+            stepBassPitch = (s % 8) / 8;
+          }
+          if (s % 4 === 0) {
+            this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 2, 1400 + prog * 70, true);
+            activeLayers.add(10);
+            stepFx = Math.max(stepFx, 0.82);
+            stepBigHarmony = Math.max(stepBigHarmony, 0.82);
+            chord.forEach((n) => harmonyNotes.push({ midi: n + 12, amp: 0.78 }));
+          }
+          if (MusicTheory.AGGR_LEAD[melIdx]) {
+            this.palette.playLead(t, MusicTheory.AGGR_LEAD[melIdx], MusicTheory.STEP_TIME * 1.4, "aggressive", 1600 + prog * 95);
+            activeLayers.add(0);
+            stepLead = 0.95;
+            stepLeadPitch = 0.18 + Math.max(0, Math.min(1, (MusicTheory.AGGR_LEAD[melIdx] - 64) / 14)) * 0.82;
+            harmonyNotes.push({ midi: MusicTheory.AGGR_LEAD[melIdx] + 12, amp: 0.80 });
+          }
+          if (bar === 19 && s >= 12) {
+            if (s === 12) this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8);
+            activeLayers.add(4);
+            stepBass = 0.42 + ((s - 12) / 3) * 0.58;
+            stepBassPitch = (s - 12) / 3;
+            stepCharge = 1.0;
+          }
         } else {
           sectionName = "DROP";
-          this.engine.reverbSend.gain.setTargetAtTime(bar % 4 === 3 && s > 8 ? 0.45 : 0.16, t, 0.02);
+          stepDrop = 1;
+          stepAggr = 1;
+          this.engine.reverbSend.gain.setTargetAtTime(bar % 4 === 3 && s > 8 ? 0.45 : 0.16, Math.max(this.engine.ctx.currentTime, t), 0.02);
           activeLayers.add(6);
-          if (bar === 20 && s === 0) this.palette.playSubDrop(t);
-          if (s % 4 === 0) { this.palette.playKick(t, true); this.engine.triggerSidechain(t, 0.06); activeLayers.add(5); activeLayers.add(11); }
-          if (s === 4 || s === 12) this.palette.playClap(t, true);
-          if (s % 2 === 1) this.palette.playHiHat(t, s === 7 || s === 15);
-          if (s % 4 === 2) { this.palette.playClockTick(t, true); activeLayers.add(9); }
-          if (s === 0) { this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 2.5, 4200, true); activeLayers.add(10); }
-          if (MusicTheory.AGGR_LEAD[melIdx]) { this.palette.playLead(t, MusicTheory.AGGR_LEAD[melIdx], MusicTheory.STEP_TIME * 1.6, "aggressive", 8800); activeLayers.add(0); activeLayers.add(1); }
-          if ([0, 2, 3, 6, 8, 10, 11, 14].includes(s)) { const isGrowl = s === 6 || s === 14; const note = s === 11 ? root + 3 : root; this.palette.playBass(t, note, MusicTheory.STEP_TIME * 1.4, isGrowl ? "growl" : "aggressive"); activeLayers.add(3); activeLayers.add(4); }
-          if (bar === 27 && s === 12) { this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8); }
+          if (bar === 20 && s === 0) {
+            this.palette.playSubDrop(t);
+            stepPunch = 1.0;
+          }
+          if (s % 4 === 1) stepCharge = 0.28;
+          if (s % 4 === 2) stepCharge = 0.6;
+          if (s % 4 === 3) stepCharge = 1.0;
+          if (s === 5 || s === 13) stepCharge = 0.82;
+
+          if (s % 4 === 0) {
+            this.palette.playKick(t, true);
+            this.engine.triggerSidechain(t, 0.06);
+            activeLayers.add(5); activeLayers.add(11);
+            stepPunch = Math.max(stepPunch, 1.0);
+          }
+          if (s === 4 || s === 12) {
+            this.palette.playClap(t, true);
+            stepClack = 1.0;
+          }
+          if (s % 2 === 1) {
+            this.palette.playHiHat(t, s === 7 || s === 15);
+            stepClack = Math.max(stepClack, 0.35);
+            harmonyNotes.push({ midi: chord[s % 4] + 12, amp: 0.82 });
+            if (s % 4 === 3) stepBigHarmony = Math.max(stepBigHarmony, 0.72);
+          }
+          if (s % 4 === 2) {
+            this.palette.playClockTick(t, true);
+            activeLayers.add(9);
+            stepClack = Math.max(stepClack, 0.38);
+          }
+          if (s === 0) {
+            this.palette.playChordStab(t, chord, MusicTheory.STEP_TIME * 2.5, 4200, true);
+            activeLayers.add(10);
+            stepFx = 0.98;
+            stepBigHarmony = 1.0;
+            chord.forEach((n) => harmonyNotes.push({ midi: n + 12, amp: 0.95 }));
+          }
+          if (MusicTheory.AGGR_LEAD[melIdx]) {
+            this.palette.playLead(t, MusicTheory.AGGR_LEAD[melIdx], MusicTheory.STEP_TIME * 1.6, "aggressive", 8800);
+            activeLayers.add(0); activeLayers.add(1);
+            stepLead = 1.0;
+            stepLeadPitch = 0.18 + Math.max(0, Math.min(1, (MusicTheory.AGGR_LEAD[melIdx] - 64) / 14)) * 0.82;
+            stepClack = Math.max(stepClack, 0.45);
+            harmonyNotes.push({ midi: MusicTheory.AGGR_LEAD[melIdx] + 12, amp: 0.85 });
+          }
+          if ([0, 2, 3, 6, 8, 10, 11, 14].includes(s)) {
+            const isGrowl = s === 6 || s === 14;
+            const bounceOffset =
+              s === 2 ? 12 :
+              s === 3 ? 7 :
+              s === 6 ? 12 :
+              s === 10 ? 12 :
+              s === 11 ? 3 :
+              s === 14 ? 7 : 0;
+            const note = root + bounceOffset;
+            this.palette.playBass(t, note, MusicTheory.STEP_TIME * 1.4, isGrowl ? "growl" : "aggressive");
+            activeLayers.add(3); activeLayers.add(4);
+            stepBass = isGrowl ? 1.0 : 0.92;
+            stepBassPitch = bounceOffset / 12;
+            if (isGrowl) stepPunch = Math.max(stepPunch, 0.92);
+          }
+          if (bar === 27 && s >= 12) {
+            if (s === 12) this.palette.playReverseBassShot(t, MusicTheory.STEP_TIME * 3.8);
+            stepCharge = 1.0;
+          }
         }
+
+        this.visualEventQueue.push({
+          time: t,
+          stepCharge,
+          stepPunch,
+          stepClack,
+          stepBass,
+          stepBassPitch,
+          stepLead,
+          stepLeadPitch,
+          stepFx,
+          stepBigHarmony,
+          harmonyNotes,
+          stepDrop,
+          stepPreDrop,
+          stepPreDropProg,
+          stepAggr
+        });
+        if (this.visualEventQueue.length > 64) this.visualEventQueue.shift();
 
         const delayMs = Math.max(0, (t - this.engine.ctx.currentTime) * 1000);
         setTimeout(() => {
@@ -4593,64 +4956,951 @@
     }
 
     class AudioVisualizer {
-      constructor(canvas, engine) {
+      constructor(canvas, engine, sequencer) {
         this.canvas = canvas;
         this.c2d = canvas.getContext("2d");
         this.engine = engine;
+        this.sequencer = sequencer;
+
+        this.ORB_POINTS = 108;
+        this.WAVE_POINTS = 112;
+        this.orbDisp = new Float32Array(this.ORB_POINTS);
+        this.orbVel = new Float32Array(this.ORB_POINTS);
+        this.waveDisp = new Float32Array(this.WAVE_POINTS);
+        this.waveVel = new Float32Array(this.WAVE_POINTS);
+
+        this.smoothDrop = 0;
+        this.smoothPreDrop = 0;
+        this.smoothAggr = 0;
+        this.coreBreathSpring = 1.0;
+        this.coreBreathVel = 0.0;
+        this.lastTime = performance.now();
+        this.chargeSpawnAcc = 0;
+
+        this.vizState = {
+          chargeEnv: 0,
+          smoothCharge: 0,
+          impactBurst: 0,
+          punchEnv: 0,
+          clackEnv: 0,
+          bassEnv: 0,
+          horsDropBassEnv: 0,
+          leadEnv: 0,
+          melodyHoldEnv: 0,
+          ottPumpEnv: 0,
+          fxEnv: 0,
+          bigHarmonyEnv: 0,
+          shakeEnv: 0,
+          prevKickFlux: 0,
+          prevClapFlux: 0,
+          prevLeadFlux: 0,
+          prevBassFlux: 0,
+          leadFloor: 0,
+          bassFloor: 0,
+          ottFloor: 0,
+          leadDancePitch: 0.5,
+          bassDancePitch: 0.5,
+          smoothLeadDance: 0.5,
+          smoothBassDance: 0.5,
+          isDrop: 0,
+          isPreDrop: 0,
+          preDropProg: 0,
+          preDropPulseEnv: 0,
+          lastOrbPulseAt: -10,
+          lastWavePulseAt: -10,
+          isAggressive: 0,
+          currentHoleR: 0,
+          currentAuraR: 0,
+          harmonyScaleLevels: new Float32Array(MusicTheory.HARMONY_SCALE.length),
+          waveTravelers: [],
+          orbTravelers: [],
+          particles: []
+        };
+
         this.resize();
         window.addEventListener("resize", () => this.resize());
       }
 
       resize() {
-        this.canvas.width = window.innerWidth * devicePixelRatio;
-        this.canvas.height = window.innerHeight * devicePixelRatio;
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = window.innerWidth * dpr;
+        this.canvas.height = window.innerHeight * dpr;
+      }
+
+      #lerpHex(hexA, hexB, t) {
+        const clampT = Math.max(0, Math.min(1, t));
+        const a = parseInt(hexA.slice(1), 16);
+        const b = parseInt(hexB.slice(1), 16);
+        const r1 = (a >> 16) & 255, g1 = (a >> 8) & 255, b1 = a & 255;
+        const r2 = (b >> 16) & 255, g2 = (b >> 8) & 255, b2 = b & 255;
+        const r = Math.round(r1 + (r2 - r1) * clampT);
+        const g = Math.round(g1 + (g2 - g1) * clampT);
+        const bl = Math.round(b1 + (b2 - b1) * clampT);
+        return `rgb(${r}, ${g}, ${bl})`;
+      }
+
+      #getHarmonyIndex(midi) {
+        const scale = MusicTheory.HARMONY_SCALE;
+        let m = midi;
+        while (m < scale[0]) m += 12;
+        while (m > scale[scale.length - 1]) m -= 12;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < scale.length; i++) {
+          const d = Math.abs(scale[i] - m);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      #spawnBottomTraveler(origin, dir, amp, speed, width, kind) {
+        if (this.vizState.waveTravelers.length > 24) this.vizState.waveTravelers.shift();
+        this.vizState.waveTravelers.push({ pos: origin, dir, amp, speed, width, life: 1.0, kind });
+      }
+
+      #spawnOrbTraveler(angleOrigin, dir, amp, speed, width, kind) {
+        if (this.vizState.orbTravelers.length > 26) this.vizState.orbTravelers.shift();
+        this.vizState.orbTravelers.push({ angle: angleOrigin, dir, amp, speed, width, life: 1.0, kind });
+      }
+
+      #spawnCinematicBurst(count, strength, colorType) {
+        const w = this.canvas.width || 1280;
+        const h = this.canvas.height || 720;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const minDim = Math.min(w, h);
+
+        for (let i = 0; i < count; i++) {
+          if (this.vizState.particles.length >= 340) this.vizState.particles.shift();
+          const side = i % 2 === 0 ? 0 : Math.PI;
+          const spread = (Math.random() - 0.5) * 2.45;
+          const angle = side + spread;
+          const minSafeR = this.vizState.isDrop > 0.5
+            ? minDim * 0.095
+            : Math.max(this.vizState.currentAuraR * 1.06, minDim * 0.12);
+          const spawnR = minSafeR + Math.random() * (minDim * 0.055);
+          const speed = minDim * (0.64 + Math.random() * 1.40) * (0.75 + strength * 0.72);
+
+          this.vizState.particles.push({
+            x: cx + Math.cos(angle) * spawnR,
+            y: cy + Math.sin(angle) * spawnR,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: (2.0 + Math.random() * 4.2) * (0.85 + strength * 0.42),
+            life: 1.0,
+            decay: 0.45 + Math.random() * 0.65,
+            drag: 0.68 + Math.random() * 0.85,
+            kind: Math.random() < 0.55 ? "streak" : "shard",
+            colorType
+          });
+        }
+      }
+
+      #spawnWavePopParticles(count, strength, colorType) {
+        const w = this.canvas.width || 1280;
+        const h = this.canvas.height || 720;
+        for (let i = 0; i < count; i++) {
+          if (this.vizState.particles.length >= 340) this.vizState.particles.shift();
+          const u = 0.5 + (Math.random() - 0.5) * 0.88;
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.3;
+          const speed = Math.min(w, h) * (0.48 + Math.random() * 0.88) * strength;
+          this.vizState.particles.push({
+            x: u * w,
+            y: h * (0.95 - Math.random() * 0.05),
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 1.8 + Math.random() * 3.2,
+            life: 1.0,
+            decay: 0.52 + Math.random() * 0.7,
+            drag: 0.72 + Math.random() * 0.75,
+            kind: Math.random() < 0.5 ? "streak" : "shard",
+            colorType
+          });
+        }
+      }
+
+      #spawnChargeParticle() {
+        if (this.vizState.particles.length >= 340) return;
+        const w = this.canvas.width || 1280;
+        const h = this.canvas.height || 720;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const minDim = Math.min(w, h);
+        const side = Math.random() < 0.5 ? 0 : Math.PI;
+        const angle = side + (Math.random() - 0.5) * 2.1;
+        const r = minDim * (0.30 + Math.random() * 0.25);
+        const pullSpeed = -minDim * (0.50 + Math.random() * 0.42);
+
+        this.vizState.particles.push({
+          x: cx + Math.cos(angle) * r,
+          y: cy + Math.sin(angle) * r,
+          vx: Math.cos(angle) * pullSpeed,
+          vy: Math.sin(angle) * pullSpeed,
+          size: 1.7 + Math.random() * 2.4,
+          life: 0.85,
+          decay: 1.75,
+          drag: 0.25,
+          kind: "charge",
+          colorType: "white"
+        });
+      }
+
+      #bandEnergy(fftArr, sampleRate, fftSize, fLow, fHigh) {
+        if (!fftArr) return 0;
+        const binHz = sampleRate / fftSize;
+        const iStart = Math.max(0, Math.floor(fLow / binHz));
+        const iEnd = Math.min(fftArr.length - 1, Math.ceil(fHigh / binHz));
+        if (iEnd < iStart) return 0;
+        let sum = 0;
+        let maxV = 0;
+        for (let i = iStart; i <= iEnd; i++) {
+          const v = fftArr[i];
+          sum += v;
+          if (v > maxV) maxV = v;
+        }
+        const avg = sum / ((iEnd - iStart + 1) * 255);
+        const peak = maxV / 255;
+        const raw = avg * 0.5 + peak * 0.5;
+        return Math.max(0, (raw - 0.04) / 0.96);
+      }
+
+      #getWaveformStats(analyserNode, floatBuf) {
+        if (!analyserNode || !floatBuf) return { rms: 0, peak: 0 };
+        analyserNode.getFloatTimeDomainData(floatBuf);
+        let sumSq = 0;
+        let peak = 0;
+        for (let i = 0; i < floatBuf.length; i++) {
+          const s = floatBuf[i];
+          const abs = s < 0 ? -s : s;
+          sumSq += s * s;
+          if (abs > peak) peak = abs;
+        }
+        const rms = Math.sqrt(sumSq / floatBuf.length);
+        return {
+          rms: Math.min(1.5, rms * 2.4),
+          peak: Math.min(1.5, peak)
+        };
+      }
+
+      #applyVisualEvent(ev) {
+        const vs = this.vizState;
+        if (ev.stepCharge > 0) {
+          vs.chargeEnv = Math.max(vs.chargeEnv, ev.stepCharge);
+        }
+
+        const isDrop = ev.stepDrop > 0;
+        const isPreDrop = ev.stepPreDrop > 0;
+        const powerScale = isDrop ? 1.0 : 0.52;
+        const chargeBoost = 1 + vs.smoothCharge * 0.40;
+        const canOrbPulse = isDrop || (!isPreDrop && ev.time - vs.lastOrbPulseAt >= 0.21);
+        const canWavePulse = isDrop || (!isPreDrop && ev.time - vs.lastWavePulseAt >= 0.21);
+
+        if (ev.stepPunch > 0) {
+          const burst = Math.min(1.35, ev.stepPunch * chargeBoost) * powerScale;
+          vs.chargeEnv *= 0.12;
+          vs.impactBurst = Math.max(vs.impactBurst, burst);
+          vs.punchEnv = Math.max(vs.punchEnv, ev.stepPunch * powerScale);
+          vs.shakeEnv = Math.max(vs.shakeEnv, isDrop ? burst * 0.90 : burst * 0.20);
+
+          if (isPreDrop) {
+            vs.preDropPulseEnv = Math.max(vs.preDropPulseEnv, ev.stepPunch);
+          }
+
+          if (ev.stepPunch >= 0.70 && !isPreDrop) {
+            const amp = burst * (isDrop ? 1.12 : 0.95);
+            if (canWavePulse) {
+              this.#spawnBottomTraveler(0.5, -1, amp, 1.55, 0.082, "punch");
+              this.#spawnBottomTraveler(0.5, 1, amp, 1.55, 0.082, "punch");
+              if (!isDrop) vs.lastWavePulseAt = ev.time;
+            }
+            if (canOrbPulse) {
+              this.#spawnOrbTraveler(0.08, -1, amp, 5.1, 0.45, "punch");
+              this.#spawnOrbTraveler(Math.PI - 0.08, 1, amp, 5.1, 0.45, "punch");
+              if (!isDrop) vs.lastOrbPulseAt = ev.time;
+            }
+
+            const pCount = isDrop ? Math.round(16 + burst * 22) : Math.round(4 + burst * 6);
+            this.#spawnCinematicBurst(pCount, burst, ev.stepAggr ? "aggr" : "impact");
+            if (isDrop) {
+              this.#spawnWavePopParticles(Math.round(9 + burst * 11), burst, ev.stepAggr ? "aggr" : "impact");
+            }
+          }
+        }
+
+        if (ev.stepClack > 0) {
+          vs.clackEnv = Math.max(vs.clackEnv, ev.stepClack * (isDrop ? 1.0 : 0.35));
+          if (isDrop && ev.stepClack >= 0.70) {
+            const burstClack = ev.stepClack * (0.92 + vs.smoothCharge * 0.26) * powerScale;
+            vs.impactBurst = Math.max(vs.impactBurst, burstClack * 0.85);
+            vs.shakeEnv = Math.max(vs.shakeEnv, burstClack * 0.52);
+            vs.chargeEnv *= 0.26;
+
+            this.#spawnBottomTraveler(0.5, -1, burstClack, 2.2, 0.052, "clack");
+            this.#spawnBottomTraveler(0.5, 1, burstClack, 2.2, 0.052, "clack");
+            this.#spawnOrbTraveler(0.22, -1, burstClack * 0.92, 6.1, 0.35, "clack");
+            this.#spawnOrbTraveler(Math.PI - 0.22, 1, burstClack * 0.92, 6.1, 0.35, "clack");
+
+            this.#spawnCinematicBurst(16, burstClack, "white");
+          }
+        }
+
+        if (ev.stepBigHarmony >= 0.72) {
+          vs.bigHarmonyEnv = Math.max(vs.bigHarmonyEnv, ev.stepBigHarmony * powerScale);
+          if (isDrop && ev.stepPunch < 0.5) {
+            const harmAmp = ev.stepBigHarmony * 0.88;
+            this.#spawnOrbTraveler(0.14, -1, harmAmp, 4.5, 0.36, "harmony");
+            this.#spawnOrbTraveler(Math.PI - 0.14, 1, harmAmp, 4.5, 0.36, "harmony");
+          }
+        }
+
+        if (ev.stepLead > 0) {
+          vs.leadEnv = Math.max(vs.leadEnv, ev.stepLead);
+          vs.melodyHoldEnv = Math.max(vs.melodyHoldEnv, ev.stepLead * 1.05);
+          if (ev.stepLeadPitch !== null) {
+            vs.leadDancePitch = Math.max(0, Math.min(1, ev.stepLeadPitch));
+          }
+          if (isDrop && ev.stepLead >= 0.95) {
+            this.#spawnCinematicBurst(6, 0.80, "lead");
+          }
+        }
+
+        if (ev.stepBass > 0) {
+          vs.bassEnv = Math.max(vs.bassEnv, ev.stepBass);
+          if (!isDrop) {
+            vs.horsDropBassEnv = Math.max(vs.horsDropBassEnv, ev.stepBass);
+            if (isPreDrop) {
+              vs.preDropPulseEnv = Math.max(vs.preDropPulseEnv, ev.stepBass);
+            }
+          }
+          if (ev.stepBassPitch !== null) {
+            vs.bassDancePitch = Math.max(0, Math.min(1, ev.stepBassPitch));
+          }
+        }
+
+        if (ev.stepFx > 0) {
+          vs.fxEnv = Math.max(vs.fxEnv, ev.stepFx);
+        }
+
+        const hScale = isDrop ? 1.0 : 0.95;
+        for (let i = 0; i < ev.harmonyNotes.length; i++) {
+          const hn = ev.harmonyNotes[i];
+          const hIdx = this.#getHarmonyIndex(hn.midi);
+          vs.harmonyScaleLevels[hIdx] = Math.max(vs.harmonyScaleLevels[hIdx], hn.amp * hScale);
+        }
+
+        vs.isDrop = ev.stepDrop;
+        vs.isPreDrop = ev.stepPreDrop;
+        vs.preDropProg = ev.stepPreDropProg;
+        vs.isAggressive = ev.stepAggr;
+      }
+
+      #shortestAngleDiff(a, b) {
+        let d = (a - b) % (Math.PI * 2);
+        if (d > Math.PI) d -= Math.PI * 2;
+        if (d < -Math.PI) d += Math.PI * 2;
+        return Math.abs(d);
+      }
+
+      #traceClosedSmoothBlob(ctx2d, pts) {
+        const n = pts.length;
+        ctx2d.beginPath();
+        const mid0x = (pts[n - 1].x + pts[0].x) * 0.5;
+        const mid0y = (pts[n - 1].y + pts[0].y) * 0.5;
+        ctx2d.moveTo(mid0x, mid0y);
+        for (let i = 0; i < n; i++) {
+          const next = pts[(i + 1) % n];
+          const mx = (pts[i].x + next.x) * 0.5;
+          const my = (pts[i].y + next.y) * 0.5;
+          ctx2d.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+        }
+        ctx2d.closePath();
       }
 
       start() {
-        const render = () => {
+        const render = (now) => {
           requestAnimationFrame(render);
-          const w = this.canvas.width;
-          const h = this.canvas.height;
-          this.c2d.fillStyle = "rgba(5, 5, 6, 0.28)";
-          this.c2d.fillRect(0, 0, w, h);
-          if (!this.engine.analyser) return;
+          try {
+            const dt = Math.min(0.035, Math.max(0.001, (now - this.lastTime) / 1000));
+            this.lastTime = now;
 
-          this.engine.analyser.getByteFrequencyData(this.engine.dataArray);
-          const data = this.engine.dataArray;
-          const barsCount = data.length;
-          const cx = w / 2;
-          const cy = h / 2;
-          const baseRadius = Math.min(w, h) * 0.16;
-          const bassEnergy = (data[1] + data[2] + data[3]) / (3 * 255);
+            const w = this.canvas.width;
+            const h = this.canvas.height;
+            if (!w || !h) return;
+            const dpr = window.devicePixelRatio || 1;
+            const c2d = this.c2d;
+            const vs = this.vizState;
+            const eng = this.engine;
+            const seq = this.sequencer;
 
-          this.c2d.beginPath();
-          this.c2d.arc(cx, cy, baseRadius * (1 + bassEnergy * 0.45), 0, Math.PI * 2);
-          this.c2d.strokeStyle = `rgba(229, 169, 60, ${0.22 + bassEnergy * 0.55})`;
-          this.c2d.lineWidth = 2.5 * devicePixelRatio;
-          this.c2d.stroke();
+            c2d.clearRect(0, 0, w, h);
 
-          const barW = w / barsCount;
-          for (let i = 0; i < barsCount; i++) {
-            const v = data[i] / 255;
-            const barH = v * h * 0.26;
-            const hue = 36 + (i / barsCount) * 14;
-            const sat = i % 4 === 0 ? 18 : 82;
-            const light = i % 4 === 0 ? 84 : 58;
-            this.c2d.fillStyle = `hsla(${hue}, ${sat}%, ${light}%, ${0.14 + v * 0.46})`;
-            this.c2d.fillRect(i * barW, h - barH, Math.max(2, barW - 2), barH);
+            let audioNow = 0;
+            if (eng.ctx && eng.ctx.state === "running") {
+              const latency = Math.min(0.12, eng.ctx.outputLatency || eng.ctx.baseLatency || 0);
+              audioNow = Math.max(0, eng.ctx.currentTime - latency);
+              if (seq && seq.visualEventQueue) {
+                while (seq.visualEventQueue.length > 0 && seq.visualEventQueue[0].time <= audioNow + 0.008) {
+                  const ev = seq.visualEventQueue.shift();
+                  if (audioNow - ev.time < 0.35) {
+                    this.#applyVisualEvent(ev);
+                  }
+                }
+              }
+            }
 
-            const angle = (i / barsCount) * Math.PI * 2 - Math.PI / 2;
-            const r1 = baseRadius * (1.05 + bassEnergy * 0.25);
-            const r2 = r1 + v * Math.min(w, h) * 0.2;
-            this.c2d.beginPath();
-            this.c2d.moveTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
-            this.c2d.lineTo(cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2);
-            this.c2d.strokeStyle = `hsla(${hue}, ${sat}%, ${light + 6}%, ${0.22 + v * 0.5})`;
-            this.c2d.lineWidth = 1.8 * devicePixelRatio;
-            this.c2d.stroke();
-          }
+            let fftLead = 0;
+            let fftOttPump = 0;
+            let fftBassSub = 0;
+            let fftBassMid = 0;
+            let fftDrumKick = 0;
+            let fftDrumClap = 0;
+            let fftFx = 0;
+
+            let rmsLead = 0;
+            let rmsOtt = 0;
+            let peakDrum = 0;
+
+            if (eng.ctx && eng.leadAnalyser && eng.ottAnalyser && eng.bassAnalyser && eng.drumAnalyser && eng.fxAnalyser) {
+              const sr = eng.ctx.sampleRate || 48000;
+              eng.leadAnalyser.getByteFrequencyData(eng.leadData);
+              eng.ottAnalyser.getByteFrequencyData(eng.ottData);
+              eng.bassAnalyser.getByteFrequencyData(eng.bassData);
+              eng.drumAnalyser.getByteFrequencyData(eng.drumData);
+              eng.fxAnalyser.getByteFrequencyData(eng.fxData);
+
+              fftLead = this.#bandEnergy(eng.leadData, sr, eng.leadAnalyser.fftSize, 220, 8500);
+              fftOttPump = this.#bandEnergy(eng.ottData, sr, eng.ottAnalyser.fftSize, 180, 8000);
+              fftBassSub = this.#bandEnergy(eng.bassData, sr, eng.bassAnalyser.fftSize, 32, 115);
+              fftBassMid = this.#bandEnergy(eng.bassData, sr, eng.bassAnalyser.fftSize, 115, 1600);
+              fftDrumKick = this.#bandEnergy(eng.drumData, sr, eng.drumAnalyser.fftSize, 35, 150);
+              fftDrumClap = this.#bandEnergy(eng.drumData, sr, eng.drumAnalyser.fftSize, 1200, 3600);
+              fftFx = this.#bandEnergy(eng.fxData, sr, eng.fxAnalyser.fftSize, 200, 9000);
+
+              const leadStats = this.#getWaveformStats(eng.leadAnalyser, eng.leadTimeData);
+              const drumStats = this.#getWaveformStats(eng.drumAnalyser, eng.drumTimeData);
+              const ottStats = this.#getWaveformStats(eng.ottAnalyser, eng.ottTimeData);
+
+              rmsLead = leadStats.rms;
+              peakDrum = drumStats.peak;
+              rmsOtt = ottStats.rms;
+
+              const rawLead = fftLead * 0.65 + rmsLead * 0.45;
+              const rawBass = fftBassSub * 0.82 + fftBassMid * 0.25 + fftDrumKick * 0.58;
+              const rawOtt = fftOttPump * 0.72 + rmsOtt * 0.42;
+
+              vs.leadFloor += (rawLead - vs.leadFloor) * Math.min(1, dt * (rawLead < vs.leadFloor ? 5.5 : 2.2));
+              vs.bassFloor += (rawBass - vs.bassFloor) * Math.min(1, dt * (rawBass < vs.bassFloor ? 5.5 : 2.2));
+              vs.ottFloor += (rawOtt - vs.ottFloor) * Math.min(1, dt * (rawOtt < vs.ottFloor ? 5.5 : 2.2));
+
+              const dynLead = Math.max(0, rawLead - vs.leadFloor * 0.46);
+              const dynBass = Math.max(0, rawBass - vs.bassFloor * 0.46);
+              const dynOtt = Math.max(0, rawOtt - vs.ottFloor * 0.44);
+
+              const kickFlux = Math.max(0, fftDrumKick - vs.prevKickFlux);
+              const rawClapFlux = Math.max(0, fftDrumClap - vs.prevClapFlux);
+              const clapFlux = kickFlux > 0.14 ? 0 : rawClapFlux;
+              const leadFlux = Math.max(0, rawLead - vs.prevLeadFlux);
+              const bassFlux = Math.max(0, rawBass - vs.prevBassFlux);
+
+              vs.prevKickFlux = vs.prevKickFlux * 0.70 + fftDrumKick * 0.30;
+              vs.prevClapFlux = vs.prevClapFlux * 0.62 + fftDrumClap * 0.38;
+              vs.prevLeadFlux = vs.prevLeadFlux * 0.68 + rawLead * 0.32;
+              vs.prevBassFlux = vs.prevBassFlux * 0.68 + rawBass * 0.32;
+
+              const audioKick = Math.min(1.2, fftDrumKick * 0.75 + kickFlux * 1.5 + peakDrum * 0.20);
+              const audioClap = Math.min(1.15, (kickFlux > 0.14 ? 0 : fftDrumClap * 0.55) + clapFlux * 1.75);
+
+              const pScale = vs.isDrop ? 1.0 : 0.52;
+              vs.punchEnv = Math.max(vs.punchEnv * Math.exp(-dt * 11.5), audioKick * 0.94 * pScale);
+              vs.clackEnv = Math.max(vs.clackEnv * Math.exp(-dt * 15.5), audioClap * 0.94 * pScale);
+
+              vs.leadEnv = Math.max(vs.leadEnv * Math.exp(-dt * 11.5), dynLead * 1.25 + leadFlux * 1.55);
+              vs.bassEnv = Math.max(vs.bassEnv * Math.exp(-dt * 12.5), dynBass * 1.25 + bassFlux * 1.65);
+              const rawBassHorsDrop = Math.min(1.15, fftBassSub * 0.88 + fftBassMid * 0.25 + fftDrumKick * 0.78);
+              vs.horsDropBassEnv = Math.max(vs.horsDropBassEnv * Math.exp(-dt * 9.5), rawBassHorsDrop);
+              vs.ottPumpEnv = Math.max(vs.ottPumpEnv * Math.exp(-dt * 11.5), dynOtt * 1.25);
+            } else {
+              vs.punchEnv *= Math.exp(-dt * 11.5);
+              vs.clackEnv *= Math.exp(-dt * 15.5);
+              vs.leadEnv *= Math.exp(-dt * 11.5);
+              vs.bassEnv *= Math.exp(-dt * 12.5);
+              vs.horsDropBassEnv *= Math.exp(-dt * 9.5);
+              vs.ottPumpEnv *= Math.exp(-dt * 11.5);
+            }
+
+            const sidechainBreath = eng.ctx && eng.ctx.state === "running"
+              ? eng.evalSidechainEnvelope(audioNow)
+              : 1.0;
+
+            const bounceSwell = Math.pow(sidechainBreath, 0.95);
+            const kickDuck = 1.0 - sidechainBreath;
+
+            vs.chargeEnv *= Math.exp(-dt * 4.2);
+            const rawChargeTarget = Math.min(1.0, Math.max(vs.chargeEnv, vs.fxEnv * 0.4));
+            vs.smoothCharge += (rawChargeTarget - vs.smoothCharge) * Math.min(1, dt * 14);
+
+            vs.impactBurst *= Math.exp(-dt * 12.5);
+            vs.shakeEnv *= Math.exp(-dt * 24.0);
+
+            const holdDecayRate = fftLead > 0.25 || rmsLead > 0.25 ? 6.5 : 10.5;
+            vs.melodyHoldEnv = Math.max(
+              vs.melodyHoldEnv * Math.exp(-dt * holdDecayRate),
+              Math.max(0, (fftLead * 0.65 + rmsLead * 0.45) - vs.leadFloor * 0.40)
+            );
+
+            vs.ottPumpEnv *= (0.14 + 0.86 * bounceSwell);
+            vs.fxEnv = Math.max(vs.fxEnv * Math.exp(-dt * 7.5), fftFx);
+            vs.bigHarmonyEnv = Math.max(vs.bigHarmonyEnv * Math.exp(-dt * 9.0), fftFx * 0.85 * bounceSwell);
+
+            vs.smoothLeadDance += (vs.leadDancePitch - vs.smoothLeadDance) * Math.min(1, dt * 22);
+            vs.smoothBassDance += (vs.bassDancePitch - vs.smoothBassDance) * Math.min(1, dt * 22);
+
+            for (let n = 0; n < MusicTheory.HARMONY_SCALE.length; n++) {
+              vs.harmonyScaleLevels[n] *= Math.exp(-dt * 8.5);
+            }
+
+            const dropLerpSpeed = vs.isDrop > this.smoothDrop ? 32 : 8;
+            this.smoothDrop += (vs.isDrop - this.smoothDrop) * Math.min(1, dt * dropLerpSpeed);
+            this.smoothPreDrop += (vs.isPreDrop - this.smoothPreDrop) * Math.min(1, dt * 16);
+            this.smoothAggr += (vs.isAggressive - this.smoothAggr) * Math.min(1, dt * 10);
+            vs.preDropPulseEnv *= Math.exp(-dt * 10.5);
+
+            const sectionPower = 0.52 + 0.48 * Math.pow(this.smoothDrop, 1.05);
+
+            const preDropClearRate = this.smoothPreDrop > 0.3 ? 7.5 : 0;
+            for (let i = vs.waveTravelers.length - 1; i >= 0; i--) {
+              const wt = vs.waveTravelers[i];
+              wt.pos += wt.dir * wt.speed * dt;
+              wt.life -= dt * ((wt.kind === "clack" ? 2.2 : 1.45) + preDropClearRate);
+              if (wt.life <= 0 || wt.pos < -0.2 || wt.pos > 1.2) {
+                vs.waveTravelers.splice(i, 1);
+              }
+            }
+
+            for (let i = vs.orbTravelers.length - 1; i >= 0; i--) {
+              const ot = vs.orbTravelers[i];
+              ot.angle += ot.dir * ot.speed * dt;
+              ot.life -= dt * ((ot.kind === "clack" ? 2.2 : 1.55) + preDropClearRate);
+              if (ot.life <= 0) {
+                vs.orbTravelers.splice(i, 1);
+              }
+            }
+
+            const charge = vs.smoothCharge;
+            const chargeBreath = charge * (0.78 + 0.22 * Math.sin(now * 0.016));
+            const impact = Math.min(1.35, Math.max(vs.impactBurst, vs.punchEnv));
+            const clack = Math.min(1.0, vs.clackEnv);
+            const scPump = 0.14 + 0.86 * bounceSwell;
+            const bassLive = Math.min(1.15, vs.bassEnv * scPump);
+            const horsDropBass = Math.min(1.15, vs.horsDropBassEnv);
+            const effectiveBass = horsDropBass * (1 - this.smoothDrop) + bassLive * this.smoothDrop;
+            const ottLead = Math.min(1.15, Math.max(vs.ottPumpEnv, vs.leadEnv * scPump));
+            const melodyHold = Math.min(1.15, vs.melodyHoldEnv * (0.18 + 0.82 * bounceSwell));
+            const bigHarm = Math.min(1.0, vs.bigHarmonyEnv);
+            const dropBoost = 1 + this.smoothDrop * 0.48;
+
+            if (charge > 0.30 && this.smoothDrop > 0.5) {
+              this.chargeSpawnAcc += dt * charge * 42;
+              while (this.chargeSpawnAcc >= 1) {
+                this.#spawnChargeParticle();
+                this.chargeSpawnAcc -= 1;
+              }
+            }
+
+            for (let i = vs.particles.length - 1; i >= 0; i--) {
+              const p = vs.particles[i];
+              if (this.smoothDrop < 0.5 && p.kind === "charge") {
+                vs.particles.splice(i, 1);
+                continue;
+              }
+              const damp = Math.exp(-p.drag * dt);
+              p.vx *= damp;
+              p.vy *= damp;
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.life -= p.decay * dt;
+              if (p.life <= 0 || p.x < -160 || p.x > w + 160 || p.y < -160 || p.y > h + 160) {
+                vs.particles.splice(i, 1);
+              }
+            }
+
+            // Palette Portfolio AAA : Or Brossé / Champagne / Laiton / Ivoire / Ambre Ardent
+            const cImpact = this.#lerpHex("#f5c451", "#e0483e", this.smoothAggr);
+            const cMid = this.#lerpHex("#c78e3e", "#b87e20", this.smoothAggr);
+            const cLead = this.#lerpHex("#f4f3ef", "#f5c451", this.smoothAggr);
+
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            const minDim = Math.min(w, h);
+            const isPlaying = seq && seq.started;
+            const idleBreath = isPlaying ? 0 : Math.sin(now * 0.003) * 0.004;
+
+            const shakeMag = vs.shakeEnv * 6.5 * dpr;
+            const shakeX = (Math.random() - 0.5) * shakeMag;
+            const shakeY = (Math.random() - 0.5) * shakeMag;
+
+            c2d.save();
+            c2d.translate(shakeX, shakeY);
+
+            const chargeCoil = 1 - chargeBreath * 0.09 * this.smoothDrop;
+            const preDropEnlargement =
+              this.smoothPreDrop * (vs.preDropProg * 0.26 + vs.preDropPulseEnv * 0.30);
+            const horsDropTargetCoreBreath =
+              1 +
+              horsDropBass * (0.44 - 0.14 * this.smoothPreDrop) +
+              preDropEnlargement +
+              impact * 0.18 * (1 - this.smoothPreDrop);
+            const dropTargetCoreBreath =
+              1 +
+              (impact * 0.22 + ottLead * 0.10 + bassLive * 0.10) * 1.48 +
+              clack * 0.09 -
+              kickDuck * 0.055;
+            const targetCoreBreath =
+              horsDropTargetCoreBreath * (1 - this.smoothDrop) +
+              dropTargetCoreBreath * this.smoothDrop;
+
+            const subDt = dt * 0.5;
+            for (let sub = 0; sub < 2; sub++) {
+              const fCore = (targetCoreBreath - this.coreBreathSpring) * 480 - this.coreBreathVel * 24;
+              this.coreBreathVel += fCore * subDt;
+              this.coreBreathSpring += this.coreBreathVel * subDt;
+            }
+            const maxCoreBreath = 1.78 * (1 - this.smoothDrop) + 1.55 * this.smoothDrop;
+            this.coreBreathSpring = Math.max(0.84, Math.min(maxCoreBreath, this.coreBreathSpring));
+
+            const coreR = minDim * (0.094 + idleBreath) * chargeCoil * this.coreBreathSpring;
+            const auraBaseR = coreR * 1.13;
+            const holeR = coreR * (0.90 - kickDuck * 0.035 * this.smoothDrop);
+            vs.currentHoleR = holeR;
+            vs.currentAuraR = auraBaseR;
+
+            // 1. PARTICULES CINEMATIC POP-OUT
+            c2d.save();
+            if (this.smoothDrop < 0.5) {
+              c2d.beginPath();
+              c2d.rect(-100, -100, w + 200, h + 200);
+              c2d.moveTo(cx + holeR, cy);
+              c2d.arc(cx, cy, holeR, 0, Math.PI * 2, true);
+              c2d.clip("evenodd");
+            }
+            c2d.globalCompositeOperation = "lighter";
+            for (let i = 0; i < vs.particles.length; i++) {
+              const p = vs.particles[i];
+              const alpha = Math.max(0, Math.min(1, p.life));
+              let col = "#f4f3ef";
+              if (p.colorType === "aggr") col = "#e0483e";
+              else if (p.colorType === "impact") col = cImpact;
+              else if (p.colorType === "lead") col = "#f6d88e";
+
+              if (p.kind === "streak" || p.kind === "charge") {
+                const tailScale = p.kind === "charge" ? 0.025 : 0.036;
+                c2d.beginPath();
+                c2d.moveTo(p.x, p.y);
+                c2d.lineTo(p.x - p.vx * tailScale, p.y - p.vy * tailScale);
+                c2d.strokeStyle = col;
+                c2d.globalAlpha = alpha * (p.kind === "charge" ? 0.48 : 0.85);
+                c2d.lineWidth = p.size * 0.78 * dpr;
+                c2d.lineCap = "round";
+                c2d.stroke();
+              } else {
+                const s = p.size * dpr * (0.65 + alpha * 0.72);
+                c2d.beginPath();
+                c2d.moveTo(p.x, p.y - s);
+                c2d.lineTo(p.x + s * 0.72, p.y);
+                c2d.lineTo(p.x, p.y + s);
+                c2d.lineTo(p.x - s * 0.72, p.y);
+                c2d.closePath();
+                c2d.fillStyle = alpha > 0.6 ? "#f4f3ef" : col;
+                c2d.globalAlpha = alpha * 0.88;
+                c2d.fill();
+              }
+            }
+            c2d.restore();
+
+            // 2. ORBE CENTRALE FUTURE BOUNCE (STYLE OR & IVOIRE MÉTALLISÉ)
+            const orbPts = [];
+            const wingStiffness = 620;
+            const wingDamping = 26;
+            const cheekPower = 0.14 + 0.86 * Math.pow(this.smoothDrop, 1.15);
+
+            for (let i = 0; i < this.ORB_POINTS; i++) {
+              const angle = (i / this.ORB_POINTS) * Math.PI * 2 - Math.PI / 2;
+
+              const dTop = this.#shortestAngleDiff(angle, -Math.PI / 2);
+              const topNoBumpMask = Math.pow(Math.min(1.0, dTop / 0.65), 1.65);
+
+              const dBottom = this.#shortestAngleDiff(angle, Math.PI / 2);
+              const bottomCleanMask = Math.min(1.0, dBottom / 0.80);
+              const wingMask = topNoBumpMask * bottomCleanMask;
+
+              let travelMax = 0;
+              for (let k = 0; k < vs.orbTravelers.length; k++) {
+                const ot = vs.orbTravelers[k];
+                const d = this.#shortestAngleDiff(angle, ot.angle);
+                const g = ot.amp * ot.life * Math.exp(-(d * d) / (ot.width * ot.width));
+                if (g > travelMax) travelMax = g;
+              }
+              const impactOrbBump = travelMax * (0.155 * dropBoost) * (1 - this.smoothPreDrop * 0.9) * wingMask;
+
+              const dSide = Math.min(this.#shortestAngleDiff(angle, 0), this.#shortestAngleDiff(angle, Math.PI));
+              const chargePinch = (
+                -chargeBreath * 0.018 * Math.exp(-(dSide * dSide) / 0.34) +
+                chargeBreath * 0.009 * Math.exp(-((dSide - 0.55) * (dSide - 0.55)) / 0.18)
+              ) * wingMask * this.smoothDrop;
+
+              const leadStrength = Math.max(ottLead, melodyHold * 0.88, bigHarm * 0.72);
+              const leadAngleOffset = 0.08 - vs.smoothLeadDance * 0.58;
+              const dLeadWing = Math.min(
+                this.#shortestAngleDiff(angle, leadAngleOffset),
+                this.#shortestAngleDiff(angle, Math.PI - leadAngleOffset)
+              );
+              const leadDanceBump =
+                (leadStrength * 0.145 * dropBoost) *
+                cheekPower *
+                Math.exp(-(dLeadWing * dLeadWing) / 0.21) *
+                wingMask;
+
+              const bassAngleOffset = 0.36 - vs.smoothBassDance * 0.42;
+              const dBassWing = Math.min(
+                this.#shortestAngleDiff(angle, bassAngleOffset),
+                this.#shortestAngleDiff(angle, Math.PI - bassAngleOffset)
+              );
+              const bassDanceBump =
+                (effectiveBass * 0.140 * dropBoost) *
+                cheekPower *
+                Math.exp(-(dBassWing * dBassWing) / 0.26) *
+                wingMask;
+
+              let harmonyBump = 0;
+              for (let n = 0; n < MusicTheory.HARMONY_SCALE.length; n++) {
+                const lvl = vs.harmonyScaleLevels[n];
+                if (lvl < 0.02) continue;
+                const tNote = n / (MusicTheory.HARMONY_SCALE.length - 1);
+                const offset = 0.09 + tNote * 0.82;
+                const rightBottom = Math.PI / 2 - offset;
+                const leftBottom = Math.PI / 2 + offset;
+                const dMin = Math.min(
+                  this.#shortestAngleDiff(angle, rightBottom),
+                  this.#shortestAngleDiff(angle, leftBottom)
+                );
+                const g = lvl * Math.exp(-(dMin * dMin) / 0.012);
+                if (g > harmonyBump) harmonyBump = g;
+              }
+              const harmonyDisp = harmonyBump * (0.056 - 0.010 * this.smoothDrop);
+
+              const wingBreath = (ottLead * 0.024 + effectiveBass * 0.022) * dropBoost * cheekPower * wingMask;
+              const mainMelBass = Math.max(leadDanceBump, bassDanceBump, harmonyDisp);
+              const combinedBump = Math.max(mainMelBass, impactOrbBump) + Math.min(mainMelBass, impactOrbBump) * 0.28;
+
+              const targetDisp = minDim * (combinedBump + wingBreath + chargePinch);
+
+              for (let sub = 0; sub < 2; sub++) {
+                const force = (targetDisp - this.orbDisp[i]) * wingStiffness - this.orbVel[i] * wingDamping;
+                this.orbVel[i] += force * subDt;
+                this.orbDisp[i] += this.orbVel[i] * subDt;
+              }
+
+              const r = Math.max(coreR * 1.02, auraBaseR + this.orbDisp[i]);
+              orbPts.push({
+                x: cx + Math.cos(angle) * r,
+                y: cy + Math.sin(angle) * r
+              });
+            }
+
+            const orbGrad = c2d.createLinearGradient(
+              cx, cy - auraBaseR * 1.25,
+              cx, cy + auraBaseR * 1.25
+            );
+            orbGrad.addColorStop(0, cImpact);
+            orbGrad.addColorStop(0.5, cMid);
+            orbGrad.addColorStop(1, cLead);
+
+            c2d.save();
+            c2d.save();
+            this.#traceClosedSmoothBlob(c2d, orbPts);
+            c2d.moveTo(cx + holeR, cy);
+            c2d.arc(cx, cy, holeR, 0, Math.PI * 2, true);
+            c2d.clip("evenodd");
+
+            c2d.globalAlpha = 0.78;
+            c2d.fillStyle = orbGrad;
+            c2d.fillRect(0, 0, w, h);
+
+            const orbCycle = (now % 3000) / 3000;
+            const orbBandStart = -0.35 + orbCycle * 1.70;
+            const orbSheen = c2d.createLinearGradient(
+              cx - auraBaseR * 1.3, cy - auraBaseR * 1.3,
+              cx + auraBaseR * 1.3, cy + auraBaseR * 1.3
+            );
+            const s0 = Math.max(0, Math.min(1, orbBandStart));
+            const s1 = Math.max(0, Math.min(1, orbBandStart + 0.14));
+            const s2 = Math.max(0, Math.min(1, orbBandStart + 0.28));
+            orbSheen.addColorStop(0, "rgba(255, 255, 255, 0)");
+            if (s0 > 0) orbSheen.addColorStop(s0, "rgba(255, 255, 255, 0)");
+            if (s1 > s0 && s1 < 1) orbSheen.addColorStop(s1, "rgba(255, 252, 236, 0.22)");
+            if (s2 > s1 && s2 < 1) orbSheen.addColorStop(s2, "rgba(255, 255, 255, 0)");
+            orbSheen.addColorStop(1, "rgba(255, 255, 255, 0)");
+            c2d.globalAlpha = 1.0;
+            c2d.fillStyle = orbSheen;
+            c2d.fillRect(0, 0, w, h);
+            c2d.restore();
+
+            c2d.globalAlpha = 1.0;
+            this.#traceClosedSmoothBlob(c2d, orbPts);
+            c2d.lineWidth = 1.8 * dpr;
+            c2d.strokeStyle = "rgba(246, 218, 146, 0.48)";
+            c2d.stroke();
+
+            c2d.beginPath();
+            c2d.arc(cx, cy, holeR, 0, Math.PI * 2);
+            c2d.lineWidth = 1.5 * dpr;
+            c2d.strokeStyle = "rgba(244, 243, 239, 0.36)";
+            c2d.stroke();
+            c2d.restore();
+
+            // 3. VAGUE HARMONIQUE BASSE (STYLE OR CHAMPAGNE & OBSIDIENNE)
+            const calmBaseH = h * (0.025 + (melodyHold * 0.015 + ottLead * 0.014 + effectiveBass * 0.016) * sectionPower);
+            const wavePts = [];
+            const waveStiffness = 540;
+            const waveDamping = 24;
+
+            for (let i = 0; i < this.WAVE_POINTS; i++) {
+              const u = i / (this.WAVE_POINTS - 1);
+              const x = u * w;
+              const distFromCenter = Math.abs(u - 0.5);
+
+              const chargeCoilWave =
+                -chargeBreath * 0.010 * Math.exp(-(distFromCenter * distFromCenter) / 0.016) +
+                chargeBreath * 0.008 * Math.exp(-(distFromCenter * distFromCenter) / 0.0014);
+
+              let travelMax = 0;
+              for (let k = 0; k < vs.waveTravelers.length; k++) {
+                const wt = vs.waveTravelers[k];
+                const dx = u - wt.pos;
+                const g = wt.amp * wt.life * Math.exp(-(dx * dx) / (wt.width * wt.width));
+                if (g > travelMax) travelMax = g;
+              }
+              const impactWaveH = travelMax * (0.095 * dropBoost);
+
+              const centerImpact =
+                (impact * 0.088 * sectionPower + clack * 0.058 * this.smoothDrop) *
+                dropBoost *
+                Math.exp(-(distFromCenter * distFromCenter) / 0.008);
+
+              const melBassWaveBump =
+                (melodyHold * 0.056 * (0.85 + 0.15 * this.smoothDrop) + effectiveBass * 0.052 * sectionPower) *
+                dropBoost *
+                Math.exp(-(distFromCenter * distFromCenter) / 0.014);
+
+              const bounceGroove =
+                ((melodyHold * 0.036 + ottLead * 0.026) * (0.85 + 0.15 * this.smoothDrop) + effectiveBass * 0.028 * sectionPower) *
+                dropBoost *
+                (0.55 + 0.45 * Math.cos(distFromCenter * Math.PI * 4.5 - (vs.smoothLeadDance * 3.2 + vs.smoothBassDance * 2.0)));
+
+              let harmonyWaveMax = 0;
+              for (let n = 0; n < MusicTheory.HARMONY_SCALE.length; n++) {
+                const lvl = vs.harmonyScaleLevels[n];
+                if (lvl < 0.015) continue;
+                const tNote = n / (MusicTheory.HARMONY_SCALE.length - 1);
+                const noteOffset = 0.11 + tNote * 0.34;
+                const dxSym = distFromCenter - noteOffset;
+                const g = lvl * Math.exp(-(dxSym * dxSym) / 0.00055);
+                if (g > harmonyWaveMax) harmonyWaveMax = g;
+              }
+              const harmonyScaleH = harmonyWaveMax * 0.080;
+
+              const targetH = Math.max(
+                h * 0.014,
+                calmBaseH + h * (Math.max(impactWaveH, centerImpact, melBassWaveBump, harmonyScaleH) + bounceGroove + chargeCoilWave)
+              );
+
+              for (let sub = 0; sub < 2; sub++) {
+                const force = (targetH - this.waveDisp[i]) * waveStiffness - this.waveVel[i] * waveDamping;
+                this.waveVel[i] += force * subDt;
+                this.waveDisp[i] += this.waveVel[i] * subDt;
+              }
+
+              wavePts.push({
+                x,
+                y: h - Math.max(h * 0.010, this.waveDisp[i])
+              });
+            }
+
+            c2d.save();
+            c2d.save();
+            c2d.beginPath();
+            c2d.moveTo(0, h);
+            c2d.lineTo(wavePts[0].x, wavePts[0].y);
+            for (let i = 0; i < wavePts.length - 1; i++) {
+              const curr = wavePts[i];
+              const next = wavePts[i + 1];
+              const mx = (curr.x + next.x) * 0.5;
+              const my = (curr.y + next.y) * 0.5;
+              c2d.quadraticCurveTo(curr.x, curr.y, mx, my);
+            }
+            const lastP = wavePts[wavePts.length - 1];
+            c2d.lineTo(lastP.x, lastP.y);
+            c2d.lineTo(w, h);
+            c2d.closePath();
+            c2d.clip();
+
+            const waveGrad = c2d.createLinearGradient(0, h, w, h);
+            waveGrad.addColorStop(0, cLead);
+            waveGrad.addColorStop(0.28, cMid);
+            waveGrad.addColorStop(0.5, cImpact);
+            waveGrad.addColorStop(0.72, cMid);
+            waveGrad.addColorStop(1, cLead);
+
+            c2d.globalAlpha = 0.72;
+            c2d.fillStyle = waveGrad;
+            c2d.fillRect(0, 0, w, h);
+
+            c2d.globalAlpha = 1.0;
+            const sheenGrad = c2d.createLinearGradient(0, h * 0.78, 0, h);
+            sheenGrad.addColorStop(0, "rgba(255, 252, 236, 0.20)");
+            sheenGrad.addColorStop(0.45, "rgba(229, 169, 60, 0.06)");
+            sheenGrad.addColorStop(1, "rgba(5, 5, 6, 0.62)");
+            c2d.fillStyle = sheenGrad;
+            c2d.fillRect(0, 0, w, h);
+
+            const waveCycle = (now % 3000) / 3000;
+            const waveBandStart = -0.25 + waveCycle * 1.50;
+            const waveSweep = c2d.createLinearGradient(0, h * 0.75, w, h);
+            const ws0 = Math.max(0, Math.min(1, waveBandStart));
+            const ws1 = Math.max(0, Math.min(1, waveBandStart + 0.10));
+            const ws2 = Math.max(0, Math.min(1, waveBandStart + 0.20));
+            waveSweep.addColorStop(0, "rgba(255, 255, 255, 0)");
+            if (ws0 > 0) waveSweep.addColorStop(ws0, "rgba(255, 255, 255, 0)");
+            if (ws1 > ws0 && ws1 < 1) waveSweep.addColorStop(ws1, "rgba(255, 252, 236, 0.18)");
+            if (ws2 > ws1 && ws2 < 1) waveSweep.addColorStop(ws2, "rgba(255, 255, 255, 0)");
+            waveSweep.addColorStop(1, "rgba(255, 255, 255, 0)");
+            c2d.globalAlpha = 1.0;
+            c2d.fillStyle = waveSweep;
+            c2d.fillRect(0, 0, w, h);
+            c2d.restore();
+
+            c2d.beginPath();
+            c2d.moveTo(wavePts[0].x, wavePts[0].y);
+            for (let i = 0; i < wavePts.length - 1; i++) {
+              const curr = wavePts[i];
+              const next = wavePts[i + 1];
+              const mx = (curr.x + next.x) * 0.5;
+              const my = (curr.y + next.y) * 0.5;
+              c2d.quadraticCurveTo(curr.x, curr.y, mx, my);
+            }
+            c2d.lineTo(lastP.x, lastP.y);
+            c2d.lineWidth = 1.9 * dpr;
+            c2d.strokeStyle = "rgba(246, 218, 146, 0.56)";
+            c2d.stroke();
+            c2d.restore();
+
+            c2d.restore();
+          } catch {}
         };
-        render();
+        requestAnimationFrame(render);
       }
     }
 
@@ -5183,7 +6433,7 @@
         this.engine = new AudioEngine();
         this.palette = new SoundPalette(this.engine);
         this.sequencer = new EdmSequencer(this.engine, this.palette, (state) => this.#updateAudioHUD(state));
-        this.visualizer = new AudioVisualizer(document.getElementById("viz"), this.engine);
+        this.visualizer = new AudioVisualizer(document.getElementById("viz"), this.engine, this.sequencer);
         this.audioSuspendedByGame = false;
         this.cardPreviewManager = new LiveProjectCardManager({
           engine: this.engine,
