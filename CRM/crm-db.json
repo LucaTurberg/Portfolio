@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "app": "Mon CRM Emploi",
+    "version": 1,
+    "updatedAt": "2026-03-01T10:00:00.000Z"
+  },
+  "companies": [
+    {
+      "id": "comp_1",
+      "name": "Studio Horizon Numérique",
+      "sector": "Éditeur logiciel & applications mobiles",
+      "city": "Lyon",
+      "workMode": "Hybride",
+      "website": "https://horizon-numerique.example.fr",
+      "spontaneousOpen": true,
+      "notes": "Équipe technique de 18 personnes (React, React Native, Kotlin). Ambiance produit stable.",
+      "createdAt": "2026-02-18"
+    },
+    {
+      "id": "comp_2",
+      "name": "MediConnect Santé",
+      "sector": "Santé numérique",
+      "city": "Nantes",
+      "workMode": "Télétravail",
+      "website": "https://mediconnect.example.fr",
+      "spontaneousOpen": false,
+      "notes": "Recrute régulièrement des profils Web et iOS/Android natif.",
+      "createdAt": "2026-02-21"
+    },
+    {
+      "id": "comp_3",
+      "name": "Atelier Ferroviaire Tech",
+      "sector": "Industrie & outils métiers",
+      "city": "Toulouse",
+      "workMode": "Présentiel",
+      "website": "https://atelier-ferroviaire.example.fr",
+      "spontaneousOpen": true,
+      "notes": "Candidature spontanée envoyée directement au responsable technique.",
+      "createdAt": "2026-02-26"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off_1",
+      "title": "Développeur Web & Mobile React / React Native",
+      "companyName": "Studio Horizon Numérique",
+      "companyId": "comp_1",
+      "roleCategory": "Développeur Mobile",
+      "source": "Indeed",
+      "url": "https://fr.indeed.com/viewjob?jk=exemple-mobile-lyon",
+      "location": "Lyon (Hybride 2j/sem)",
+      "workMode": "Hybride",
+      "salary": "42 - 48 k€ brut/an",
+      "stack": "TypeScript, React, React Native, REST API",
+      "status": "Postulée",
+      "notes": "CDI temps plein. Offre publiée il y a 10 jours.",
+      "createdAt": "2026-02-18"
+    },
+    {
+      "id": "off_2",
+      "title": "Développeur Android / iOS Natif (Kotlin / Swift)",
+      "companyName": "MediConnect Santé",
+      "companyId": "comp_2",
+      "roleCategory": "Développeur Android / iOS natif",
+      "source": "Welcome to the Jungle",
+      "url": "https://www.welcometothejungle.com/fr/companies/mediconnect/jobs/dev-natif",
+      "location": "Télétravail complet",
+      "workMode": "Télétravail",
+      "salary": "45 - 52 k€ brut/an",
+      "stack": "Kotlin, Jetpack Compose, SwiftUI",
+      "status": "Postulée",
+      "notes": "Application patient utilisée par 200k utilisateurs.",
+      "createdAt": "2026-02-21"
+    },
+    {
+      "id": "off_3",
+      "title": "Développeur Full-stack TypeScript / Node.js",
+      "companyName": "LogiFlux Transport",
+      "roleCategory": "Développeur Full-stack",
+      "source": "France Travail",
+      "url": "https://candidat.francetravail.fr/offres/recherche/detail/exemple",
+      "location": "Bordeaux",
+      "workMode": "Hybride",
+      "salary": "40 - 45 k€ brut/an",
+      "stack": "TypeScript, React, Node.js, PostgreSQL",
+      "status": "Intéressante",
+      "notes": "À postuler cette semaine avec le CV Full-stack.",
+      "createdAt": "2026-02-26"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_1",
+      "name": "CV Développeur Web & Mobile 2026",
+      "type": "CV",
+      "storageMode": "Dossier local (chemin)",
+      "localPath": "Documents/Recherche_Emploi/CV/CV_Dev_Web_Mobile_2026.pdf",
+      "targetRole": "Web & Mobile (React / Natif)",
+      "updatedAt": "2026-02-18",
+      "notes": "Version principale mise à jour avec mes derniers projets."
+    },
+    {
+      "id": "doc_2",
+      "name": "Lettre de motivation — Studio Horizon",
+      "type": "Lettre de motivation",
+      "storageMode": "Dossier local (chemin)",
+      "localPath": "Documents/Recherche_Emploi/Lettres/LM_Studio_Horizon.pdf",
+      "targetRole": "Développeur Mobile",
+      "updatedAt": "2026-02-18",
+      "textContent": "Madame, Monsieur,\n\nDéveloppeur Web et Mobile expérimenté, je souhaite rejoindre votre équipe salariée afin de contribuer au développement de vos applications...",
+      "notes": "Stockée dans le dossier Lettres sur mon ordinateur."
+    },
+    {
+      "id": "doc_3",
+      "name": "Lettre type — Candidature spontanée Dev Natif/Web",
+      "type": "Lettre de motivation",
+      "storageMode": "Texte intégré",
+      "localPath": "Documents/Recherche_Emploi/Lettres/LM_Spontanee_Modele.docx",
+      "targetRole": "Candidature spontanée",
+      "updatedAt": "2026-02-26",
+      "textContent": "Bonjour,\n\nDéveloppeur Web, natif et mobile à la recherche d'un poste salarié en CDI, je suis attentivement vos projets techniques...",
+      "notes": "Modèle réutilisable pour les candidatures spontanées."
+    }
+  ],
+  "contacts": [
+    {
+      "id": "cont_1",
+      "fullName": "Claire Moreau",
+      "role": "Responsable Recrutement Tech",
+      "companyName": "Studio Horizon Numérique",
+      "companyId": "comp_1",
+      "email": "claire.moreau@horizon-numerique.example.fr",
+      "phone": "04 72 00 11 22",
+      "linkedin": "https://linkedin.com/in/claire-moreau-exemple",
+      "lastContactDate": "2026-02-26",
+      "notes": "Premier échange téléphonique très positif. A transmis mon profil au CTO."
+    },
+    {
+      "id": "cont_2",
+      "fullName": "Thomas Garnier",
+      "role": "Directeur Technique (CTO)",
+      "companyName": "Atelier Ferroviaire Tech",
+      "companyId": "comp_3",
+      "email": "t.garnier@atelier-ferroviaire.example.fr",
+      "phone": "",
+      "linkedin": "",
+      "lastContactDate": "2026-02-26",
+      "notes": "Destinataire de ma candidature spontanée."
+    }
+  ],
+  "applications": [
+    {
+      "id": "app_1",
+      "companyName": "Studio Horizon Numérique",
+      "companyId": "comp_1",
+      "jobTitle": "Développeur Web & Mobile React / React Native",
+      "roleCategory": "Développeur Mobile",
+      "channel": "Offre sur site d’emploi",
+      "sourceName": "Indeed",
+      "offerUrl": "https://fr.indeed.com/viewjob?jk=exemple-mobile-lyon",
+      "offerId": "off_1",
+      "workMode": "Hybride",
+      "status": "Entretien prévu",
+      "appliedDate": "2026-02-18",
+      "followUpDate": "2026-03-05",
+      "cvDocId": "doc_1",
+      "coverLetterDocId": "doc_2",
+      "contactId": "cont_1",
+      "notes": "Entretien technique prévu en visio. Revoir le projet mobile hors-ligne.",
+      "updatedAt": "2026-02-26"
+    },
+    {
+      "id": "app_2",
+      "companyName": "MediConnect Santé",
+      "companyId": "comp_2",
+      "jobTitle": "Développeur Android / iOS Natif (Kotlin / Swift)",
+      "roleCategory": "Développeur Android / iOS natif",
+      "channel": "Offre sur site d’emploi",
+      "sourceName": "Welcome to the Jungle",
+      "offerUrl": "https://www.welcometothejungle.com/fr/companies/mediconnect/jobs/dev-natif",
+      "offerId": "off_2",
+      "workMode": "Télétravail",
+      "status": "En attente de réponse",
+      "appliedDate": "2026-02-21",
+      "followUpDate": "2026-03-01",
+      "cvDocId": "doc_1",
+      "coverLetterDocId": "doc_3",
+      "notes": "Envoyée il y a 8 jours. Prévoir une relance polie aujourd’hui.",
+      "updatedAt": "2026-02-21"
+    },
+    {
+      "id": "app_3",
+      "companyName": "Atelier Ferroviaire Tech",
+      "companyId": "comp_3",
+      "jobTitle": "Développeur Web & Logiciel (Candidature spontanée)",
+      "roleCategory": "Développeur Full-stack",
+      "channel": "Candidature spontanée",
+      "sourceName": "Site entreprise",
+      "offerUrl": "https://atelier-ferroviaire.example.fr",
+      "workMode": "Présentiel",
+      "status": "Candidature envoyée",
+      "appliedDate": "2026-02-26",
+      "followUpDate": "2026-03-05",
+      "cvDocId": "doc_1",
+      "coverLetterDocId": "doc_3",
+      "contactId": "cont_2",
+      "notes": "Email envoyé directement au CTO avec CV + lettre personnalisée.",
+      "updatedAt": "2026-02-26"
+    },
+    {
+      "id": "app_4",
+      "companyName": "LogiFlux Transport",
+      "jobTitle": "Développeur Full-stack TypeScript / Node.js",
+      "roleCategory": "Développeur Full-stack",
+      "channel": "Offre sur site d’emploi",
+      "sourceName": "France Travail",
+      "offerUrl": "https://candidat.francetravail.fr/offres/recherche/detail/exemple",
+      "offerId": "off_3",
+      "workMode": "Hybride",
+      "status": "À postuler",
+      "appliedDate": "",
+      "followUpDate": "",
+      "notes": "Adapter la lettre de motivation avant envoi.",
+      "updatedAt": "2026-02-26"
+    }
+  ],
+  "interviews": [
+    {
+      "id": "int_1",
+      "title": "Entretien technique avec le Lead Mobile",
+      "companyName": "Studio Horizon Numérique",
+      "applicationId": "app_1",
+      "contactName": "Claire Moreau & Marc (Lead Dev)",
+      "date": "2026-03-03",
+      "time": "14:30",
+      "format": "Visio",
+      "locationOrLink": "https://meet.example.fr/horizon-tech",
+      "status": "Prévu",
+      "prepNotes": "Préparer démo d’application mobile et questions sur l’architecture et les tests."
+    }
+  ],
+  "reminders": [
+    {
+      "id": "rem_1",
+      "title": "Relancer MediConnect Santé (J+8 sans réponse)",
+      "companyName": "MediConnect Santé",
+      "applicationId": "app_2",
+      "dueDate": "2026-03-01",
+      "done": false,
+      "notes": "Envoyer un court message cordial pour confirmer mon intérêt pour le poste natif."
+    },
+    {
+      "id": "rem_2",
+      "title": "Envoyer la candidature LogiFlux Transport",
+      "companyName": "LogiFlux Transport",
+      "applicationId": "app_4",
+      "dueDate": "2026-03-03",
+      "done": false,
+      "notes": "Finaliser la lettre de motivation dans le dossier Lettres."
+    }
+  ]
+}

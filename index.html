@@ -616,7 +616,8 @@
       max-width: 1320px;
       margin: 0 auto;
       padding: clamp(12px, 1.8vw, 22px) clamp(12px, 2.5vw, 28px);
-      display: block;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
       overflow-y: hidden;
       scrollbar-width: none;
@@ -624,24 +625,52 @@
 
     main#tabViews::-webkit-scrollbar { display: none; }
 
-    main#tabViews.has-views-orbital-scroll {
-      padding-bottom: 84px;
+    @media (max-width: 1500px) {
+      main#tabViews.has-views-orbital-scroll {
+        padding-right: 98px;
+      }
     }
+
+    .scroll-page-hidden { display: none !important; }
 
     .tab-page {
       display: none;
       width: 100%;
       max-width: 100%;
       min-width: 0;
-      min-height: 100%;
+      flex: 0 0 auto;
+      height: fit-content;
+      min-height: 0;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 14px;
     }
 
-    .tab-page[data-tab="projets"],
-    .tab-page[data-tab="cv"] {
+    .tab-page[data-tab="accueil"] {
+      flex: 1 0 auto;
+      height: auto;
+      min-height: 100%;
+      justify-content: space-between;
+    }
+
+    .tab-page[data-tab="competences"],
+    .tab-page[data-tab="coordonnees"] {
+      flex: 1 0 auto;
+      height: auto;
+      min-height: 100%;
+      justify-content: flex-start;
+    }
+
+    .tab-page[data-tab="projets"] {
+      flex: 1 1 100%;
       height: 100%;
+      min-height: 0;
+      justify-content: flex-start;
+    }
+
+    .tab-page[data-tab="cv"] {
+      flex: 0 0 auto;
+      height: fit-content;
       min-height: 0;
       justify-content: flex-start;
     }
@@ -651,14 +680,37 @@
     @media (max-width: 920px), (max-height: 670px) {
       main#tabViews { overflow-x: hidden; overflow-y: hidden; }
       .tab-page {
+        flex: 0 0 auto;
+        height: fit-content;
+        min-height: 0;
+        justify-content: flex-start;
+        padding-bottom: 0;
+      }
+      .tab-page[data-tab="accueil"] {
+        flex: 1 0 auto;
         height: auto;
         min-height: 100%;
         justify-content: flex-start;
         padding-bottom: 12px;
       }
-      .tab-page[data-tab="projets"],
-      .tab-page[data-tab="cv"] {
+      .tab-page[data-tab="competences"],
+      .tab-page[data-tab="coordonnees"] {
+        flex: 1 0 auto;
+        height: auto;
+        min-height: 100%;
+        justify-content: flex-start;
+        padding-bottom: 0;
+      }
+      .tab-page[data-tab="projets"] {
+        flex: 1 1 100%;
         height: 100%;
+        min-height: 0;
+        justify-content: flex-start;
+        padding-bottom: 0;
+      }
+      .tab-page[data-tab="cv"] {
+        flex: 0 0 auto;
+        height: fit-content;
         min-height: 0;
         justify-content: flex-start;
         padding-bottom: 0;
@@ -667,9 +719,9 @@
 
     @media (max-width: 640px), (max-height: 540px) {
       .tab-page[data-tab="cv"] {
-        height: auto;
-        min-height: 100%;
-        padding-bottom: 12px;
+        height: fit-content;
+        min-height: 0;
+        padding-bottom: 0;
       }
     }
 
@@ -988,13 +1040,14 @@
 
     /* ================= ONGLET 2 : VISION & MARCHÉ ================= */
     .manifesto-box {
-      flex: 1 0 auto;
+      flex: 0 0 auto;
+      height: fit-content;
       min-width: 0;
       max-width: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      justify-content: flex-start;
+      gap: 12px;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: clamp(16px, 2.2vw, 24px);
@@ -1009,6 +1062,7 @@
     }
 
     .market-callout {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: 14px 18px;
@@ -1042,13 +1096,16 @@
     .manifesto-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
+      align-items: start;
+      height: fit-content;
       min-width: 0;
     }
 
     @media (max-width: 860px) { .manifesto-grid { grid-template-columns: 1fr; } }
 
     .manifesto-card {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: 14px 16px;
@@ -1080,6 +1137,7 @@
     .manifesto-card p { color: var(--text-soft); font-size: 0.86rem; line-height: 1.5; overflow-wrap: break-word; }
 
     .quote-spotlight {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: 14px 18px;
@@ -1114,12 +1172,15 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
+      align-items: start;
+      height: fit-content;
       min-width: 0;
     }
 
     @media (max-width: 860px) { .quotes-wall { grid-template-columns: 1fr; } }
 
     .quote-mini {
+      height: fit-content;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--border);
       border-radius: 2px;
@@ -1133,6 +1194,7 @@
 
     /* ================= ONGLET 3 : STACK, RESPONSIVITÉ & SAVOIR-FAIRE ================= */
     .responsive-live-banner {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: 8px 14px;
@@ -1173,19 +1235,26 @@
       color: var(--gold-bright);
     }
 
+    .tab-page[data-tab="competences"] {
+      gap: 12px;
+    }
+
     .evolution-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
+      align-items: start;
+      height: fit-content;
       min-width: 0;
     }
 
     @media (max-width: 860px) { .evolution-grid { grid-template-columns: 1fr; } }
 
     .evo-card {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
-      padding: 14px 16px;
+      padding: 11px 14px;
       min-width: 0;
       max-width: 100%;
       background-image:
@@ -1214,14 +1283,16 @@
       -webkit-text-fill-color: transparent;
       animation: aaaTextShineShort 3.0s linear infinite;
     }
-    .evo-card h3 { font-family: var(--font-display); font-size: 0.96rem; margin-bottom: 6px; color: var(--ivory); overflow-wrap: break-word; }
-    .evo-card p { color: var(--muted); font-size: 0.83rem; line-height: 1.45; overflow-wrap: break-word; }
+    .evo-card h3 { font-family: var(--font-display); font-size: 0.94rem; margin-bottom: 4px; color: var(--ivory); overflow-wrap: break-word; }
+    .evo-card p { color: var(--muted); font-size: 0.81rem; line-height: 1.4; overflow-wrap: break-word; }
 
     .domains-grid {
-      flex: 1 0 auto;
+      flex: 0 0 auto;
+      height: fit-content;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
+      align-items: start;
       align-content: start;
       min-width: 0;
     }
@@ -1229,13 +1300,23 @@
     @media (max-width: 1080px) { .domains-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) { .domains-grid { grid-template-columns: 1fr; } }
 
-    .skill-card {
-      border: 1px solid transparent;
-      border-radius: 2px;
-      padding: 14px;
+    .skill-col {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 12px;
+      height: fit-content;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .skill-card {
+      height: fit-content;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
       min-width: 0;
       max-width: 100%;
       background-image:
@@ -1250,8 +1331,8 @@
 
     .skill-card h3 {
       font-family: var(--font-display);
-      font-size: 0.95rem;
-      margin-bottom: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
       overflow-wrap: break-word;
       background-image: var(--metal-grain), var(--gradient);
       background-size: 100% 100%, 260% 100%;
@@ -1261,32 +1342,36 @@
       -webkit-text-fill-color: transparent;
       animation: aaaTextShineMed 3.0s linear infinite;
     }
-    .skill-list { display: grid; gap: 6px; min-width: 0; }
+    .skill-list { display: grid; gap: 5px; min-width: 0; }
 
     .skill-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 6px 9px;
+      gap: 10px;
+      flex-wrap: nowrap;
+      padding: 5px 8px;
       border-radius: 2px;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       min-width: 0;
     }
 
     .skill-row > span:first-child {
+      flex: 1 1 auto;
       min-width: 0;
       overflow-wrap: break-word;
+      line-height: 1.3;
     }
 
     .skill-level {
+      flex: 0 0 auto;
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       white-space: nowrap;
+      text-align: right;
       background-image: var(--metal-grain), var(--gradient);
       background-size: 100% 100%, 260% 100%;
       background-repeat: no-repeat, no-repeat;
@@ -1296,15 +1381,17 @@
       animation: aaaTextShineShort 3.0s linear infinite;
     }
 
-    @media (max-width: 380px) {
-      .skill-row { align-items: flex-start; }
-      .skill-level { white-space: normal; text-align: left; }
+    .skill-level:empty {
+      display: none;
     }
 
     .more-banner {
+      margin-top: auto;
+      width: 100%;
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
-      padding: 12px 18px;
+      padding: 11px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1782,8 +1869,10 @@
         right: 12px;
         bottom: 46px;
       }
-      main#tabViews.has-orbital-scroll {
-        padding-bottom: 76px;
+      main#tabViews.has-orbital-scroll,
+      main#tabViews.has-views-orbital-scroll {
+        padding-right: 84px;
+        padding-bottom: 14px;
       }
     }
 
@@ -2014,11 +2103,12 @@
     }
 
     .project-large-card {
-      flex: 1;
+      flex: 0 0 auto;
+      height: fit-content;
       min-height: 0;
       min-width: 0;
       width: 100%;
-      overflow: hidden;
+      overflow: visible;
       scrollbar-width: none;
       border: 1px solid transparent;
       border-radius: 2px;
@@ -2087,12 +2177,13 @@
 
     /* Mode Détails : Format Grand Uniquement Texte */
     .project-text-details-card {
-      flex: 1;
+      flex: 0 0 auto;
+      height: fit-content;
       min-height: 0;
       min-width: 0;
       width: 100%;
       max-width: 100%;
-      overflow: hidden;
+      overflow: visible;
       scrollbar-width: none;
       border: 1px solid transparent;
       border-radius: 2px;
@@ -2407,11 +2498,12 @@
 
     /* ================= ONGLET 5 : MON CV ================= */
     .cv-container {
-      flex: 1;
+      flex: 0 0 auto;
+      height: fit-content;
       min-height: 0;
       min-width: 0;
       width: 100%;
-      overflow: hidden;
+      overflow: visible;
       scrollbar-width: none;
       display: flex;
       flex-direction: column;
@@ -2456,18 +2548,21 @@
     }
 
     .cv-grid {
-      flex: 1 0 auto;
+      flex: 0 0 auto;
+      height: fit-content;
       display: grid;
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 20px;
+      gap: 18px;
+      align-items: start;
       align-content: start;
-      padding-bottom: 8px;
+      padding-bottom: 0;
       min-width: 0;
     }
 
     .cv-grid > div {
       min-width: 0;
       max-width: 100%;
+      height: fit-content;
     }
 
     @media (max-width: 860px) { .cv-grid { grid-template-columns: 1fr; } }
@@ -2490,6 +2585,7 @@
     }
 
     .cv-entry {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: 12px 15px;
@@ -2579,20 +2675,22 @@
 
     /* ================= ONGLET 6 : COORDONNÉES ================= */
     .coords-layout {
-      flex: 0 0 auto;
-      margin: auto 0;
+      flex: 1 0 auto;
+      margin: 0;
       width: 100%;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 20px;
+      justify-content: flex-start;
+      gap: 14px;
     }
 
     .coords-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
+      align-items: start;
+      height: fit-content;
       min-width: 0;
     }
 
@@ -2604,6 +2702,7 @@
     }
 
     .coord-card {
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: 20px;
@@ -2639,6 +2738,8 @@
     .coord-sub { margin-top: 6px; font-size: 0.82rem; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
 
     .email-cta-box {
+      margin-top: auto;
+      height: fit-content;
       border: 1px solid transparent;
       border-radius: 2px;
       padding: clamp(20px, 3vw, 30px);
@@ -2659,15 +2760,23 @@
       animation: aaaCardBorderSweepWide 3.0s linear infinite;
     }
 
-    .email-cta-box > div {
+    .email-cta-box > div:first-child {
       min-width: 0;
-      flex: 1 1 280px;
+      flex: 1 1 360px;
       max-width: 100%;
+    }
+
+    .email-cta-box > div:last-child {
+      min-width: 0;
+      flex: 0 0 auto;
+      max-width: 100%;
+      align-items: center;
     }
 
     .email-cta-box h3,
     .email-cta-box p {
       overflow-wrap: break-word;
+      line-height: 1.5;
     }
 
     footer {
@@ -2875,96 +2984,102 @@
         </div>
 
         <div class="domains-grid">
-          <div class="skill-card">
-            <h3>Gestion de Projets & Coordination</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Planification &amp; strucutration de projets</span><span class="skill-level">Maitrisé</span></div>
-              <div class="skill-row"><span>Gestion des tâches, priorités &amp; échéances</span><span class="skill-level">Appréhendé</span></div>
-              <div class="skill-row"><span>Suivi d'avancement &amp; coordination des intervenats</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Methodologies Agile &amp; Scrum</span><span class="skill-level">Maitrisé</span></div>
-              <div class="skill-row"><span>Gestion des risques &amp; résolution de problèmes</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Rédaction de cahier des charges</span><span class="skill-level">Appréhendé</span></div>
+          <div class="skill-col">
+            <div class="skill-card">
+              <h3>Gestion de Projets &amp; Coordination</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Planification &amp; structuration de projets</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Gestion des tâches, priorités &amp; échéances</span><span class="skill-level">Appréhendé</span></div>
+                <div class="skill-row"><span>Suivi d'avancement &amp; coordination des intervenants</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Méthodologies Agile &amp; Scrum</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Gestion des risques &amp; résolution de problèmes</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Rédaction de cahier des charges</span><span class="skill-level">Appréhendé</span></div>
+              </div>
+            </div>
+
+            <div class="skill-card">
+              <h3>Responsivité Multi-Écrans</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Mobile-First &amp; Breakpoints</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>CSS Grid, Flexbox &amp; 0 débordement</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Typographie fluide (clamp)</span><span class="skill-level">Maîtrisé</span></div>
+              </div>
             </div>
           </div>
 
-          <div class="skill-card">
-            <h3>Architecture &amp; Développement Web</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>MVC + Routeur</span><span class="skill-level">Maitrisé</span></div>
-              <div class="skill-row"><span>Programmation orientée objet (POO)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>API REST</span><span class="skill-level">Maitrisé</span></div>
-              <div class="skill-row"><span>Programmation Asynchrone</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>SVG vectoriel &amp; Canvas HiDPI</span><span class="skill-level">Maitrisé</span></div>
-              <div class="skill-row"><span>Disign system &amp; composants réutilisables</span><span class="skill-level">Maitrisé</span></div>
+          <div class="skill-col">
+            <div class="skill-card">
+              <h3>Architecture &amp; Développement Web</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>MVC + Routeur</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Programmation orientée objet (POO)</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>API REST</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Programmation Asynchrone</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>SVG vectoriel &amp; Canvas HiDPI</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Design system &amp; composants réutilisables</span><span class="skill-level">Maîtrisé</span></div>
+              </div>
+            </div>
+
+            <div class="skill-card">
+              <h3>Innovation &amp; Amélioration Continue</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Refactoring &amp; Clean Code</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>JS/TS, React, Node, Python</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Tests, Git &amp; Documentation</span><span class="skill-level">Appréhendé</span></div>
+              </div>
             </div>
           </div>
 
-          <div class="skill-card">
-            <h3>Responsivité Multi-Écrans</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Mobile-First &amp; Breakpoints</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>CSS Grid, Flexbox &amp; 0 débordement</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Typographie fluide (clamp)</span><span class="skill-level">Maîtrisé</span></div>
+          <div class="skill-col">
+            <div class="skill-card">
+              <h3>Sécurité &amp; Fiabilité</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Validation stricte des entrées</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Anti-XSS, SQLi &amp; CSRF</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Hachage + salage, tokens &amp; gestion des rôles</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Tests unitaires &amp; assurance qualité</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Journalisation, audit logs &amp; monitoring</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Gestion sécurisée de la confidentialité, intégrité, disponibilité &amp; traçabilité</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Sauvegardes et restauration en cas d'incident</span><span class="skill-level">Maîtrisé</span></div>
+              </div>
+            </div>
+
+            <div class="skill-card">
+              <h3>Intelligence artificielle</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Génération d'images, d'audio, vidéo &amp; d'objets 3D</span><span class="skill-level">Précise</span></div>
+                <div class="skill-row"><span>Orchestration Multi-IA</span><span class="skill-level">Appréhendé</span></div>
+              </div>
             </div>
           </div>
 
-
-          <div class="skill-card">
-            <h3>Bases de Données</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Modélisation &amp; Clés relationnelles</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>SQL (CRUD, Jointures)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>SQL / MySQL / NOSQL / SQL Server</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Intégrité &amp; requêtes optimisées</span><span class="skill-level">Maîtrisé</span></div>
+          <div class="skill-col">
+            <div class="skill-card">
+              <h3>Bases de Données</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Modélisation &amp; Clés relationnelles</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>SQL (CRUD, Jointures)</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>SQL / MySQL / NoSQL / SQL Server</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Intégrité &amp; requêtes optimisées</span><span class="skill-level">Maîtrisé</span></div>
+              </div>
             </div>
-          </div>
 
-          <div class="skill-card">
-            <h3>Sécurité &amp; Fiabilité</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Validation stricte des entrées</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Anti-XSS, SQLi &amp; CSRF</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Hashage + salage, tokens &amp; gestion des rôles</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Tests unitaires &amp; assurance qualité</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Journalisation, audi logs &amp monitoring</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Gestion sécurisé de la Confidentialité, intégrité, disponnibilité &amp traçabilité</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Sauvegardes et restauration en cas d'incident</span><span class="skill-level">Maîtrisé</span></div>
+            <div class="skill-card">
+              <h3>Qualités professionnelles et relationnelles</h3>
+              <div class="skill-list">
+                <div class="skill-row"><span>Sens du relationnel &amp; écoute active</span><span class="skill-level"></span></div>
+                <div class="skill-row"><span>Autonomie</span><span class="skill-level"></span></div>
+                <div class="skill-row"><span>Curiosité</span><span class="skill-level"></span></div>
+                <div class="skill-row"><span>Esprit critique &amp; analytique</span><span class="skill-level"></span></div>
+              </div>
             </div>
-          </div>
-
-
-          <div class="skill-card">
-            <h3>Innovation &amp; Amélioration Continue</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Refactoring &amp; Clean Code</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>JS/TS, React, Node, Python</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Tests, Git &amp; Documentation</span><span class="skill-level">Appréhendé</span></div>
-            </div>
-          </div>
-
-          <div class="skill-card">
-            <h3>Intélligence artificielle</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Génération d'image, d'audio, video &amp; d'objets 3D</span><span class="skill-level">Précise</span></div>
-              <div class="skill-row"><span>Orchestration Multi-IA</span><span class="skill-level">Appréhendé</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <h3>Qualités professionelles et relationnelles</h3>
-          <div class="skill-list">
-            <div class="skill-row"><span>Sens du relationnel &amp; écoute active</span><span class="skill-level"></span></div>
-            <div class="skill-row"><span>Autonomie</span><span class="skill-level"></span></div>
-            <div class="skill-row"><span>Curiosité</span><span class="skill-level"></span></div>
-            <div class="skill-row"><span>Esprit critique &amp; analytique</span><span class="skill-level"></span></div>
           </div>
         </div>
 
         <div class="more-banner">
           <h3 class="gradient-text">…et bien plus encore !</h3>
           <p>
-            Veille technologique, automatisation, monatge photo/video/audio et apprentissage rapide de toute nouvelle technologie utile à votre société.
+            Veille technologique, automatisation, montage photo/vidéo/audio et apprentissage rapide de toute nouvelle technologie utile à votre société.
           </p>
         </div>
       </section>
@@ -3033,7 +3148,7 @@
               <button type="button" class="proj-step-btn" id="largeNextBtn">Suivant →</button>
             </div>
           </div>
-          <div id="largeProjectContainer" style="flex:1; min-height:0; display:flex;"></div>
+          <div id="largeProjectContainer" style="flex:0 0 auto; height:fit-content; min-height:0; display:flex;"></div>
         </div>
       </section>
 
@@ -3162,7 +3277,7 @@
     <aside class="projects-orbital-dock global-orbital-scroll" id="globalOrbitalScroll" aria-label="Indicateur orbital de défilement"></aside>
 
     <footer id="portfolioFooter">
-      identite.nom identite.prenom • Tout droit réservé
+      identite.nom identite.prenom • Tous droits réservés
     </footer>
   </div>
 
@@ -3623,12 +3738,13 @@
         if (!this.tabs.has(id)) return;
         this.activeId = id;
 
+        this.viewsEl.querySelectorAll(".scroll-page-hidden").forEach((el) => {
+          el.classList.remove("scroll-page-hidden");
+        });
+
         this.tabs.forEach((tab, key) => {
           const isActive = key === id;
           tab.section.classList.toggle("active", isActive);
-          if (isActive && typeof tab.onEnter === "function") {
-            tab.onEnter(tab);
-          }
         });
 
         this.#syncActiveClasses();
@@ -3637,6 +3753,11 @@
         this.viewsEl.querySelectorAll(".cv-container, .project-large-card, .project-text-details-card").forEach((el) => {
           el.scrollTop = 0;
         });
+
+        const activeTab = this.tabs.get(id);
+        if (activeTab && typeof activeTab.onEnter === "function") {
+          activeTab.onEnter(activeTab);
+        }
       }
 
       #syncActiveClasses() {
@@ -3749,11 +3870,13 @@
     }
 
     class GlobalOrbitalScrollManager {
-      constructor({ dockEl, viewsEl, isCompactProjectsActive }) {
+      constructor({ dockEl, viewsEl, isCompactProjectsActive, onStep = null }) {
         this.dockEl = dockEl;
         this.viewsEl = viewsEl;
         this.isCompactProjectsActive = isCompactProjectsActive;
-        this.targetEl = null;
+        this.onStep = onStep;
+        this.activeSection = null;
+        this.pages = [];
         this.totalSteps = 0;
         this.activeStep = 0;
         this.rafPending = false;
@@ -3766,10 +3889,10 @@
       #bindEvents() {
         if (!this.dockEl || !this.viewsEl) return;
 
-        // Aucun défilement continu : molette, tactile et clavier basculent instantanément par blocs
+        // Défilement instantané par blocs complets (jamais de moitié de conteneur coupée)
         this.viewsEl.addEventListener("wheel", (e) => {
           if (this.isCompactProjectsActive && this.isCompactProjectsActive()) return;
-          if (!this.targetEl || this.totalSteps <= 1) return;
+          if (!this.activeSection || this.totalSteps <= 1) return;
           const absY = Math.abs(e.deltaY);
           if (absY < 6) return;
 
@@ -3777,7 +3900,7 @@
           const now = Date.now();
           if (now - this.lastStepAt < 220) return;
           this.lastStepAt = now;
-          this.scrollToStep(this.activeStep + (e.deltaY > 0 ? 1 : -1));
+          this.scrollToStep(this.activeStep + (e.deltaY > 0 ? 1 : -1), true);
         }, { passive: false, capture: true });
 
         this.viewsEl.addEventListener("touchstart", (e) => {
@@ -3788,37 +3911,37 @@
 
         this.viewsEl.addEventListener("touchend", (e) => {
           if (this.isCompactProjectsActive && this.isCompactProjectsActive()) return;
-          if (!this.targetEl || this.totalSteps <= 1 || this.touchStartY === null || !e.changedTouches || e.changedTouches.length === 0) return;
+          if (!this.activeSection || this.totalSteps <= 1 || this.touchStartY === null || !e.changedTouches || e.changedTouches.length === 0) return;
           const dy = e.changedTouches[0].clientY - this.touchStartY;
           this.touchStartY = null;
           if (Math.abs(dy) < 36) return;
-          this.scrollToStep(this.activeStep + (dy < 0 ? 1 : -1));
+          this.scrollToStep(this.activeStep + (dy < 0 ? 1 : -1), true);
         }, { passive: true });
 
         window.addEventListener("keydown", (e) => {
           if (this.isCompactProjectsActive && this.isCompactProjectsActive()) return;
-          if (!this.targetEl || this.totalSteps <= 1) return;
+          if (!this.activeSection || this.totalSteps <= 1) return;
           const tag = document.activeElement ? document.activeElement.tagName : "";
           if (tag === "INPUT" || tag === "TEXTAREA") return;
 
           if (e.key === "ArrowDown" || e.key === "PageDown") {
             e.preventDefault();
-            this.scrollToStep(this.activeStep + 1);
+            this.scrollToStep(this.activeStep + 1, true);
           } else if (e.key === "ArrowUp" || e.key === "PageUp") {
             e.preventDefault();
-            this.scrollToStep(this.activeStep - 1);
+            this.scrollToStep(this.activeStep - 1, true);
           }
         });
 
         this.dockEl.addEventListener("click", (e) => {
           const sector = e.target.closest("[data-step-page]");
           if (sector) {
-            this.scrollToStep(Number(sector.getAttribute("data-step-page")));
+            this.scrollToStep(Number(sector.getAttribute("data-step-page")), false);
             return;
           }
           const cycleBtn = e.target.closest("[data-orbital-cycle]");
           if (cycleBtn) {
-            this.scrollToStep((this.activeStep + 1) % Math.max(1, this.totalSteps));
+            this.scrollToStep((this.activeStep + 1) % Math.max(1, this.totalSteps), false);
           }
         });
 
@@ -3827,23 +3950,23 @@
           const sector = e.target.closest("[data-step-page]");
           if (sector) {
             e.preventDefault();
-            this.scrollToStep(Number(sector.getAttribute("data-step-page")));
+            this.scrollToStep(Number(sector.getAttribute("data-step-page")), true);
             return;
           }
           const cycleBtn = e.target.closest("[data-orbital-cycle]");
           if (cycleBtn) {
             e.preventDefault();
-            this.scrollToStep((this.activeStep + 1) % Math.max(1, this.totalSteps));
+            this.scrollToStep((this.activeStep + 1) % Math.max(1, this.totalSteps), true);
           }
         });
 
         this.dockEl.addEventListener("wheel", (e) => {
-          if (!this.targetEl || this.totalSteps <= 1) return;
+          if (!this.activeSection || this.totalSteps <= 1) return;
           e.preventDefault();
           const now = Date.now();
           if (now - this.lastStepAt < 220) return;
           this.lastStepAt = now;
-          this.scrollToStep(this.activeStep + (e.deltaY > 0 ? 1 : -1));
+          this.scrollToStep(this.activeStep + (e.deltaY > 0 ? 1 : -1), true);
         }, { passive: false });
 
         window.addEventListener("resize", () => this.scheduleRefresh());
@@ -3851,47 +3974,267 @@
           const ro = new ResizeObserver(() => this.scheduleRefresh());
           ro.observe(this.viewsEl);
         }
-        if (typeof MutationObserver === "function") {
-          const mo = new MutationObserver(() => this.scheduleRefresh());
-          mo.observe(this.viewsEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-        }
       }
 
-      #resolveTarget() {
-        if (this.isCompactProjectsActive && this.isCompactProjectsActive()) {
-          return null;
-        }
-        const activeSection = this.viewsEl.querySelector(".tab-page.active");
-        if (!activeSection) return null;
+      resetStep() {
+        this.activeStep = 0;
+      }
 
-        const innerCandidates = activeSection.querySelectorAll(
-          ".cv-container, .project-large-card, .project-text-details-card"
-        );
-        for (const el of innerCandidates) {
-          if (el.offsetParent !== null && el.scrollHeight - el.clientHeight > 8) {
-            return el;
+      #clearHidden(section) {
+        if (!section) return;
+        section.querySelectorAll(".scroll-page-hidden").forEach((el) => {
+          el.classList.remove("scroll-page-hidden");
+        });
+      }
+
+      #getGridColCount(gridEl) {
+        if (!gridEl) return 1;
+        const tpl = window.getComputedStyle(gridEl).gridTemplateColumns || "";
+        const cols = tpl.trim().split(/\s+/).filter((v) => v && v !== "none").length;
+        return Math.max(1, cols);
+      }
+
+      #chunkByRow(elements, cols) {
+        const units = [];
+        const step = Math.max(1, cols);
+        for (let i = 0; i < elements.length; i += step) {
+          const slice = elements.slice(i, i + step).filter(Boolean);
+          if (slice.length > 0) units.push(slice);
+        }
+        return units;
+      }
+
+      #getPageUnits(section) {
+        if (!section) return [];
+        const tabId = section.dataset.tab;
+        const units = [];
+        const seen = new Set();
+        const addUnit = (items) => {
+          const filtered = items.filter((el) => el && !seen.has(el));
+          if (filtered.length > 0) {
+            filtered.forEach((el) => seen.add(el));
+            units.push(filtered);
+          }
+        };
+
+        if (tabId === "accueil") {
+          addUnit([section.querySelector(".hero")]);
+          const statsGrid = section.querySelector(".stats-row");
+          if (statsGrid) {
+            this.#chunkByRow(
+              Array.from(statsGrid.querySelectorAll(".stat-box")),
+              this.#getGridColCount(statsGrid)
+            ).forEach(addUnit);
+          }
+          return units;
+        }
+
+        if (tabId === "philosophie") {
+          addUnit([section.querySelector(".tab-header-row")]);
+          addUnit([section.querySelector(".market-callout")]);
+          const manifestoGrid = section.querySelector(".manifesto-grid");
+          if (manifestoGrid) {
+            this.#chunkByRow(
+              Array.from(manifestoGrid.querySelectorAll(".manifesto-card")),
+              this.#getGridColCount(manifestoGrid)
+            ).forEach(addUnit);
+          }
+          addUnit([section.querySelector(".quote-spotlight")]);
+          const quotesWall = section.querySelector(".quotes-wall");
+          if (quotesWall) {
+            this.#chunkByRow(
+              Array.from(quotesWall.querySelectorAll(".quote-mini")),
+              this.#getGridColCount(quotesWall)
+            ).forEach(addUnit);
+          }
+          return units;
+        }
+
+        if (tabId === "competences") {
+          addUnit([section.querySelector(".tab-header-row")]);
+          const evoGrid = section.querySelector(".evolution-grid");
+          if (evoGrid) {
+            this.#chunkByRow(
+              Array.from(evoGrid.querySelectorAll(".evo-card")),
+              this.#getGridColCount(evoGrid)
+            ).forEach(addUnit);
+          }
+          const domainsGrid = section.querySelector(".domains-grid");
+          if (domainsGrid) {
+            const cols = Array.from(domainsGrid.querySelectorAll(".skill-col"));
+            const gridCols = this.#getGridColCount(domainsGrid);
+            if (cols.length > 0) {
+              for (let start = 0; start < cols.length; start += gridCols) {
+                const band = cols.slice(start, start + gridCols);
+                const bandLists = band.map((col) => Array.from(col.querySelectorAll(".skill-card")));
+                const maxRows = Math.max(0, ...bandLists.map((l) => l.length));
+                for (let r = 0; r < maxRows; r++) {
+                  addUnit(bandLists.map((l) => l[r]).filter(Boolean));
+                }
+              }
+            } else {
+              this.#chunkByRow(
+                Array.from(domainsGrid.querySelectorAll(".skill-card")),
+                gridCols
+              ).forEach(addUnit);
+            }
+          }
+          addUnit([section.querySelector(".more-banner")]);
+          return units;
+        }
+
+        if (tabId === "cv") {
+          addUnit([section.querySelector(".tab-header-row")]);
+          addUnit([section.querySelector(".cv-header-bar")]);
+          const cvGrid = section.querySelector(".cv-grid");
+          const cols = Array.from(section.querySelectorAll(".cv-grid > div"));
+          if (cols.length >= 2 && this.#getGridColCount(cvGrid) >= 2) {
+            const leftItems = Array.from(cols[0].querySelectorAll(".cv-entry"));
+            const rightItems = Array.from(cols[1].querySelectorAll(".cv-entry, .cv-passion-item"));
+            const maxLen = Math.max(leftItems.length, rightItems.length);
+            for (let i = 0; i < maxLen; i++) {
+              addUnit([leftItems[i], rightItems[i]]);
+            }
+          } else {
+            section.querySelectorAll(".cv-entry, .cv-passion-item").forEach((el) => addUnit([el]));
+          }
+          return units;
+        }
+
+        if (tabId === "coordonnees") {
+          addUnit([section.querySelector(".tab-header-row")]);
+          const coordsGrid = section.querySelector(".coords-grid");
+          if (coordsGrid) {
+            this.#chunkByRow(
+              Array.from(coordsGrid.querySelectorAll(".coord-card")),
+              this.#getGridColCount(coordsGrid)
+            ).forEach(addUnit);
+          }
+          addUnit([section.querySelector(".email-cta-box")]);
+          return units;
+        }
+
+        if (tabId === "projets") {
+          addUnit([section.querySelector(".tab-header-row")]);
+          addUnit([section.querySelector("#projectLargeView .project-large-topbar")]);
+          const largeCard = section.querySelector("#largeProjectContainer .project-large-card");
+          if (largeCard) {
+            addUnit([largeCard.querySelector(".project-large-stage")]);
+            addUnit([largeCard.querySelector(".project-large-bar")]);
+            return units;
+          }
+          const detailsCard = section.querySelector("#largeProjectContainer .project-text-details-card");
+          if (detailsCard) {
+            addUnit([detailsCard.firstElementChild]);
+            const secGrid = detailsCard.querySelector(".project-text-sections");
+            if (secGrid) {
+              this.#chunkByRow(
+                Array.from(secGrid.querySelectorAll(".project-text-block")),
+                this.#getGridColCount(secGrid)
+              ).forEach(addUnit);
+            }
+            addUnit([detailsCard.querySelector(".project-text-footer")]);
+            return units;
           }
         }
 
-        if (this.viewsEl.scrollHeight - this.viewsEl.clientHeight > 8) {
-          return this.viewsEl;
-        }
-
-        return null;
+        return units;
       }
 
-      scrollToStep(stepIdx) {
-        if (!this.targetEl || this.totalSteps <= 1) return;
-        const maxScroll = Math.max(0, this.targetEl.scrollHeight - this.targetEl.clientHeight);
+      #getAtomicBlocks(section) {
+        return this.#getPageUnits(section).flat();
+      }
+
+      #syncWrappers(section) {
+        if (!section) return;
+        const isShown = (el) => el && !el.classList.contains("scroll-page-hidden");
+
+        section.querySelectorAll(".skill-col").forEach((col) => {
+          const anyVisible = Array.from(col.querySelectorAll(".skill-card")).some(isShown);
+          col.classList.toggle("scroll-page-hidden", !anyVisible);
+        });
+
+        [
+          [".evolution-grid", ".evo-card"],
+          [".domains-grid", ".skill-card"],
+          [".manifesto-grid", ".manifesto-card"],
+          [".quotes-wall", ".quote-mini"],
+          [".coords-grid", ".coord-card"],
+          [".stats-row", ".stat-box"],
+          [".cv-passions-list", ".cv-passion-item"],
+          [".project-text-sections", ".project-text-block"]
+        ].forEach(([wrapperSel, itemSel]) => {
+          section.querySelectorAll(wrapperSel).forEach((wrapper) => {
+            const anyVisible = Array.from(wrapper.querySelectorAll(itemSel)).some(isShown);
+            wrapper.classList.toggle("scroll-page-hidden", !anyVisible);
+          });
+        });
+
+        const manifestoBox = section.querySelector(".manifesto-box");
+        if (manifestoBox) {
+          const anyInner = Array.from(
+            manifestoBox.querySelectorAll(".market-callout, .manifesto-card, .quote-spotlight, .quote-mini")
+          ).some(isShown);
+          manifestoBox.classList.toggle("scroll-page-hidden", !anyInner);
+        }
+
+        const diplomesCont = section.querySelector("#cvDiplomesContainer");
+        if (diplomesCont) {
+          const anyDip = Array.from(diplomesCont.querySelectorAll(".cv-entry")).some(isShown);
+          diplomesCont.classList.toggle("scroll-page-hidden", !anyDip);
+        }
+
+        const passionsCont = section.querySelector("#cvPassionsContainer");
+        if (passionsCont) {
+          const anyPas = Array.from(passionsCont.querySelectorAll(".cv-passion-item")).some(isShown);
+          passionsCont.classList.toggle("scroll-page-hidden", !anyPas);
+        }
+
+        section.querySelectorAll(".cv-grid > div").forEach((col) => {
+          const title = Array.from(col.children).find((ch) => ch.classList.contains("cv-block-title"));
+          if (title) {
+            const directEntries = Array.from(col.children).filter((ch) => ch.classList.contains("cv-entry"));
+            title.classList.toggle("scroll-page-hidden", !directEntries.some(isShown));
+          }
+          const anyColItem = Array.from(col.querySelectorAll(".cv-entry, .cv-passion-item")).some(isShown);
+          col.classList.toggle("scroll-page-hidden", !anyColItem);
+        });
+
+        const cvGrid = section.querySelector(".cv-grid");
+        if (cvGrid) {
+          const anyGridItem = Array.from(cvGrid.querySelectorAll(".cv-entry, .cv-passion-item")).some(isShown);
+          cvGrid.classList.toggle("scroll-page-hidden", !anyGridItem);
+        }
+
+        const cvContainer = section.querySelector(".cv-container");
+        if (cvContainer) {
+          const headerBar = cvContainer.querySelector(".cv-header-bar");
+          const anyCvItem = isShown(headerBar) || Array.from(cvContainer.querySelectorAll(".cv-entry, .cv-passion-item")).some(isShown);
+          cvContainer.classList.toggle("scroll-page-hidden", !anyCvItem);
+        }
+      }
+
+      #applyPage(section, allBlocks, pageBlocks) {
+        const visibleSet = new Set(pageBlocks);
+        allBlocks.forEach((b) => {
+          b.classList.toggle("scroll-page-hidden", !visibleSet.has(b));
+        });
+        this.#syncWrappers(section);
+        this.viewsEl.scrollTop = 0;
+      }
+
+      scrollToStep(stepIdx, emitSound = false) {
+        if (!this.activeSection || this.totalSteps <= 1 || this.pages.length === 0) return;
         const clamped = Math.max(0, Math.min(this.totalSteps - 1, stepIdx));
-        const nextTop = clamped === 0
-          ? 0
-          : clamped === this.totalSteps - 1
-            ? maxScroll
-            : Math.round((clamped / (this.totalSteps - 1)) * maxScroll);
-        this.targetEl.scrollTop = nextTop;
+        if (clamped === this.activeStep) return;
+
         this.activeStep = clamped;
+        const allBlocks = this.#getAtomicBlocks(this.activeSection);
+        this.#applyPage(this.activeSection, allBlocks, this.pages[clamped]);
         OrbitalDialRenderer.setActive(this.dockEl, clamped, "globalOrbitalGrad");
+        if (emitSound && typeof this.onStep === "function") {
+          this.onStep();
+        }
       }
 
       scheduleRefresh() {
@@ -3904,48 +4247,102 @@
       }
 
       refresh() {
-        const target = this.#resolveTarget();
-        if (!target) {
-          this.targetEl = null;
+        const activeSection = this.viewsEl.querySelector(".tab-page.active");
+        if (this.isCompactProjectsActive && this.isCompactProjectsActive()) {
+          if (activeSection) this.#clearHidden(activeSection);
+          this.activeSection = null;
+          this.pages = [];
           this.totalSteps = 0;
           this.dockEl.classList.remove("visible");
           this.viewsEl.classList.remove("has-orbital-scroll", "has-views-orbital-scroll");
           return;
         }
 
-        const maxScroll = Math.max(0, target.scrollHeight - target.clientHeight);
-        if (maxScroll <= 8) {
-          target.scrollTop = 0;
-          this.targetEl = null;
+        if (!activeSection) {
+          this.activeSection = null;
+          this.pages = [];
           this.totalSteps = 0;
           this.dockEl.classList.remove("visible");
           this.viewsEl.classList.remove("has-orbital-scroll", "has-views-orbital-scroll");
           return;
         }
 
-        const stepUnit = Math.max(110, Math.round(target.clientHeight * 0.78));
-        const nextSteps = Math.max(2, Math.min(8, Math.ceil(maxScroll / stepUnit) + 1));
-        const ratio = Math.max(0, Math.min(1, target.scrollTop / maxScroll));
-        const nextActive = Math.min(nextSteps - 1, Math.round(ratio * (nextSteps - 1)));
+        if (this.activeSection !== activeSection) {
+          this.activeStep = 0;
+        }
+        this.activeSection = activeSection;
 
-        const needsRebuild = this.targetEl !== target || this.totalSteps !== nextSteps;
-        this.targetEl = target;
-        this.totalSteps = nextSteps;
-        this.activeStep = nextActive;
+        this.#clearHidden(activeSection);
+        this.viewsEl.classList.remove("has-orbital-scroll", "has-views-orbital-scroll");
+        this.viewsEl.scrollTop = 0;
 
-        if (needsRebuild) {
-          OrbitalDialRenderer.render(this.dockEl, {
-            total: nextSteps,
-            activeIndex: nextActive,
-            gradientId: "globalOrbitalGrad"
-          });
-        } else {
-          OrbitalDialRenderer.setActive(this.dockEl, nextActive, "globalOrbitalGrad");
+        // Si tout tient proprement sur une seule page sans aucune coupe, aucun scroll requis
+        if (this.viewsEl.scrollHeight <= this.viewsEl.clientHeight + 2) {
+          this.pages = [];
+          this.totalSteps = 1;
+          this.activeStep = 0;
+          this.dockEl.classList.remove("visible");
+          return;
         }
 
+        const units = this.#getPageUnits(activeSection);
+        const blocks = units.flat();
+        if (units.length <= 1) {
+          this.pages = blocks.length ? [blocks] : [];
+          this.totalSteps = 1;
+          this.activeStep = 0;
+          this.dockEl.classList.remove("visible");
+          return;
+        }
+
+        // Activer l'espace réservé au cadran orbital avant de calculer les pages entières
+        this.viewsEl.classList.add("has-orbital-scroll", "has-views-orbital-scroll");
+
+        const pages = [];
+        let currentPage = [];
+
+        for (let i = 0; i < units.length; i++) {
+          const candidateUnit = units[i];
+          const nextTrial = [...currentPage, ...candidateUnit];
+          this.#applyPage(activeSection, blocks, nextTrial);
+
+          const fits = this.viewsEl.scrollHeight <= this.viewsEl.clientHeight + 2;
+          if (fits) {
+            currentPage = nextTrial;
+          } else if (currentPage.length === 0) {
+            pages.push([...candidateUnit]);
+            currentPage = [];
+          } else {
+            pages.push(currentPage);
+            currentPage = [...candidateUnit];
+          }
+        }
+        if (currentPage.length > 0) {
+          pages.push(currentPage);
+        }
+
+        if (pages.length <= 1) {
+          this.#clearHidden(activeSection);
+          this.viewsEl.classList.remove("has-orbital-scroll", "has-views-orbital-scroll");
+          this.pages = [];
+          this.totalSteps = 1;
+          this.activeStep = 0;
+          this.dockEl.classList.remove("visible");
+          return;
+        }
+
+        this.pages = pages;
+        this.totalSteps = pages.length;
+        this.activeStep = Math.max(0, Math.min(pages.length - 1, this.activeStep));
+
+        this.#applyPage(activeSection, blocks, this.pages[this.activeStep]);
+
+        OrbitalDialRenderer.render(this.dockEl, {
+          total: this.totalSteps,
+          activeIndex: this.activeStep,
+          gradientId: "globalOrbitalGrad"
+        });
         this.dockEl.classList.add("visible");
-        this.viewsEl.classList.add("has-orbital-scroll");
-        this.viewsEl.classList.toggle("has-views-orbital-scroll", target === this.viewsEl);
       }
     }
 
@@ -4069,6 +4466,7 @@
         this.noiseBuffer = null;
         this.waveshaperCurve = null;
         this.softClipCurve = null;
+        this.uiBus = null;
         this.sidechainEvents = [];
         this.isMuted = false;
       }
@@ -4084,6 +4482,10 @@
 
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = 1.0;
+
+        this.uiBus = this.ctx.createGain();
+        this.uiBus.gain.value = 0.85;
+        this.uiBus.connect(this.masterGain);
 
         this.masterIn = this.ctx.createGain();
         this.masterIn.gain.value = 0.85;
@@ -4291,12 +4693,206 @@
         return buf;
       }
 
+      getUiBus() {
+        if (!this.ctx) return null;
+        if (!this.uiBus) {
+          this.uiBus = this.ctx.createGain();
+          this.uiBus.gain.value = 0.85;
+          this.uiBus.connect(this.masterGain);
+        }
+        return this.uiBus;
+      }
+
       #createNoiseBuffer() {
         const len = this.ctx.sampleRate * 2;
         const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
         return buf;
+      }
+    }
+
+    class UiSoundManager {
+      constructor(engine) {
+        this.engine = engine;
+        this.lastHoverAt = 0;
+        this.#bindGlobalListeners();
+      }
+
+      #bindGlobalListeners() {
+        document.addEventListener("pointerenter", (e) => {
+          if (e.pointerType && e.pointerType !== "mouse") return;
+          const target = e.target && e.target.closest
+            ? e.target.closest("button, a.open-project-btn, a.btn-primary, a.btn-secondary, .brand, .orbital-sector, .orbital-scroll-icon")
+            : null;
+          if (!target || target.disabled) return;
+          const now = performance.now();
+          if (now - this.lastHoverAt < 55) return;
+          this.lastHoverAt = now;
+          this.play("hover");
+        }, true);
+
+        document.addEventListener("click", (e) => {
+          const target = e.target && e.target.closest
+            ? e.target.closest("button, a.open-project-btn, a.btn-primary, a.btn-secondary, #brandHomeBtn, [data-step-page], [data-orbital-cycle]")
+            : null;
+          if (!target || target.disabled) return;
+
+          if (target.id === "toggleAudioBtn" || target.id === "tabAction_quitter") return;
+
+          if (target.id === "mobileMenuBtn") {
+            const isOpen = target.getAttribute("aria-expanded") === "true";
+            this.play(isOpen ? "menuClose" : "menuOpen");
+            return;
+          }
+          if (target.id === "projectFilterTrigger") {
+            const isOpen = target.getAttribute("aria-expanded") === "true";
+            this.play(isOpen ? "menuClose" : "menuOpen");
+            return;
+          }
+          if (target.classList.contains("filter-btn") || target.id === "projectSearchClear") {
+            this.play("filter");
+            return;
+          }
+          if (target.classList.contains("tab-btn") || target.id === "brandHomeBtn") {
+            this.play("tab");
+            return;
+          }
+          if (target.classList.contains("large-back-btn")) {
+            this.play("back");
+            return;
+          }
+          if (target.matches("[data-step-page], [data-orbital-cycle]")) {
+            this.play("dial");
+            return;
+          }
+          if (target.classList.contains("btn-primary") || target.classList.contains("open-project-btn")) {
+            this.play("primary");
+            return;
+          }
+          this.play("secondary");
+        }, true);
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const target = e.target && e.target.closest
+            ? e.target.closest("[data-step-page], [data-orbital-cycle]")
+            : null;
+          if (target) this.play("dial");
+        }, true);
+      }
+
+      play(type, { forceUnmuted = false } = {}) {
+        try {
+          const eng = this.engine;
+          if (!eng || !eng.ctx || eng.ctx.state !== "running") return;
+          if (eng.isMuted && !forceUnmuted) return;
+
+          const ctx = eng.ctx;
+          const bus = eng.getUiBus();
+          if (!bus) return;
+          const t = ctx.currentTime;
+
+          if (type === "hover") {
+            this.#tone(ctx, bus, t, "sine", 2150, 1450, 0.022, 0.032);
+            return;
+          }
+          if (type === "tab") {
+            this.#tone(ctx, bus, t, "triangle", 880, 920, 0.048, 0.095);
+            this.#tone(ctx, bus, t + 0.026, "sine", 1318.51, 1318.51, 0.068, 0.085);
+            return;
+          }
+          if (type === "menuOpen") {
+            this.#tone(ctx, bus, t, "triangle", 659.25, 680, 0.045, 0.095);
+            this.#tone(ctx, bus, t + 0.032, "sine", 987.77, 1046.5, 0.075, 0.09);
+            return;
+          }
+          if (type === "menuClose") {
+            this.#tone(ctx, bus, t, "triangle", 987.77, 940, 0.042, 0.085);
+            this.#tone(ctx, bus, t + 0.028, "sine", 659.25, 620, 0.068, 0.08);
+            return;
+          }
+          if (type === "filter") {
+            this.#tone(ctx, bus, t, "sine", 1108.73, 1318.51, 0.052, 0.095);
+            this.#tap(ctx, bus, t, 3600, 0.02, 0.055);
+            return;
+          }
+          if (type === "dial") {
+            this.#tone(ctx, bus, t, "sine", 1046.5, 740, 0.036, 0.085);
+            return;
+          }
+          if (type === "back") {
+            this.#tone(ctx, bus, t, "triangle", 739.99, 554.37, 0.072, 0.095);
+            return;
+          }
+          if (type === "primary") {
+            this.#tap(ctx, bus, t, 4200, 0.024, 0.07);
+            this.#tone(ctx, bus, t, "triangle", 440, 440, 0.09, 0.085);
+            this.#tone(ctx, bus, t + 0.018, "sine", 659.25, 659.25, 0.1, 0.085);
+            this.#tone(ctx, bus, t + 0.038, "sine", 880, 880, 0.13, 0.095);
+            return;
+          }
+          if (type === "secondary") {
+            this.#tap(ctx, bus, t, 3200, 0.02, 0.06);
+            this.#tone(ctx, bus, t, "triangle", 660, 920, 0.052, 0.09);
+            return;
+          }
+          if (type === "enter") {
+            [369.99, 554.37, 739.99, 880].forEach((freq, idx) => {
+              this.#tone(ctx, bus, t + idx * 0.042, "sine", freq, freq, 0.24, 0.09);
+            });
+            return;
+          }
+          if (type === "quit") {
+            [880, 659.25, 440].forEach((freq, idx) => {
+              this.#tone(ctx, bus, t + idx * 0.038, "triangle", freq, freq * 0.96, 0.1, 0.095);
+            });
+            return;
+          }
+          if (type === "toggleOn") {
+            this.#tone(ctx, bus, t, "sine", 659.25, 659.25, 0.05, 0.09);
+            this.#tone(ctx, bus, t + 0.035, "sine", 987.77, 987.77, 0.09, 0.1);
+            return;
+          }
+          if (type === "toggleOff") {
+            this.#tone(ctx, bus, t, "sine", 659.25, 440, 0.07, 0.09);
+          }
+        } catch {}
+      }
+
+      #tone(ctx, bus, start, wave, f0, f1, dur, vol) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(f0, start);
+        if (f1 !== f0) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), start + dur);
+        }
+        g.gain.setValueAtTime(0.0008, start);
+        g.gain.linearRampToValueAtTime(vol, start + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+        osc.connect(g);
+        g.connect(bus);
+        osc.start(start);
+        osc.stop(start + dur + 0.015);
+      }
+
+      #tap(ctx, bus, start, freq, dur, vol) {
+        if (!this.engine.noiseBuffer) return;
+        const src = ctx.createBufferSource();
+        src.buffer = this.engine.noiseBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = freq;
+        bp.Q.value = 1.8;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, start);
+        g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(bus);
+        src.start(start);
+        src.stop(start + dur + 0.01);
       }
     }
 
@@ -6018,6 +6614,19 @@
     class PortfolioContent {
       static PROJECTS = [
         {
+          id: "mon-crm-emploi",
+          category: "fullstack",
+          liveMode: "iframe",
+     	     projectHref: "CRM/crm-emploi.html",
+
+          gameMarker: "Mon CRM Emploi",
+          tag: "CRM Full-Stack & SQLite (.db)",
+          title: "Mon CRM Emploi",
+          desc: "CRM personnel de recherche d'emploi pour développeur Web, natif et mobile : suivi des candidatures, entreprises, offres, contacts, entretiens, relances et documents (CV & lettres) avec base de données SQLite (.db) locale, import/export .db et opérations CRUD.",
+          tech: "React 19 • TypeScript • Tailwind • Express • SQLite (.db)",
+          metric: "CRUD • SQLite .db"
+        },
+        {
           id: "apex-championship",
           category: "audio",
           liveMode: "iframe",
@@ -6075,7 +6684,7 @@
           "- Fondamentaux : Variables (var/let/const), Algorithmique, Procedural -> POO",
           "- Web & UI     : HTML5, CSS3 Mobile-First, Flexbox/Grid, JavaScript, React",
           "- Donnees      : Modelisation SQL, PostgreSQL, MySQL, Redis, Integrite",
-          "- Securite     : Validation entrees, Anti-XSS/SQLi/CSRF, Hashage & Secrets",
+          "- Securite     : Validation entrees, Anti-XSS/SQLi/CSRF, Hachage & Secrets",
           "- Qualite & IA : Clean Code, Refactoring continu, Selection & pilotage Multi-IA",
           "",
           "PARCOURS & REALISATIONS",
@@ -6477,6 +7086,7 @@
         this.personalInfo = new PersonalInfoProvider();
         this.engine = new AudioEngine();
         this.palette = new SoundPalette(this.engine);
+        this.uiSounds = new UiSoundManager(this.engine);
         this.sequencer = new EdmSequencer(this.engine, this.palette, (state) => this.#updateAudioHUD(state));
         this.visualizer = new AudioVisualizer(document.getElementById("viz"), this.engine, this.sequencer);
         this.audioSuspendedByGame = false;
@@ -6547,7 +7157,7 @@
         if (heroKicker) heroKicker.textContent = `${fullName} • ${shortLoc}`;
 
         const footerEl = document.getElementById("portfolioFooter");
-        if (footerEl) footerEl.textContent = `${info.getLastFirstName()} • Tout droit réservé`;
+        if (footerEl) footerEl.textContent = `${info.getLastFirstName()} • Tous droits réservés`;
 
         // Onglet 5 : Mon CV
         const cvTitle = document.getElementById("cvFullNameTitle");
@@ -6710,12 +7320,14 @@
         this.globalScroll = new GlobalOrbitalScrollManager({
           dockEl: document.getElementById("globalOrbitalScroll"),
           viewsEl: document.getElementById("tabViews"),
-          isCompactProjectsActive: () => this.tabs.activeId === "projets" && !this.largeProjectId
+          isCompactProjectsActive: () => this.tabs.activeId === "projets" && !this.largeProjectId,
+          onStep: () => this.uiSounds.play("dial")
         });
         this.tabs.tabs.forEach((tab, id) => {
           const prevOnEnter = tab.onEnter;
           this.tabs.onTabEnter(id, (t) => {
             if (typeof prevOnEnter === "function") prevOnEnter(t);
+            this.globalScroll.resetStep();
             if (id === "projets") {
               requestAnimationFrame(() => {
                 const nextPerPage = this.#computeProjectsPerPage();
@@ -6782,7 +7394,7 @@
           this.lastWheelStepAt = now;
 
           const delta = absX > absY ? e.deltaX : e.deltaY;
-          this.#goToProjectPage(this.currentProjectPage + (delta > 0 ? 1 : -1));
+          this.#goToProjectPage(this.currentProjectPage + (delta > 0 ? 1 : -1), true);
         }, { passive: false });
 
         stageWrap.addEventListener("touchstart", (e) => {
@@ -6796,7 +7408,7 @@
           const dx = e.changedTouches[0].clientX - this.touchStartX;
           this.touchStartX = null;
           if (Math.abs(dx) < 42) return;
-          this.#goToProjectPage(this.currentProjectPage + (dx < 0 ? 1 : -1));
+          this.#goToProjectPage(this.currentProjectPage + (dx < 0 ? 1 : -1), true);
         }, { passive: true });
 
         window.addEventListener("keydown", (e) => {
@@ -6819,10 +7431,10 @@
 
           if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
             e.preventDefault();
-            this.#goToProjectPage(this.currentProjectPage + 1);
+            this.#goToProjectPage(this.currentProjectPage + 1, true);
           } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
             e.preventDefault();
-            this.#goToProjectPage(this.currentProjectPage - 1);
+            this.#goToProjectPage(this.currentProjectPage - 1, true);
           }
         });
 
@@ -6895,6 +7507,7 @@
           await this.engine.resume();
           this.sequencer.start();
           this.#syncAudioBtnUI(false);
+          this.uiSounds.play("enter");
         } catch {
           this.#syncAudioBtnUI(true);
         }
@@ -6902,9 +7515,12 @@
         this.tabs.switchTo("accueil");
         document.getElementById("splashScreen").classList.add("hidden");
         document.getElementById("portfolioApp").classList.add("visible");
+        this.globalScroll.scheduleRefresh();
       }
 
       async quitPortfolio() {
+        this.uiSounds.play("quit");
+        await new Promise((r) => setTimeout(r, 130));
         this.cardPreviewManager.closeAll();
         this.sequencer.stop();
         await this.engine.pause();
@@ -6934,8 +7550,14 @@
       }
 
       #toggleAudio() {
+        if (!this.engine.isMuted) {
+          this.uiSounds.play("toggleOff");
+        }
         const muted = this.engine.toggleMute();
         this.#syncAudioBtnUI(muted);
+        if (!muted) {
+          this.uiSounds.play("toggleOn", { forceUnmuted: true });
+        }
       }
 
       #syncAudioBtnUI(muted) {
@@ -7025,6 +7647,10 @@
         this.largeViewMode = mode === "details" ? "details" : "preview";
         this.#syncProjectModeViews();
         this.#renderLargeProject();
+        if (this.globalScroll) {
+          this.globalScroll.resetStep();
+          this.globalScroll.scheduleRefresh();
+        }
       }
 
       #closeLargeProject() {
@@ -7039,6 +7665,10 @@
             if (rowEl) this.cardPreviewManager.syncContainer(p, rowEl);
           });
         }
+        if (this.globalScroll) {
+          this.globalScroll.resetStep();
+          this.globalScroll.scheduleRefresh();
+        }
       }
 
       #stepLargeProject(delta) {
@@ -7048,6 +7678,10 @@
         const nextIdx = Math.max(0, Math.min(items.length - 1, (currentIdx >= 0 ? currentIdx : 0) + delta));
         this.largeProjectId = items[nextIdx].id;
         this.#renderLargeProject();
+        if (this.globalScroll) {
+          this.globalScroll.resetStep();
+          this.globalScroll.scheduleRefresh();
+        }
       }
 
       #renderLargeProject() {
@@ -7140,7 +7774,8 @@
         }
       }
 
-      #goToProjectPage(targetPage) {
+      #goToProjectPage(targetPage, emitSound = false) {
+        const prev = this.currentProjectPage;
         const clamped = Math.max(0, Math.min(this.totalProjectPages - 1, targetPage));
         this.currentProjectPage = clamped;
 
@@ -7150,6 +7785,9 @@
         });
 
         this.#updateProjectsPositionIndicator();
+        if (emitSound && clamped !== prev && this.uiSounds) {
+          this.uiSounds.play("dial");
+        }
       }
 
       #updateProjectsPositionIndicator() {

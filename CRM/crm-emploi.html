@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon CRM Emploi</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .brand {
+      height: 56px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .nav { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-btn:hover { background: var(--surface-muted); color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-count { font-size: 12px; color: var(--text-light); font-variant-numeric: tabular-nums; }
+    .nav-btn.active .nav-count { color: var(--accent); }
+    .sidebar-foot {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    /* Topbar & Content */
+    .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .mobile-menu-btn {
+      display: none;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .breadcrumb { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .db-badge {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .db-badge.linked { background: #dcfce7; color: #166534; font-weight: 500; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .content { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .page-head p { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-sm { height: 32px; padding: 0 10px; font-size: 12px; }
+    .btn-danger { color: var(--red); }
+    .btn-danger:hover { background: #fef2f2; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .input, .select { height: 38px; }
+    .input:focus, .select:focus, .textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
+
+    /* Layout helpers */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .dash-split { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .kpi-card { text-align: left; cursor: pointer; }
+    .kpi-card:hover { border-color: #cbd5e1; }
+    .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .kpi-val { font-size: 28px; font-weight: 700; margin-top: 8px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-muted);
+      border-radius: 8px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+    /* Tables & Lists */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+    th {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    tr:hover td { background: #f8fafc; }
+    .meta-line { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+    .tone-green { color: var(--green); font-weight: 600; }
+    .tone-blue { color: var(--accent); font-weight: 600; }
+    .tone-amber { color: var(--amber); font-weight: 500; }
+    .tone-red { color: var(--red); font-weight: 500; }
+    .tone-muted { color: var(--text-light); }
+    .empty { padding: 40px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
+    .list-row {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .list-row:last-child { border-bottom: 0; }
+
+    .quick-bar {
+      display: flex;
+      gap: 10px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+    .path-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--text-muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .modal-body { padding: 20px; overflow-y: auto; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: var(--text-muted); }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    @media (max-width: 960px) {
+      .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 90; transform: translateX(-100%); transition: transform 0.15s; }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; align-items: center; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash-split, .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .db-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <span>Mon CRM Emploi</span>
+      <button type="button" class="btn btn-sm mobile-menu-btn" onclick="toggleSidebar(false)">Fermer</button>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="sidebar-foot">
+      <strong>Base locale : crm-db.json</strong><br />
+      Synchronisation directe avec votre fichier DB + sauvegarde navigateur.
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" onclick="toggleSidebar(true)">Menu</button>
+        <div id="breadcrumb" class="breadcrumb">Tableau de bord</div>
+        <span id="db-status" class="db-badge">Stockage navigateur</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn" onclick="openDbFile()">Ouvrir crm-db.json</button>
+        <button type="button" class="btn" onclick="saveDbFile()">Enregistrer DB</button>
+        <button type="button" class="btn btn-primary" onclick="openAppModal()">+ Candidature</button>
+      </div>
+    </header>
+
+    <main id="main" class="content"></main>
+  </div>
+</div>
+
+<!-- Input fallback pour navigateurs sans File System Access API -->
+<input id="db-file-fallback" type="file" accept=".json,application/json" style="display:none" onchange="handleFallbackDbImport(event)" />
+
+<div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="modal-title">Formulaire</span>
+      <button type="button" class="btn btn-sm" onclick="closeModal()">Fermer</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'mon_crm_emploi_db_v1';
+  var dbFileHandle = null;
+
+  var STATUSES = [
+    'À étudier',
+    'À postuler',
+    'Candidature envoyée',
+    'En attente de réponse',
+    'Entretien prévu',
+    'Entretien effectué',
+    'Proposition reçue',
+    'Refusée',
+    'Sans réponse',
+    'Abandonnée'
+  ];
+  var ROLES = [
+    'Développeur Web',
+    'Développeur Front-end',
+    'Développeur Back-end',
+    'Développeur Full-stack',
+    'Développeur Mobile',
+    'Développeur Android / iOS natif',
+    'Développeur Logiciel / Desktop',
+    'Autre'
+  ];
+  var WORK_MODES = ['Peu importe', 'Télétravail', 'Hybride', 'Présentiel'];
+  var CHANNELS = [
+    'Offre sur site d’emploi',
+    'Candidature spontanée',
+    'Réseau / Cooptation',
+    'Cabinet de recrutement'
+  ];
+
+  var EMPTY_DB = {
+    meta: { app: 'Mon CRM Emploi', version: 1, updatedAt: '' },
+    companies: [],
+    offers: [],
+    applications: [],
+    contacts: [],
+    interviews: [],
+    reminders: [],
+    documents: []
+  };
+
+  var state = {
+    section: 'dashboard',
+    search: '',
+    appSegment: 'all',
+    appStatus: 'all',
+    offerStatus: 'all',
+    planningTab: 'reminders',
+    showDoneReminders: false,
+    docFilter: 'all',
+    db: loadLocalDb()
+  };
+
+  function normalizeDb(raw) {
+    return {
+      meta: raw && raw.meta ? raw.meta : { app: 'Mon CRM Emploi', version: 1, updatedAt: todayISO() },
+      companies: Array.isArray(raw && raw.companies) ? raw.companies : [],
+      offers: Array.isArray(raw && raw.offers) ? raw.offers : [],
+      applications: Array.isArray(raw && raw.applications) ? raw.applications : [],
+      contacts: Array.isArray(raw && raw.contacts) ? raw.contacts : [],
+      interviews: Array.isArray(raw && raw.interviews) ? raw.interviews : [],
+      reminders: Array.isArray(raw && raw.reminders) ? raw.reminders : [],
+      documents: Array.isArray(raw && raw.documents) ? raw.documents : []
+    };
+  }
+
+  function loadLocalDb() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return normalizeDb(JSON.parse(raw));
+    } catch (e) {}
+    return normalizeDb(EMPTY_DB);
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  function updateDbBadge() {
+    var el = document.getElementById('db-status');
+    if (dbFileHandle) {
+      el.textContent = 'Lié à ' + dbFileHandle.name;
+      el.classList.add('linked');
+    } else {
+      el.textContent = 'Stockage navigateur';
+      el.classList.remove('linked');
+    }
+  }
+
+  async function persistDb() {
+    state.db.meta.updatedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+    } catch (e) {}
+
+    // Si un fichier crm-db.json est lié via File System Access API, on écrit directement dedans
+    if (dbFileHandle && dbFileHandle.createWritable) {
+      try {
+        var writable = await dbFileHandle.createWritable();
+        await writable.write(JSON.stringify(state.db, null, 2));
+        await writable.close();
+      } catch (e) {
+        // Permission perdue ou annulée : reste sauvé dans localStorage
+      }
+    }
+  }
+
+  window.openDbFile = async function () {
+    if (window.showOpenFilePicker) {
+      try {
+        var handles = await window.showOpenFilePicker({
+          types: [{ description: 'Base JSON CRM', accept: { 'application/json': ['.json'] } }],
+          multiple: false
+        });
+        dbFileHandle = handles[0];
+        var file = await dbFileHandle.getFile();
+        var text = await file.text();
+        state.db = normalizeDb(JSON.parse(text));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+        updateDbBadge();
+        render();
+        toast('Base chargée et synchronisée avec ' + dbFileHandle.name);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    document.getElementById('db-file-fallback').click();
+  };
+
+  window.handleFallbackDbImport = function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        state.db = normalizeDb(JSON.parse(reader.result));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+        render();
+        toast('Fichier ' + file.name + ' importé avec succès');
+      } catch (e) {
+        alert('Fichier JSON invalide.');
+      }
+    };
+    reader.readAsText(file);
+    ev.target.value = '';
+  };
+
+  window.saveDbFile = async function () {
+    var jsonStr = JSON.stringify(state.db, null, 2);
+    if (dbFileHandle && dbFileHandle.createWritable) {
+      try {
+        var writable = await dbFileHandle.createWritable();
+        await writable.write(jsonStr);
+        await writable.close();
+        toast('Sauvegardé directement dans ' + dbFileHandle.name);
+        return;
+      } catch (e) {}
+    }
+    if (window.showSaveFilePicker) {
+      try {
+        dbFileHandle = await window.showSaveFilePicker({
+          suggestedName: 'crm-db.json',
+          types: [{ description: 'Base JSON CRM', accept: { 'application/json': ['.json'] } }]
+        });
+        var w = await dbFileHandle.createWritable();
+        await w.write(jsonStr);
+        await w.close();
+        updateDbBadge();
+        toast('Base enregistrée dans ' + dbFileHandle.name);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    var blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'crm-db.json';
+    a.click();
+    toast('Fichier crm-db.json téléchargé');
+  };
+
+  /* Helpers */
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addDays(base, days) {
+    var d = base ? new Date(base + 'T12:00:00') : new Date();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var p = iso.split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+  }
+  function dueInfo(iso) {
+    if (!iso) return { text: 'Aucune date', cls: 'tone-muted' };
+    var t = new Date(iso + 'T00:00:00').getTime();
+    var n = new Date(todayISO() + 'T00:00:00').getTime();
+    var diff = Math.round((t - n) / 86400000);
+    if (diff < 0) return { text: 'En retard de ' + Math.abs(diff) + ' j', cls: 'tone-red' };
+    if (diff === 0) return { text: "Aujourd'hui", cls: 'tone-amber' };
+    if (diff === 1) return { text: 'Demain', cls: 'tone-amber' };
+    if (diff <= 7) return { text: 'Dans ' + diff + ' jours', cls: 'tone-muted' };
+    return { text: fmtDate(iso), cls: 'tone-muted' };
+  }
+  function statusTone(st) {
+    if (st === 'Proposition reçue') return 'tone-green';
+    if (st === 'Entretien prévu' || st === 'Entretien effectué') return 'tone-blue';
+    if (st === 'Candidature envoyée' || st === 'En attente de réponse') return 'tone-amber';
+    if (st === 'Refusée') return 'tone-red';
+    return 'tone-muted';
+  }
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function parseUrl(raw) {
+    var s = (raw || '').trim();
+    if (!s) return { source: '', title: '' };
+    try {
+      var u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s);
+      var h = u.hostname.toLowerCase();
+      var src = h.replace(/^www\./, '');
+      if (h.includes('indeed')) src = 'Indeed';
+      else if (h.includes('linkedin')) src = 'LinkedIn';
+      else if (h.includes('francetravail') || h.includes('pole-emploi')) src = 'France Travail';
+      else if (h.includes('hellowork')) src = 'HelloWork';
+      else if (h.includes('welcometothejungle')) src = 'Welcome to the Jungle';
+      else if (h.includes('apec')) src = 'Apec';
+      var segs = u.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      var slug = segs.slice().reverse().find(function (x) { return x.includes('-') && x.length > 8; });
+      var title = '';
+      if (slug) {
+        title = slug.replace(/-[a-f0-9]{6,}$/i, '').replace(/-/g, ' ').trim();
+        if (title) title = title.charAt(0).toUpperCase() + title.slice(1);
+      }
+      return { source: src, title: title };
+    } catch (e) {
+      return { source: 'Autre', title: '' };
+    }
+  }
+
+  /* Navigation & Modales */
+  window.toggleSidebar = function (open) {
+    document.getElementById('sidebar').classList.toggle('open', Boolean(open));
+  };
+  window.navigate = function (sec) {
+    state.section = sec;
+    state.search = '';
+    toggleSidebar(false);
+    render();
+  };
+  window.openModal = function (title, html) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = html;
+    document.getElementById('modal-backdrop').classList.add('open');
+  };
+  window.closeModal = function () {
+    document.getElementById('modal-backdrop').classList.remove('open');
+  };
+
+  function renderNav() {
+    var d = state.db;
+    var pendingRem = d.reminders.filter(function (r) { return !r.done; }).length;
+    var items = [
+      { id: 'dashboard', label: 'Tableau de bord' },
+      { id: 'applications', label: 'Candidatures', count: d.applications.length },
+      { id: 'offers', label: "Offres d'emploi", count: d.offers.length },
+      { id: 'companies', label: 'Entreprises', count: d.companies.length },
+      { id: 'contacts', label: 'Contacts', count: d.contacts.length },
+      { id: 'planning', label: 'Entretiens & Relances', count: pendingRem },
+      { id: 'documents', label: 'CV & Lettres', count: d.documents.length },
+      { id: 'db', label: 'Base de données (DB)' }
+    ];
+    document.getElementById('nav').innerHTML = items.map(function (it) {
+      var active = state.section === it.id ? ' active' : '';
+      var countHtml = typeof it.count === 'number' ? '<span class="nav-count">' + it.count + '</span>' : '';
+      return '<button type="button" class="nav-btn' + active + '" onclick="navigate(\'' + it.id + '\')">' +
+        '<span>' + esc(it.label) + '</span>' + countHtml + '</button>';
+    }).join('');
+    var current = items.find(function (x) { return x.id === state.section; });
+    document.getElementById('breadcrumb').textContent = current ? current.label : 'CRM';
+  }
+
+  /* Views */
+  function renderDashboard() {
+    var d = state.db;
+    var sent = d.applications.filter(function (a) {
+      return ['Candidature envoyée','En attente de réponse','Entretien prévu','Entretien effectué','Proposition reçue'].indexOf(a.status) !== -1;
+    }).length;
+    var upcomingInt = d.interviews.filter(function (i) { return i.status === 'Prévu' && i.date >= todayISO(); })
+      .sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+    var pendingRem = d.reminders.filter(function (r) { return !r.done; })
+      .sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); });
+    var recentApps = d.applications.slice().sort(function (a, b) {
+      return (b.updatedAt || b.appliedDate).localeCompare(a.updatedAt || a.appliedDate);
+    }).slice(0, 6);
+
+    var html = '<div class="page-head"><div><h1>Tableau de bord de recherche d\'emploi</h1>' +
+      '<p>Vue d\'ensemble de vos candidatures Web, natif et mobile.</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn" onclick="openOfferModal()">+ Coller une offre</button>' +
+      '<button type="button" class="btn btn-primary" onclick="openAppModal()">+ Nouvelle candidature</button></div></div>';
+
+    html += '<div class="kpi-grid">' +
+      '<button type="button" class="card kpi-card" onclick="navigate(\'offers\')"><div class="kpi-label">Offres enregistrées</div><div class="kpi-val">' + d.offers.length + '</div><div class="kpi-sub">Annonces suivies</div></button>' +
+      '<button type="button" class="card kpi-card" onclick="navigate(\'applications\')"><div class="kpi-label">Candidatures envoyées</div><div class="kpi-val">' + sent + '</div><div class="kpi-sub">Sur ' + d.applications.length + ' au total</div></button>' +
+      '<button type="button" class="card kpi-card" onclick="navigate(\'planning\')"><div class="kpi-label">Entretiens prévus</div><div class="kpi-val tone-blue">' + upcomingInt.length + '</div><div class="kpi-sub">' + (upcomingInt[0] ? 'Prochain le ' + fmtDate(upcomingInt[0].date) : 'Aucun prévu') + '</div></button>' +
+      '<button type="button" class="card kpi-card" onclick="navigate(\'planning\')"><div class="kpi-label">Relances à faire</div><div class="kpi-val tone-amber">' + pendingRem.length + '</div><div class="kpi-sub">Rappels actifs</div></button>' +
+      '</div>';
+
+    html += '<div class="dash-split">';
+    html += '<section class="panel"><div class="panel-head"><span>Mes candidatures récentes</span>' +
+      '<button type="button" class="btn btn-sm" onclick="navigate(\'applications\')">Tout voir</button></div>';
+    if (!recentApps.length) {
+      html += '<div class="empty">Aucune candidature. Ouvrez votre fichier <strong>crm-db.json</strong> ou cliquez sur « + Nouvelle candidature ».</div>';
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr><th>Entreprise</th><th>Poste</th><th>Statut</th><th style="text-align:right">Date</th></tr></thead><tbody>';
+      recentApps.forEach(function (a) {
+        html += '<tr style="cursor:pointer" onclick="navigate(\'applications\')">' +
+          '<td><strong>' + esc(a.companyName) + '</strong></td>' +
+          '<td>' + esc(a.jobTitle) + '</td>' +
+          '<td class="' + statusTone(a.status) + '">' + esc(a.status) + '</td>' +
+          '<td class="tabular" style="text-align:right;color:var(--text-light)">' + fmtDate(a.appliedDate) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</section>';
+
+    html += '<div style="display:flex;flex-direction:column;gap:16px">';
+    html += '<section class="panel"><div class="panel-head"><span>Relances à effectuer</span>' +
+      '<button type="button" class="btn btn-sm" onclick="navigate(\'planning\')">Gérer</button></div>';
+    if (!pendingRem.length) {
+      html += '<div class="empty" style="padding:20px">Aucune relance en attente.</div>';
+    } else {
+      pendingRem.slice(0, 4).forEach(function (r) {
+        var inf = dueInfo(r.dueDate);
+        html += '<div class="list-row"><div><div style="font-size:14px;font-weight:500">' + esc(r.title) + '</div>' +
+          '<div class="meta-line">' + esc(r.companyName) + ' · <span class="' + inf.cls + '">' + esc(inf.text) + '</span></div></div>' +
+          '<button type="button" class="btn btn-sm" onclick="toggleReminderDone(\'' + r.id + '\')">Fait</button></div>';
+      });
+    }
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-head"><span>Prochains entretiens</span>' +
+      '<button type="button" class="btn btn-sm" onclick="navigate(\'planning\')">Agenda</button></div>';
+    if (!upcomingInt.length) {
+      html += '<div class="empty" style="padding:20px">Aucun entretien programmé.</div>';
+    } else {
+      upcomingInt.slice(0, 3).forEach(function (it) {
+        html += '<div class="list-row"><div><div style="font-weight:600">' + esc(it.companyName) + '</div>' +
+          '<div style="font-size:13px">' + esc(it.title) + '</div>' +
+          '<div class="meta-line tabular">' + fmtDate(it.date) + ' à ' + esc(it.time) + ' · ' + esc(it.format) + '</div></div></div>';
+      });
+    }
+    html += '</section></div></div>';
+    return html;
+  }
+
+  function renderApplications() {
+    var q = state.search.toLowerCase().trim();
+    var apps = state.db.applications.filter(function (a) {
+      if (state.appSegment === 'todo' && ['À étudier','À postuler'].indexOf(a.status) === -1) return false;
+      if (state.appSegment === 'active' && ['Candidature envoyée','En attente de réponse'].indexOf(a.status) === -1) return false;
+      if (state.appSegment === 'interview' && ['Entretien prévu','Entretien effectué','Proposition reçue'].indexOf(a.status) === -1) return false;
+      if (state.appSegment === 'closed' && ['Refusée','Sans réponse','Abandonnée'].indexOf(a.status) === -1) return false;
+      if (state.appStatus !== 'all' && a.status !== state.appStatus) return false;
+      if (!q) return true;
+      return (a.companyName + ' ' + a.jobTitle + ' ' + a.notes + ' ' + a.sourceName).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) { return (b.updatedAt || b.appliedDate).localeCompare(a.updatedAt || a.appliedDate); });
+
+    var html = '<div class="page-head"><div><h1>Candidatures</h1>' +
+      '<p>Suivez chaque candidature, son statut exact, vos documents et la prochaine relance.</p></div>' +
+      '<button type="button" class="btn btn-primary" onclick="openAppModal()">+ Nouvelle candidature</button></div>';
+
+    html += '<div class="toolbar"><div class="tabs">' +
+      [['all','Toutes'],['todo','À préparer'],['active','Envoyées'],['interview','Entretiens & Offres'],['closed','Clôturées']].map(function (t) {
+        return '<button type="button" class="tab-btn' + (state.appSegment === t[0] ? ' active' : '') + '" onclick="setAppSegment(\'' + t[0] + '\')">' + t[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<input class="input" style="width:230px" type="search" placeholder="Rechercher..." value="' + esc(state.search) + '" oninput="setSearch(this.value)" />' +
+      '<select class="select" style="width:210px" onchange="setAppStatus(this.value)">' +
+      '<option value="all">Tous les statuts</option>' +
+      STATUSES.map(function (s) { return '<option value="' + esc(s) + '"' + (state.appStatus === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
+      '</select></div></div>';
+
+    html += '<div class="panel">';
+    if (!apps.length) {
+      html += '<div class="empty">Aucune candidature ne correspond à votre recherche.</div>';
+    } else {
+      html += '<div class="table-wrap"><table><thead><tr><th>Entreprise &amp; Poste</th><th>Statut</th><th>Documents</th><th>Dates</th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+      apps.forEach(function (a) {
+        var cv = state.db.documents.find(function (d) { return d.id === a.cvDocId; });
+        var lm = state.db.documents.find(function (d) { return d.id === a.coverLetterDocId; });
+        var inf = dueInfo(a.followUpDate);
+        html += '<tr><td><strong>' + esc(a.companyName) + '</strong>' +
+          (a.offerUrl ? ' <a href="' + esc(a.offerUrl) + '" target="_blank" rel="noopener">Lien</a>' : '') +
+          '<div>' + esc(a.jobTitle) + '</div>' +
+          '<div class="meta-line">' + esc(a.roleCategory) + ' · ' + esc(a.workMode) + ' · ' + esc(a.channel === 'Candidature spontanée' ? 'Spontanée' : (a.sourceName || a.channel)) + '</div></td>' +
+          '<td><select class="select ' + statusTone(a.status) + '" style="height:34px;font-size:12px;min-width:170px" onchange="updateAppStatus(\'' + a.id + '\', this.value)">' +
+          STATUSES.map(function (s) { return '<option value="' + esc(s) + '"' + (a.status === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
+          '</select></td>' +
+          '<td style="font-size:12px;color:var(--text-muted)">' + (cv ? 'CV : ' + esc(cv.name) + '<br/>' : '') + (lm ? 'Lettre : ' + esc(lm.name) : (!cv ? '—' : '')) + '</td>' +
+          '<td style="font-size:12px" class="tabular">Envoyée : ' + fmtDate(a.appliedDate) + '<div class="' + inf.cls + '" style="margin-top:4px">Relance : ' + esc(inf.text) + '</div></td>' +
+          '<td style="text-align:right;white-space:nowrap">' +
+          '<button type="button" class="btn btn-sm" onclick="quickFollowUp(\'' + a.id + '\')">+7j</button> ' +
+          '<button type="button" class="btn btn-sm" onclick="openAppModal(\'' + a.id + '\')">Modifier</button> ' +
+          '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'applications\',\'' + a.id + '\')">Suppr.</button>' +
+          '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderOffers() {
+    var q = state.search.toLowerCase().trim();
+    var offers = state.db.offers.filter(function (o) {
+      if (state.offerStatus !== 'all' && o.status !== state.offerStatus) return false;
+      if (!q) return true;
+      return (o.title + ' ' + o.companyName + ' ' + o.stack + ' ' + o.source).toLowerCase().indexOf(q) !== -1;
+    });
+
+    var html = '<div class="page-head"><div><h1>Offres d\'emploi</h1>' +
+      '<p>Ajoutez une offre manuellement ou collez simplement son lien.</p></div>' +
+      '<button type="button" class="btn btn-primary" onclick="openOfferModal()">+ Ajouter une offre</button></div>';
+
+    html += '<form class="quick-bar" onsubmit="event.preventDefault(); openOfferFromQuickUrl();">' +
+      '<input id="quick-offer-url" class="input" type="url" placeholder="Collez le lien d\'une offre (Indeed, LinkedIn, France Travail...) puis Importer" />' +
+      '<button type="submit" class="btn">Importer le lien</button></form>';
+
+    html += '<div class="toolbar"><div class="tabs">' +
+      ['all','À trier','Intéressante','Postulée','Écartée'].map(function (s) {
+        return '<button type="button" class="tab-btn' + (state.offerStatus === s ? ' active' : '') + '" onclick="setOfferStatus(\'' + s + '\')">' + (s === 'all' ? 'Toutes' : s) + '</button>';
+      }).join('') + '</div>' +
+      '<input class="input" style="width:240px" type="search" placeholder="Filtrer les offres..." value="' + esc(state.search) + '" oninput="setSearch(this.value)" /></div>';
+
+    if (!offers.length) return html + '<div class="panel"><div class="empty">Aucune offre enregistrée.</div></div>';
+    html += '<div class="grid-2">';
+    offers.forEach(function (o) {
+      html += '<article class="card" style="display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div><div style="display:flex;justify-content:space-between;gap:10px">' +
+        '<div><strong>' + esc(o.title) + '</strong><div style="font-size:13px;color:var(--text-muted);margin-top:2px">' + esc(o.companyName) + (o.location ? ' · ' + esc(o.location) : '') + '</div></div>' +
+        '<span style="font-size:12px;font-weight:600">' + esc(o.status) + '</span></div>' +
+        '<div class="meta-line" style="margin-top:8px">' + esc(o.roleCategory) + ' · ' + esc(o.workMode) + (o.source ? ' · ' + esc(o.source) : '') + (o.salary ? ' · ' + esc(o.salary) : '') + '</div>' +
+        (o.stack ? '<div style="font-size:12px;margin-top:8px;color:var(--text-muted)">Technologies : ' + esc(o.stack) + '</div>' : '') +
+        (o.notes ? '<p style="font-size:13px;color:var(--text-muted);margin:8px 0 0">' + esc(o.notes) + '</p>' : '') +
+        '</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid #f1f5f9">' +
+        '<span class="meta-line tabular">Ajoutée le ' + fmtDate(o.createdAt) + '</span>' +
+        '<div style="display:flex;gap:6px">' +
+        (o.url ? '<a class="btn btn-sm" href="' + esc(o.url) + '" target="_blank" rel="noopener">Voir</a>' : '') +
+        (o.status !== 'Postulée' ? '<button type="button" class="btn btn-sm" style="color:var(--accent)" onclick="convertOffer(\'' + o.id + '\')">Postuler</button>' : '') +
+        '<button type="button" class="btn btn-sm" onclick="openOfferModal(\'' + o.id + '\')">Modifier</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'offers\',\'' + o.id + '\')">Suppr.</button>' +
+        '</div></div></article>';
+    });
+    return html + '</div>';
+  }
+
+  function renderCompanies() {
+    var q = state.search.toLowerCase().trim();
+    var list = state.db.companies.filter(function (c) {
+      return !q || (c.name + ' ' + c.sector + ' ' + c.city).toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '<div class="page-head"><div><h1>Entreprises ciblées</h1>' +
+      '<p>Sociétés qui vous intéressent ou à contacter en candidature spontanée.</p></div>' +
+      '<button type="button" class="btn btn-primary" onclick="openCompanyModal()">+ Ajouter une entreprise</button></div>' +
+      '<div class="toolbar"><input class="input" style="width:260px" type="search" placeholder="Rechercher..." value="' + esc(state.search) + '" oninput="setSearch(this.value)" /></div>';
+
+    if (!list.length) return html + '<div class="panel"><div class="empty">Aucune entreprise enregistrée.</div></div>';
+    html += '<div class="grid-3">';
+    list.forEach(function (c) {
+      html += '<article class="card" style="display:flex;flex-direction:column;justify-content:space-between"><div>' +
+        '<div style="display:flex;justify-content:space-between;gap:8px"><strong>' + esc(c.name) + '</strong>' +
+        (c.website ? '<a href="' + esc(c.website) + '" target="_blank" rel="noopener" style="font-size:12px">Site</a>' : '') + '</div>' +
+        '<div class="meta-line">' + [c.sector, c.city, c.workMode].filter(Boolean).map(esc).join(' · ') + '</div>' +
+        (c.spontaneousOpen ? '<div style="font-size:12px;color:var(--accent);margin-top:6px;font-weight:500">Ouverte aux candidatures spontanées</div>' : '') +
+        (c.notes ? '<p style="font-size:13px;color:var(--text-muted);margin:8px 0 0">' + esc(c.notes) + '</p>' : '') +
+        '</div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:14px;padding-top:10px;border-top:1px solid #f1f5f9">' +
+        '<button type="button" class="btn btn-sm" onclick="openCompanyModal(\'' + c.id + '\')">Modifier</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'companies\',\'' + c.id + '\')">Suppr.</button></div></article>';
+    });
+    return html + '</div>';
+  }
+
+  function renderContacts() {
+    var q = state.search.toLowerCase().trim();
+    var list = state.db.contacts.filter(function (c) {
+      return !q || (c.fullName + ' ' + c.companyName + ' ' + c.role).toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '<div class="page-head"><div><h1>Contacts &amp; Recruteurs</h1>' +
+      '<p>Coordonnées et historique de vos interlocuteurs.</p></div>' +
+      '<button type="button" class="btn btn-primary" onclick="openContactModal()">+ Nouveau contact</button></div>' +
+      '<div class="toolbar"><input class="input" style="width:260px" type="search" placeholder="Rechercher..." value="' + esc(state.search) + '" oninput="setSearch(this.value)" /></div>';
+
+    if (!list.length) return html + '<div class="panel"><div class="empty">Aucun contact enregistré.</div></div>';
+    html += '<div class="panel"><div class="table-wrap"><table><thead><tr><th>Nom &amp; Rôle</th><th>Entreprise</th><th>Coordonnées</th><th>Dernier contact</th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+    list.forEach(function (c) {
+      html += '<tr><td><strong>' + esc(c.fullName) + '</strong><div class="meta-line">' + esc(c.role) + '</div>' +
+        (c.notes ? '<div style="font-size:12px;color:var(--text-muted);margin-top:4px">' + esc(c.notes) + '</div>' : '') + '</td>' +
+        '<td>' + esc(c.companyName || '—') + '</td>' +
+        '<td style="font-size:12px">' + (c.email ? esc(c.email) + '<br/>' : '') + (c.phone ? esc(c.phone) + '<br/>' : '') +
+        (c.linkedin ? '<a href="' + esc(c.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a>' : '') + '</td>' +
+        '<td class="tabular" style="font-size:12px;color:var(--text-light)">' + fmtDate(c.lastContactDate) + '</td>' +
+        '<td style="text-align:right;white-space:nowrap">' +
+        '<button type="button" class="btn btn-sm" onclick="openContactModal(\'' + c.id + '\')">Modifier</button> ' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'contacts\',\'' + c.id + '\')">Suppr.</button></td></tr>';
+    });
+    return html + '</tbody></table></div></div>';
+  }
+
+  function renderPlanning() {
+    var html = '<div class="page-head"><div><h1>Entretiens &amp; Relances</h1>' +
+      '<p>Ne manquez aucun rendez-vous ni aucune relance.</p></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn" onclick="openReminderModal()">+ Nouveau rappel</button>' +
+      '<button type="button" class="btn btn-primary" onclick="openInterviewModal()">+ Nouvel entretien</button></div></div>';
+
+    html += '<div class="toolbar"><div class="tabs">' +
+      '<button type="button" class="tab-btn' + (state.planningTab === 'reminders' ? ' active' : '') + '" onclick="setPlanningTab(\'reminders\')">Relances &amp; Rappels</button>' +
+      '<button type="button" class="tab-btn' + (state.planningTab === 'interviews' ? ' active' : '') + '" onclick="setPlanningTab(\'interviews\')">Entretiens</button></div></div>';
+
+    if (state.planningTab === 'reminders') {
+      var list = state.db.reminders.slice().sort(function (a, b) {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return a.dueDate.localeCompare(b.dueDate);
+      });
+      html += '<div class="panel">';
+      if (!list.length) html += '<div class="empty">Aucun rappel enregistré.</div>';
+      else list.forEach(function (r) {
+        var inf = dueInfo(r.dueDate);
+        html += '<div class="list-row"><div><div style="font-weight:500;' + (r.done ? 'text-decoration:line-through;color:var(--text-light)' : '') + '">' + esc(r.title) + '</div>' +
+          '<div class="meta-line">' + esc(r.companyName) + ' · Échéance : ' + fmtDate(r.dueDate) + (!r.done ? ' · <span class="' + inf.cls + '">' + esc(inf.text) + '</span>' : ' · Terminé') + '</div>' +
+          (r.notes ? '<div style="font-size:13px;color:var(--text-muted);margin-top:4px">' + esc(r.notes) + '</div>' : '') +
+          '</div><div style="display:flex;gap:6px">' +
+          '<button type="button" class="btn btn-sm" onclick="toggleReminderDone(\'' + r.id + '\')">' + (r.done ? 'Réouvrir' : 'Fait') + '</button>' +
+          '<button type="button" class="btn btn-sm" onclick="openReminderModal(\'' + r.id + '\')">Modifier</button>' +
+          '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'reminders\',\'' + r.id + '\')">Suppr.</button></div></div>';
+      });
+      html += '</div>';
+    } else {
+      var ints = state.db.interviews.slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+      if (!ints.length) html += '<div class="panel"><div class="empty">Aucun entretien enregistré.</div></div>';
+      else {
+        html += '<div class="grid-2">';
+        ints.forEach(function (it) {
+          html += '<article class="card"><div><strong>' + esc(it.companyName) + '</strong> <span style="float:right;font-size:12px;font-weight:600">' + esc(it.status) + '</span>' +
+            '<div style="font-size:14px;margin-top:2px">' + esc(it.title) + '</div>' +
+            '<div class="meta-line tabular">' + fmtDate(it.date) + ' à ' + esc(it.time) + ' · ' + esc(it.format) + (it.contactName ? ' · Avec ' + esc(it.contactName) : '') + '</div>' +
+            (it.locationOrLink ? '<div style="font-size:12px;margin-top:6px">' + esc(it.locationOrLink) + '</div>' : '') +
+            (it.prepNotes ? '<p style="font-size:13px;color:var(--text-muted);margin:8px 0 0">' + esc(it.prepNotes) + '</p>' : '') +
+            '</div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9">' +
+            '<button type="button" class="btn btn-sm" onclick="openInterviewModal(\'' + it.id + '\')">Modifier</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'interviews\',\'' + it.id + '\')">Suppr.</button></div></article>';
+        });
+        html += '</div>';
+      }
+    }
+    return html;
+  }
+
+  function renderDocuments() {
+    var list = state.db.documents.filter(function (d) {
+      return state.docFilter === 'all' || d.type === state.docFilter;
+    });
+    var html = '<div class="page-head"><div><h1>CV &amp; Lettres de motivation</h1>' +
+      '<p>Importez vos fichiers ou notez leur chemin dans votre dossier sur ordinateur.</p></div>' +
+      '<button type="button" class="btn btn-primary" onclick="openDocModal()">+ Ajouter un document</button></div>';
+
+    html += '<div class="toolbar"><div class="tabs">' +
+      ['all','CV','Lettre de motivation','Portfolio','Autre'].map(function (t) {
+        return '<button type="button" class="tab-btn' + (state.docFilter === t ? ' active' : '') + '" onclick="setDocFilter(\'' + t + '\')">' + (t === 'all' ? 'Tous' : t) + '</button>';
+      }).join('') + '</div></div>';
+
+    if (!list.length) return html + '<div class="panel"><div class="empty">Aucun document enregistré.</div></div>';
+    html += '<div class="grid-2">';
+    list.forEach(function (doc) {
+      html += '<article class="card"><div><div style="font-size:12px;font-weight:600;color:var(--accent)">' + esc(doc.type) + '</div>' +
+        '<strong>' + esc(doc.name) + '</strong>' +
+        '<div class="meta-line">' + esc(doc.storageMode) + (doc.targetRole ? ' · ' + esc(doc.targetRole) : '') + ' · ' + fmtDate(doc.updatedAt) + '</div>' +
+        (doc.localPath ? '<div class="path-box">' + esc(doc.localPath) + '</div>' : '') +
+        (doc.fileDataUrl ? '<div style="margin-top:8px"><a class="btn btn-sm" href="' + doc.fileDataUrl + '" download="' + esc(doc.fileName || 'document') + '">Télécharger ' + esc(doc.fileName || 'le fichier') + '</a></div>' : '') +
+        (doc.textContent ? '<p style="font-size:12px;color:var(--text-muted);white-space:pre-line;margin-top:8px">' + esc(doc.textContent.slice(0, 240)) + (doc.textContent.length > 240 ? '...' : '') + '</p>' : '') +
+        '</div><div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9">' +
+        '<button type="button" class="btn btn-sm" onclick="openDocModal(\'' + doc.id + '\')">Modifier</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(\'documents\',\'' + doc.id + '\')">Suppr.</button></div></article>';
+    });
+    return html + '</div>';
+  }
+
+  function renderDbView() {
+    return '<div class="page-head"><div><h1>Base de données (crm-db.json)</h1>' +
+      '<p>Liez ce CRM à votre fichier <code>crm-db.json</code> pour conserver toutes vos données séparément de l\'interface HTML.</p></div></div>' +
+      '<div class="grid-2">' +
+      '<div class="card"><h3 style="margin-top:0">1. Connecter ou sauvegarder crm-db.json</h3>' +
+      '<p style="font-size:14px;color:var(--text-muted)">Statut actuel : <strong>' + (dbFileHandle ? 'Connecté à ' + esc(dbFileHandle.name) : 'Stockage navigateur uniquement') + '</strong>.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+      '<button type="button" class="btn btn-primary" onclick="openDbFile()">Ouvrir crm-db.json</button>' +
+      '<button type="button" class="btn" onclick="saveDbFile()">Enregistrer crm-db.json</button>' +
+      '</div></div>' +
+      '<div class="card"><h3 style="margin-top:0">2. Réinitialisation</h3>' +
+      '<p style="font-size:14px;color:var(--text-muted)">Vider toutes les tables de la base courante.</p>' +
+      '<button type="button" class="btn btn-danger" onclick="if(confirm(\'Effacer toutes les données ?\')) clearAllData()">Tout effacer (DB vide)</button>' +
+      '</div></div>' +
+      '<div class="panel" style="margin-top:18px"><div class="panel-head"><span>Aperçu brut de la base (JSON)</span></div>' +
+      '<pre style="margin:0;padding:16px;font-size:12px;overflow:auto;max-height:360px;background:#f8fafc">' + esc(JSON.stringify(state.db, null, 2)) + '</pre></div>';
+  }
+
+  function render() {
+    renderNav();
+    updateDbBadge();
+    var main = document.getElementById('main');
+    if (state.section === 'dashboard') main.innerHTML = renderDashboard();
+    else if (state.section === 'applications') main.innerHTML = renderApplications();
+    else if (state.section === 'offers') main.innerHTML = renderOffers();
+    else if (state.section === 'companies') main.innerHTML = renderCompanies();
+    else if (state.section === 'contacts') main.innerHTML = renderContacts();
+    else if (state.section === 'planning') main.innerHTML = renderPlanning();
+    else if (state.section === 'documents') main.innerHTML = renderDocuments();
+    else main.innerHTML = renderDbView();
+  }
+
+  /* State handlers */
+  window.setSearch = function (v) { state.search = v; render(); };
+  window.setAppSegment = function (v) { state.appSegment = v; render(); };
+  window.setAppStatus = function (v) { state.appStatus = v; render(); };
+  window.setOfferStatus = function (v) { state.offerStatus = v; render(); };
+  window.setPlanningTab = function (v) { state.planningTab = v; render(); };
+  window.setDocFilter = function (v) { state.docFilter = v; render(); };
+
+  window.updateAppStatus = function (id, status) {
+    var item = state.db.applications.find(function (a) { return a.id === id; });
+    if (item) { item.status = status; item.updatedAt = todayISO(); persistDb(); render(); }
+  };
+
+  window.quickFollowUp = function (id) {
+    var item = state.db.applications.find(function (a) { return a.id === id; });
+    if (!item) return;
+    var due = addDays(todayISO(), 7);
+    item.followUpDate = due;
+    item.updatedAt = todayISO();
+    state.db.reminders.unshift({
+      id: uid('rem'),
+      title: 'Relancer ' + item.companyName + ' (' + item.jobTitle + ')',
+      companyName: item.companyName,
+      applicationId: item.id,
+      dueDate: due,
+      done: false,
+      notes: 'Relance programmée à J+7'
+    });
+    persistDb(); render(); toast('Relance ajoutée dans 7 jours');
+  };
+
+  window.toggleReminderDone = function (id) {
+    var r = state.db.reminders.find(function (x) { return x.id === id; });
+    if (r) { r.done = !r.done; persistDb(); render(); }
+  };
+
+  window.deleteItem = function (key, id) {
+    state.db[key] = state.db[key].filter(function (x) { return x.id !== id; });
+    persistDb(); render();
+  };
+
+  window.clearAllData = function () {
+    state.db = normalizeDb(EMPTY_DB);
+    persistDb(); render();
+  };
+
+  window.convertOffer = function (id) {
+    var o = state.db.offers.find(function (x) { return x.id === id; });
+    if (!o) return;
+    o.status = 'Postulée';
+    var today = todayISO();
+    state.db.applications.unshift({
+      id: uid('app'),
+      companyName: o.companyName,
+      jobTitle: o.title,
+      roleCategory: o.roleCategory,
+      channel: 'Offre sur site d’emploi',
+      sourceName: o.source,
+      offerUrl: o.url,
+      offerId: o.id,
+      workMode: o.workMode,
+      status: 'Candidature envoyée',
+      appliedDate: today,
+      followUpDate: addDays(today, 7),
+      notes: o.notes || '',
+      updatedAt: today
+    });
+    persistDb(); navigate('applications');
+  };
+
+  window.autoFillUrl = function (url, srcId, titleId) {
+    var p = parseUrl(url);
+    var srcEl = document.getElementById(srcId);
+    var titleEl = document.getElementById(titleId);
+    if (srcEl && !srcEl.value && p.source) srcEl.value = p.source;
+    if (titleEl && !titleEl.value && p.title) titleEl.value = p.title;
+  };
+
+  /* Modals */
+  window.openAppModal = function (id) {
+    var a = id ? state.db.applications.find(function (x) { return x.id === id; }) : {
+      id: '', companyName: '', jobTitle: '', roleCategory: ROLES[3], channel: CHANNELS[0],
+      sourceName: '', offerUrl: '', workMode: 'Peu importe', status: 'Candidature envoyée',
+      appliedDate: todayISO(), followUpDate: addDays(todayISO(), 7), cvDocId: '', coverLetterDocId: '', notes: ''
+    };
+    var cvs = state.db.documents.filter(function (d) { return d.type === 'CV'; });
+    var lms = state.db.documents.filter(function (d) { return d.type === 'Lettre de motivation'; });
+    openModal(id ? 'Modifier la candidature' : 'Nouvelle candidature',
+      '<form onsubmit="saveAppForm(event, \'' + esc(a.id) + '\')">' +
+      '<div class="field"><label>Lien de l\'offre (optionnel)</label><input id="f-url" class="input" type="url" value="' + esc(a.offerUrl) + '" onblur="autoFillUrl(this.value, \'f-src\', \'f-title\')" placeholder="https://..." /></div>' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Entreprise *</label><input id="f-comp" class="input" required value="' + esc(a.companyName) + '" /></div>' +
+      '<div class="field"><label>Poste *</label><input id="f-title" class="input" required value="' + esc(a.jobTitle) + '" /></div>' +
+      '<div class="field"><label>Type de poste</label><select id="f-role" class="select">' + ROLES.map(function (r) { return '<option' + (a.roleCategory === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Mode de travail</label><select id="f-work" class="select">' + WORK_MODES.map(function (w) { return '<option' + (a.workMode === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Canal</label><select id="f-chan" class="select">' + CHANNELS.map(function (c) { return '<option' + (a.channel === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Site / Source</label><input id="f-src" class="input" value="' + esc(a.sourceName) + '" placeholder="Indeed, LinkedIn..." /></div>' +
+      '<div class="field"><label>Statut</label><select id="f-stat" class="select">' + STATUSES.map(function (s) { return '<option' + (a.status === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Date d\'envoi</label><input id="f-date" class="input" type="date" value="' + esc(a.appliedDate) + '" /></div>' +
+      '<div class="field"><label>Date de relance</label><input id="f-fup" class="input" type="date" value="' + esc(a.followUpDate) + '" /></div>' +
+      '<div class="field"><label>CV utilisé</label><select id="f-cv" class="select"><option value="">Aucun</option>' + cvs.map(function (d) { return '<option value="' + d.id + '"' + (a.cvDocId === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>Lettre de motivation</label><select id="f-lm" class="select"><option value="">Aucune</option>' + lms.map(function (d) { return '<option value="' + d.id + '"' + (a.coverLetterDocId === d.id ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Notes</label><textarea id="f-notes" class="textarea" rows="3">' + esc(a.notes) + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveAppForm = function (e, id) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('app'),
+      offerUrl: document.getElementById('f-url').value.trim(),
+      companyName: document.getElementById('f-comp').value.trim(),
+      jobTitle: document.getElementById('f-title').value.trim(),
+      roleCategory: document.getElementById('f-role').value,
+      workMode: document.getElementById('f-work').value,
+      channel: document.getElementById('f-chan').value,
+      sourceName: document.getElementById('f-src').value.trim(),
+      status: document.getElementById('f-stat').value,
+      appliedDate: document.getElementById('f-date').value,
+      followUpDate: document.getElementById('f-fup').value,
+      cvDocId: document.getElementById('f-cv').value,
+      coverLetterDocId: document.getElementById('f-lm').value,
+      notes: document.getElementById('f-notes').value.trim(),
+      updatedAt: todayISO()
+    };
+    var idx = state.db.applications.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.applications[idx] = item;
+    else state.db.applications.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  window.openOfferFromQuickUrl = function () {
+    var inp = document.getElementById('quick-offer-url');
+    var url = inp ? inp.value.trim() : '';
+    if (inp) inp.value = '';
+    openOfferModal('', url);
+  };
+
+  window.openOfferModal = function (id, prefillUrl) {
+    var p = parseUrl(prefillUrl || '');
+    var o = id ? state.db.offers.find(function (x) { return x.id === id; }) : {
+      id: '', title: p.title || '', companyName: '', roleCategory: ROLES[0], source: p.source || '',
+      url: prefillUrl || '', location: '', workMode: 'Peu importe', salary: '', stack: '', status: 'Intéressante', notes: '', createdAt: todayISO()
+    };
+    openModal(id ? "Modifier l'offre" : "Ajouter une offre d'emploi",
+      '<form onsubmit="saveOfferForm(event, \'' + esc(o.id) + '\', \'' + esc(o.createdAt) + '\')">' +
+      '<div class="field"><label>Lien de l\'offre</label><input id="o-url" class="input" type="url" value="' + esc(o.url) + '" onblur="autoFillUrl(this.value, \'o-src\', \'o-title\')" /></div>' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Poste *</label><input id="o-title" class="input" required value="' + esc(o.title) + '" /></div>' +
+      '<div class="field"><label>Entreprise *</label><input id="o-comp" class="input" required value="' + esc(o.companyName) + '" /></div>' +
+      '<div class="field"><label>Catégorie</label><select id="o-role" class="select">' + ROLES.map(function (r) { return '<option' + (o.roleCategory === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Site / Source</label><input id="o-src" class="input" value="' + esc(o.source) + '" /></div>' +
+      '<div class="field"><label>Ville / Lieu</label><input id="o-loc" class="input" value="' + esc(o.location) + '" /></div>' +
+      '<div class="field"><label>Mode</label><select id="o-work" class="select">' + WORK_MODES.map(function (w) { return '<option' + (o.workMode === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Salaire</label><input id="o-sal" class="input" value="' + esc(o.salary) + '" /></div>' +
+      '<div class="field"><label>Statut</label><select id="o-stat" class="select">' + ['À trier','Intéressante','Postulée','Écartée'].map(function (s) { return '<option' + (o.status === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>Technologies</label><input id="o-stack" class="input" value="' + esc(o.stack) + '" /></div>' +
+      '<div class="field"><label>Notes</label><textarea id="o-notes" class="textarea" rows="3">' + esc(o.notes) + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveOfferForm = function (e, id, createdAt) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('off'),
+      url: document.getElementById('o-url').value.trim(),
+      title: document.getElementById('o-title').value.trim(),
+      companyName: document.getElementById('o-comp').value.trim(),
+      roleCategory: document.getElementById('o-role').value,
+      source: document.getElementById('o-src').value.trim(),
+      location: document.getElementById('o-loc').value.trim(),
+      workMode: document.getElementById('o-work').value,
+      salary: document.getElementById('o-sal').value.trim(),
+      status: document.getElementById('o-stat').value,
+      stack: document.getElementById('o-stack').value.trim(),
+      notes: document.getElementById('o-notes').value.trim(),
+      createdAt: createdAt || todayISO()
+    };
+    var idx = state.db.offers.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.offers[idx] = item;
+    else state.db.offers.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  window.openCompanyModal = function (id) {
+    var c = id ? state.db.companies.find(function (x) { return x.id === id; }) : {
+      id: '', name: '', sector: '', city: '', workMode: 'Peu importe', website: '', spontaneousOpen: true, notes: '', createdAt: todayISO()
+    };
+    openModal(id ? "Modifier l'entreprise" : 'Ajouter une entreprise',
+      '<form onsubmit="saveCompanyForm(event, \'' + esc(c.id) + '\', \'' + esc(c.createdAt) + '\')">' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Nom *</label><input id="c-name" class="input" required value="' + esc(c.name) + '" /></div>' +
+      '<div class="field"><label>Secteur</label><input id="c-sec" class="input" value="' + esc(c.sector) + '" /></div>' +
+      '<div class="field"><label>Ville</label><input id="c-city" class="input" value="' + esc(c.city) + '" /></div>' +
+      '<div class="field"><label>Mode de travail</label><select id="c-work" class="select">' + WORK_MODES.map(function (w) { return '<option' + (c.workMode === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join('') + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label>Site web</label><input id="c-web" class="input" type="url" value="' + esc(c.website) + '" /></div>' +
+      '<div class="field"><label><input id="c-spont" type="checkbox"' + (c.spontaneousOpen ? ' checked' : '') + ' /> Ouverte aux candidatures spontanées</label></div>' +
+      '<div class="field"><label>Notes</label><textarea id="c-notes" class="textarea" rows="3">' + esc(c.notes) + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveCompanyForm = function (e, id, createdAt) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('comp'),
+      name: document.getElementById('c-name').value.trim(),
+      sector: document.getElementById('c-sec').value.trim(),
+      city: document.getElementById('c-city').value.trim(),
+      workMode: document.getElementById('c-work').value,
+      website: document.getElementById('c-web').value.trim(),
+      spontaneousOpen: document.getElementById('c-spont').checked,
+      notes: document.getElementById('c-notes').value.trim(),
+      createdAt: createdAt || todayISO()
+    };
+    var idx = state.db.companies.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.companies[idx] = item;
+    else state.db.companies.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  window.openContactModal = function (id) {
+    var c = id ? state.db.contacts.find(function (x) { return x.id === id; }) : {
+      id: '', fullName: '', role: '', companyName: '', email: '', phone: '', linkedin: '', lastContactDate: todayISO(), notes: ''
+    };
+    openModal(id ? 'Modifier le contact' : 'Nouveau contact',
+      '<form onsubmit="saveContactForm(event, \'' + esc(c.id) + '\')">' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Nom complet *</label><input id="ct-name" class="input" required value="' + esc(c.fullName) + '" /></div>' +
+      '<div class="field"><label>Rôle</label><input id="ct-role" class="input" value="' + esc(c.role) + '" /></div>' +
+      '<div class="field"><label>Entreprise</label><input id="ct-comp" class="input" value="' + esc(c.companyName) + '" /></div>' +
+      '<div class="field"><label>Dernier échange</label><input id="ct-date" class="input" type="date" value="' + esc(c.lastContactDate) + '" /></div>' +
+      '<div class="field"><label>Email</label><input id="ct-mail" class="input" type="email" value="' + esc(c.email) + '" /></div>' +
+      '<div class="field"><label>Téléphone</label><input id="ct-tel" class="input" value="' + esc(c.phone) + '" /></div>' +
+      '</div>' +
+      '<div class="field"><label>LinkedIn</label><input id="ct-li" class="input" type="url" value="' + esc(c.linkedin) + '" /></div>' +
+      '<div class="field"><label>Notes</label><textarea id="ct-notes" class="textarea" rows="3">' + esc(c.notes) + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveContactForm = function (e, id) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('cont'),
+      fullName: document.getElementById('ct-name').value.trim(),
+      role: document.getElementById('ct-role').value.trim(),
+      companyName: document.getElementById('ct-comp').value.trim(),
+      lastContactDate: document.getElementById('ct-date').value,
+      email: document.getElementById('ct-mail').value.trim(),
+      phone: document.getElementById('ct-tel').value.trim(),
+      linkedin: document.getElementById('ct-li').value.trim(),
+      notes: document.getElementById('ct-notes').value.trim()
+    };
+    var idx = state.db.contacts.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.contacts[idx] = item;
+    else state.db.contacts.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  window.openReminderModal = function (id) {
+    var r = id ? state.db.reminders.find(function (x) { return x.id === id; }) : {
+      id: '', title: '', companyName: '', dueDate: addDays(todayISO(), 7), done: false, notes: ''
+    };
+    openModal(id ? 'Modifier le rappel' : 'Nouveau rappel',
+      '<form onsubmit="saveReminderForm(event, \'' + esc(r.id) + '\', ' + Boolean(r.done) + ')">' +
+      '<div class="field"><label>Action à faire *</label><input id="r-title" class="input" required value="' + esc(r.title) + '" /></div>' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Entreprise</label><input id="r-comp" class="input" value="' + esc(r.companyName) + '" /></div>' +
+      '<div class="field"><label>Date du rappel *</label><input id="r-date" class="input" type="date" required value="' + esc(r.dueDate) + '" /></div>' +
+      '</div>' +
+      '<div class="field"><label>Notes</label><textarea id="r-notes" class="textarea" rows="2">' + esc(r.notes) + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveReminderForm = function (e, id, done) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('rem'),
+      title: document.getElementById('r-title').value.trim(),
+      companyName: document.getElementById('r-comp').value.trim(),
+      dueDate: document.getElementById('r-date').value,
+      done: done,
+      notes: document.getElementById('r-notes').value.trim()
+    };
+    var idx = state.db.reminders.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.reminders[idx] = item;
+    else state.db.reminders.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  window.openInterviewModal = function (id) {
+    var it = id ? state.db.interviews.find(function (x) { return x.id === id; }) : {
+      id: '', companyName: '', title: '', date: todayISO(), time: '14:00', format: 'Visio', status: 'Prévu', contactName: '', locationOrLink: '', prepNotes: ''
+    };
+    openModal(id ? "Modifier l'entretien" : 'Nouvel entretien',
+      '<form onsubmit="saveInterviewForm(event, \'' + esc(it.id) + '\')">' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Entreprise *</label><input id="i-comp" class="input" required value="' + esc(it.companyName) + '" /></div>' +
+      '<div class="field"><label>Objet *</label><input id="i-title" class="input" required value="' + esc(it.title) + '" /></div>' +
+      '<div class="field"><label>Date *</label><input id="i-date" class="input" type="date" required value="' + esc(it.date) + '" /></div>' +
+      '<div class="field"><label>Heure</label><input id="i-time" class="input" type="time" value="' + esc(it.time) + '" /></div>' +
+      '<div class="field"><label>Format</label><select id="i-fmt" class="select">' + ['Visio','Téléphone','Sur place','Test technique'].map(function (f) { return '<option' + (it.format === f ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Statut</label><select id="i-stat" class="select">' + ['Prévu','Effectué','Annulé'].map(function (s) { return '<option' + (it.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Interlocuteur</label><input id="i-cont" class="input" value="' + esc(it.contactName) + '" /></div>' +
+      '<div class="field"><label>Lieu ou lien visio</label><input id="i-loc" class="input" value="' + esc(it.locationOrLink) + '" /></div>' +
+      '</div>' +
+      '<div class="field"><label>Notes de préparation</label><textarea id="i-notes" class="textarea" rows="3">' + esc(it.prepNotes) + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveInterviewForm = function (e, id) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('int'),
+      companyName: document.getElementById('i-comp').value.trim(),
+      title: document.getElementById('i-title').value.trim(),
+      date: document.getElementById('i-date').value,
+      time: document.getElementById('i-time').value,
+      format: document.getElementById('i-fmt').value,
+      status: document.getElementById('i-stat').value,
+      contactName: document.getElementById('i-cont').value.trim(),
+      locationOrLink: document.getElementById('i-loc').value.trim(),
+      prepNotes: document.getElementById('i-notes').value.trim()
+    };
+    var idx = state.db.interviews.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.interviews[idx] = item;
+    else state.db.interviews.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  var pendingDocFile = null;
+  window.handleDocFileInput = function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) { alert('Fichier > 2 Mo : utilisez plutôt le champ chemin local.'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      pendingDocFile = { fileName: file.name, fileSize: file.size, fileDataUrl: reader.result };
+      var nameEl = document.getElementById('d-name');
+      if (nameEl && !nameEl.value) nameEl.value = file.name.replace(/\.[^.]+$/, '');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.openDocModal = function (id) {
+    pendingDocFile = null;
+    var d = id ? state.db.documents.find(function (x) { return x.id === id; }) : {
+      id: '', name: '', type: 'Lettre de motivation', storageMode: 'Dossier local (chemin)', localPath: '', targetRole: '', textContent: '', notes: ''
+    };
+    if (d.fileDataUrl) pendingDocFile = { fileName: d.fileName, fileSize: d.fileSize, fileDataUrl: d.fileDataUrl };
+    openModal(id ? 'Modifier le document' : 'Ajouter un document',
+      '<form onsubmit="saveDocForm(event, \'' + esc(d.id) + '\')">' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Nom *</label><input id="d-name" class="input" required value="' + esc(d.name) + '" /></div>' +
+      '<div class="field"><label>Type</label><select id="d-type" class="select">' + ['CV','Lettre de motivation','Portfolio','Autre'].map(function (t) { return '<option' + (d.type === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Mode</label><select id="d-mode" class="select">' + ['Dossier local (chemin)','Fichier importé','Texte intégré'].map(function (m) { return '<option' + (d.storageMode === m ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Poste visé</label><input id="d-role" class="input" value="' + esc(d.targetRole) + '" /></div>' +
+      '</div>' +
+      '<div class="field"><label>Chemin dans votre dossier sur ordinateur</label><input id="d-path" class="input" value="' + esc(d.localPath) + '" placeholder="Documents/Lettres/LM_Entreprise.pdf" /></div>' +
+      '<div class="field"><label>Importer le fichier (max 2 Mo)</label><input type="file" onchange="handleDocFileInput(event)" /></div>' +
+      '<div class="field"><label>Texte de la lettre (optionnel)</label><textarea id="d-txt" class="textarea" rows="3">' + esc(d.textContent || '') + '</textarea></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" onclick="closeModal()">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>' +
+      '</form>');
+  };
+
+  window.saveDocForm = function (e, id) {
+    e.preventDefault();
+    var item = {
+      id: id || uid('doc'),
+      name: document.getElementById('d-name').value.trim(),
+      type: document.getElementById('d-type').value,
+      storageMode: pendingDocFile ? 'Fichier importé' : document.getElementById('d-mode').value,
+      targetRole: document.getElementById('d-role').value.trim(),
+      localPath: document.getElementById('d-path').value.trim(),
+      textContent: document.getElementById('d-txt').value,
+      updatedAt: todayISO(),
+      notes: ''
+    };
+    if (pendingDocFile) {
+      item.fileName = pendingDocFile.fileName;
+      item.fileSize = pendingDocFile.fileSize;
+      item.fileDataUrl = pendingDocFile.fileDataUrl;
+    }
+    var idx = state.db.documents.findIndex(function (x) { return x.id === item.id; });
+    if (idx >= 0) state.db.documents[idx] = item;
+    else state.db.documents.unshift(item);
+    persistDb(); closeModal(); render();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
