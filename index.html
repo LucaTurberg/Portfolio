@@ -1250,6 +1250,17 @@
 
     @media (max-width: 860px) { .evolution-grid { grid-template-columns: 1fr; } }
 
+    .stack-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+      height: fit-content;
+      min-width: 0;
+    }
+
+    @media (max-width: 860px) { .stack-split-grid { grid-template-columns: 1fr; } }
+
     .evo-card {
       height: fit-content;
       border: 1px solid transparent;
@@ -2870,7 +2881,7 @@
               Développeur polyvalent et rigoureux. De la simple variable jusqu'aux systèmes orientés objet, des interfaces responsives multi-écrans jusqu'au pilotage intelligent de l'IA : je construis des applications fiables, accessibles et pensées pour durer.
             </p>
             <div class="hero-actions">
-              <button class="btn-primary" data-goto-tab="competences">Stack &amp; Responsivité</button>
+              <button class="btn-primary" data-goto-tab="competences">Voir les compétences</button>
               <button class="btn-secondary" data-goto-tab="projets">Prévisualiser mes projets</button>
               <button class="btn-secondary" data-goto-tab="cv">Mon CV (PDF)</button>
             </div>
@@ -2983,14 +2994,36 @@
           </div>
         </div>
 
+        <div class="stack-split-grid">
+          <div class="skill-card">
+            <h3>Full-Stack Web</h3>
+            <div class="skill-list">
+              <div class="skill-row"><span>Front-end Web (HTML5, CSS3, JS/TS, React)</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Back-end &amp; API (Node.js, Express, Python)</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Architecture Client / Serveur &amp; BDD</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Interfaces Interactives (Tailwind, Vite, Web Audio)</span><span class="skill-level">Maîtrisé</span></div>
+            </div>
+          </div>
+
+          <div class="skill-card">
+            <h3>Applications Natives</h3>
+            <div class="skill-list">
+              <div class="skill-row"><span>C# (.NET / Applications Desktop &amp; Natives)</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Java (Applications Desktop &amp; JVM)</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Python (Logiciels, Scripts &amp; Automatisation)</span><span class="skill-level">Maîtrisé</span></div>
+              <div class="skill-row"><span>Rust (Programmation Système &amp; Performance)</span><span class="skill-level">Appréhendé</span></div>
+            </div>
+          </div>
+        </div>
+
         <div class="domains-grid">
           <div class="skill-col">
             <div class="skill-card">
               <h3>Gestion de Projets &amp; Coordination</h3>
               <div class="skill-list">
-                <div class="skill-row"><span>Planification &amp; structuration de projets</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Planification &amp; structuration de projets</span><span class="skill-level">Appréhendé</span></div>
                 <div class="skill-row"><span>Gestion des tâches, priorités &amp; échéances</span><span class="skill-level">Appréhendé</span></div>
-                <div class="skill-row"><span>Suivi d'avancement &amp; coordination des intervenants</span><span class="skill-level">Maîtrisé</span></div>
+                <div class="skill-row"><span>Suivi d'avancement &amp; coordination des intervenants</span><span class="skill-level">Appréhendé</span></div>
                 <div class="skill-row"><span>Méthodologies Agile &amp; Scrum</span><span class="skill-level">Maîtrisé</span></div>
                 <div class="skill-row"><span>Gestion des risques &amp; résolution de problèmes</span><span class="skill-level">Maîtrisé</span></div>
                 <div class="skill-row"><span>Rédaction de cahier des charges</span><span class="skill-level">Appréhendé</span></div>
@@ -4059,6 +4092,13 @@
               this.#getGridColCount(evoGrid)
             ).forEach(addUnit);
           }
+          const splitGrid = section.querySelector(".stack-split-grid");
+          if (splitGrid) {
+            this.#chunkByRow(
+              Array.from(splitGrid.querySelectorAll(".skill-card")),
+              this.#getGridColCount(splitGrid)
+            ).forEach(addUnit);
+          }
           const domainsGrid = section.querySelector(".domains-grid");
           if (domainsGrid) {
             const cols = Array.from(domainsGrid.querySelectorAll(".skill-col"));
@@ -4156,6 +4196,7 @@
 
         [
           [".evolution-grid", ".evo-card"],
+          [".stack-split-grid", ".skill-card"],
           [".domains-grid", ".skill-card"],
           [".manifesto-grid", ".manifesto-card"],
           [".quotes-wall", ".quote-mini"],
@@ -6682,8 +6723,9 @@
           "",
           "PROGRESSION & COMPETENCES TECHNIQUES",
           "- Fondamentaux : Variables (var/let/const), Algorithmique, Procedural -> POO",
-          "- Web & UI     : HTML5, CSS3 Mobile-First, Flexbox/Grid, JavaScript, React",
-          "- Donnees      : Modelisation SQL, PostgreSQL, MySQL, Redis, Integrite",
+          "- Full-Stack   : HTML5, CSS3, JS/TS, React, Node.js, Express, Python",
+          "- Natif        : C#, Java, Python (Maitrise) | Rust (Apprehende)",
+          "- Donnees      : Modelisation SQL, MySQL, NoSQL, SQL Server, Integrite",
           "- Securite     : Validation entrees, Anti-XSS/SQLi/CSRF, Hachage & Secrets",
           "- Qualite & IA : Clean Code, Refactoring continu, Selection & pilotage Multi-IA",
           "",
