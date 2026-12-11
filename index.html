@@ -1250,17 +1250,6 @@
 
     @media (max-width: 860px) { .evolution-grid { grid-template-columns: 1fr; } }
 
-    .stack-split-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      align-items: start;
-      height: fit-content;
-      min-width: 0;
-    }
-
-    @media (max-width: 860px) { .stack-split-grid { grid-template-columns: 1fr; } }
-
     .evo-card {
       height: fit-content;
       border: 1px solid transparent;
@@ -2834,6 +2823,252 @@
         transition: none;
       }
     }
+
+    /* ================= TRANSITION CINÉMATIQUE PRÉ-ACCUEIL -> ACCUEIL ================= */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(18px, 4vw, 44px);
+      overflow: hidden;
+      user-select: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(229, 169, 60, 0.085), rgba(6, 6, 8, 0.78) 60%, rgba(4, 4, 5, 0.92) 100%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 56px 56px, 56px 56px;
+      backdrop-filter: blur(10px);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #introOverlay.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #introOverlay.fading-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    .intro-stage {
+      width: 100%;
+      max-width: min(1360px, 96vw);
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      perspective: 1000px;
+      overflow: visible;
+    }
+
+    .intro-line {
+      display: inline-block;
+      white-space: nowrap;
+      font-family: var(--font-display);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-size: clamp(1.3rem, 3.6vw, 3.35rem);
+      color: var(--ivory);
+      opacity: 0;
+      will-change: transform, opacity, filter, clip-path;
+      text-shadow: 0 10px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .intro-line.is-hero {
+      font-size: clamp(2.8rem, 9.2vw, 6.8rem);
+      letter-spacing: -0.03em;
+      background-image: var(--metal-grain), linear-gradient(90deg, #c78e3e 0%, #e4ae52 9.62%, #f7dc96 19.23%, #e0ab56 28.85%, #c78e3e 38.46%, #dfaa58 41.8%, #efd4a2 44.8%, #d6e0ec 47.5%, #edf3fa 49%, #ffffff 50%, #edf3fa 51%, #d6e0ec 52.5%, #efd4a2 55.2%, #dfaa58 58.2%, #c78e3e 61.54%, #e4ae52 71.16%, #f7dc96 80.77%, #e0ab56 90.39%, #c78e3e 100%);
+      background-size: 100% 100%, 260% 100%;
+      background-repeat: no-repeat, no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+    }
+
+    .intro-line.is-gold {
+      background-image: var(--metal-grain), var(--gradient);
+      background-size: 100% 100%, 260% 100%;
+      background-repeat: no-repeat, no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+    }
+
+    .intro-skip-btn {
+      position: fixed;
+      right: clamp(16px, 3vw, 34px);
+      bottom: 42px;
+      isolation: isolate;
+      min-height: 36px;
+      padding: 7px 18px;
+      border: none;
+      border-radius: 0;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      background: var(--gradient-border);
+      background-size: 260% 100%;
+      background-repeat: no-repeat;
+      animation: aaaBorderSweepShort 3.0s linear infinite;
+      color: var(--ivory);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .intro-skip-btn::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      clip-path: inherit;
+      background: rgba(14, 14, 17, 0.94);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .intro-skip-btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+      background: var(--gold-bright);
+    }
+
+    .intro-skip-btn:hover::before {
+      background: rgba(34, 26, 12, 0.96);
+    }
+
+    .intro-progress-track {
+      position: fixed;
+      left: clamp(20px, 5vw, 72px);
+      right: clamp(20px, 5vw, 72px);
+      bottom: 24px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .intro-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gradient);
+      background-size: 260% 100%;
+      transition: width 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Animations variées d'entrée + fondu continu étape par étape */
+    @keyframes introBloomIn {
+      0% { opacity: 0; transform: scale(0.84); filter: blur(12px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+    }
+    @keyframes introRiseIn {
+      0% { opacity: 0; transform: translate3d(0, 42px, 0) scale(0.96); filter: blur(4px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+    }
+    @keyframes introSweepIn {
+      0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translate3d(-26px, 0, 0); }
+      100% { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0); }
+    }
+    @keyframes introTrackingIn {
+      0% { opacity: 0; letter-spacing: 0.14em; transform: scale(1.06); filter: blur(6px); }
+      100% { opacity: 1; letter-spacing: -0.02em; transform: scale(1); filter: blur(0px); }
+    }
+    @keyframes introLateralIn {
+      0% { opacity: 0; transform: translate3d(68px, 0, 0) skewX(-6deg); filter: blur(4px); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) skewX(0deg); filter: blur(0px); }
+    }
+    @keyframes introTiltIn {
+      0% { opacity: 0; transform: perspective(950px) rotateX(28deg) translate3d(0, 22px, 0) scale(0.95); filter: blur(5px); }
+      100% { opacity: 1; transform: perspective(950px) rotateX(0deg) translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+    }
+    @keyframes introZoomIn {
+      0% { opacity: 0; transform: scale(1.16); filter: brightness(1.5) blur(8px); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1) blur(0px); }
+    }
+    @keyframes introPortalIn {
+      0% { opacity: 0; transform: scale(0.88); filter: blur(10px) brightness(1.3); }
+      65% { opacity: 1; transform: scale(1.03); filter: blur(0px) brightness(1.12); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0px) brightness(1); }
+    }
+
+    /* Sorties en fondu variées */
+    @keyframes introExitLift {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(1.04); filter: blur(6px); }
+    }
+    @keyframes introExitUp {
+      0% { opacity: 1; transform: translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: translate3d(0, -32px, 0); }
+    }
+    @keyframes introExitBlur {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(0.97); filter: blur(10px); }
+    }
+    @keyframes introExitScale {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.92); filter: blur(5px); }
+    }
+    @keyframes introExitLeft {
+      0% { opacity: 1; transform: translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: translate3d(-48px, 0, 0); }
+    }
+    @keyframes introExitDrop {
+      0% { opacity: 1; transform: perspective(950px) rotateX(0deg) translate3d(0, 0, 0); }
+      100% { opacity: 0; transform: perspective(950px) rotateX(-16deg) translate3d(0, 20px, 0); }
+    }
+    @keyframes introExitPortal {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(1.1); filter: blur(8px); }
+    }
+
+    .intro-anim-bloom { animation: introBloomIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-anim-rise { animation: introRiseIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-anim-sweep { animation: introSweepIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .intro-anim-tracking { animation: introTrackingIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-anim-lateral { animation: introLateralIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-anim-tilt { animation: introTiltIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-anim-zoom { animation: introZoomIn 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .intro-anim-portal { animation: introPortalIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .intro-exit-lift { animation: introExitLift 0.44s ease-in forwards; }
+    .intro-exit-up { animation: introExitUp 0.42s ease-in forwards; }
+    .intro-exit-blur { animation: introExitBlur 0.45s ease-in forwards; }
+    .intro-exit-scale { animation: introExitScale 0.42s ease-in forwards; }
+    .intro-exit-left { animation: introExitLeft 0.42s ease-in forwards; }
+    .intro-exit-drop { animation: introExitDrop 0.44s ease-in forwards; }
+    .intro-exit-portal { animation: introExitPortal 0.54s ease-in forwards; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-anim-bloom, .intro-anim-rise, .intro-anim-sweep, .intro-anim-tracking,
+      .intro-anim-lateral, .intro-anim-tilt, .intro-anim-zoom, .intro-anim-portal {
+        animation: none;
+        opacity: 1;
+        transition: opacity 0.35s ease;
+      }
+      .intro-exit-lift, .intro-exit-up, .intro-exit-blur, .intro-exit-scale,
+      .intro-exit-left, .intro-exit-drop, .intro-exit-portal {
+        animation: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2848,6 +3083,19 @@
       Parcours professionnel, compétences techniques, réalisations concrètes et informations personnelles.
     </p>
     <p class="splash-instruction">Cliquer sur la page pour ouvrir mon portfolio</p>
+  </div>
+
+  <!-- TRANSITION CINÉMATIQUE ENTRE PRÉ-ACCUEIL ET ACCUEIL -->
+  <div id="introOverlay" aria-live="polite" aria-hidden="true">
+    <div class="intro-stage" id="introStage">
+      <div class="intro-line" id="introTextLine"></div>
+    </div>
+    <button type="button" class="intro-skip-btn" id="introSkipBtn" aria-label="Passer l'introduction et ouvrir le portfolio">
+      Passer l'intro →
+    </button>
+    <div class="intro-progress-track" aria-hidden="true">
+      <div class="intro-progress-fill" id="introProgressFill"></div>
+    </div>
   </div>
 
   <!-- APPLICATION PLEIN ÉCRAN À ONGLETS COMPLETS -->
@@ -2881,7 +3129,7 @@
               Développeur polyvalent et rigoureux. De la simple variable jusqu'aux systèmes orientés objet, des interfaces responsives multi-écrans jusqu'au pilotage intelligent de l'IA : je construis des applications fiables, accessibles et pensées pour durer.
             </p>
             <div class="hero-actions">
-              <button class="btn-primary" data-goto-tab="competences">Voir les compétences</button>
+              <button class="btn-primary" data-goto-tab="competences">Stack &amp; Responsivité</button>
               <button class="btn-secondary" data-goto-tab="projets">Prévisualiser mes projets</button>
               <button class="btn-secondary" data-goto-tab="cv">Mon CV (PDF)</button>
             </div>
@@ -2994,36 +3242,14 @@
           </div>
         </div>
 
-        <div class="stack-split-grid">
-          <div class="skill-card">
-            <h3>Full-Stack Web</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>Front-end Web (HTML5, CSS3, JS/TS, React)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Back-end &amp; API (Node.js, Express, Python)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Architecture Client / Serveur &amp; BDD</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Interfaces Interactives (Tailwind, Vite, Web Audio)</span><span class="skill-level">Maîtrisé</span></div>
-            </div>
-          </div>
-
-          <div class="skill-card">
-            <h3>Applications Natives</h3>
-            <div class="skill-list">
-              <div class="skill-row"><span>C# (.NET / Applications Desktop &amp; Natives)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Java (Applications Desktop &amp; JVM)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Python (Logiciels, Scripts &amp; Automatisation)</span><span class="skill-level">Maîtrisé</span></div>
-              <div class="skill-row"><span>Rust (Programmation Système &amp; Performance)</span><span class="skill-level">Appréhendé</span></div>
-            </div>
-          </div>
-        </div>
-
         <div class="domains-grid">
           <div class="skill-col">
             <div class="skill-card">
               <h3>Gestion de Projets &amp; Coordination</h3>
               <div class="skill-list">
-                <div class="skill-row"><span>Planification &amp; structuration de projets</span><span class="skill-level">Appréhendé</span></div>
+                <div class="skill-row"><span>Planification &amp; structuration de projets</span><span class="skill-level">Maîtrisé</span></div>
                 <div class="skill-row"><span>Gestion des tâches, priorités &amp; échéances</span><span class="skill-level">Appréhendé</span></div>
-                <div class="skill-row"><span>Suivi d'avancement &amp; coordination des intervenants</span><span class="skill-level">Appréhendé</span></div>
+                <div class="skill-row"><span>Suivi d'avancement &amp; coordination des intervenants</span><span class="skill-level">Maîtrisé</span></div>
                 <div class="skill-row"><span>Méthodologies Agile &amp; Scrum</span><span class="skill-level">Maîtrisé</span></div>
                 <div class="skill-row"><span>Gestion des risques &amp; résolution de problèmes</span><span class="skill-level">Maîtrisé</span></div>
                 <div class="skill-row"><span>Rédaction de cahier des charges</span><span class="skill-level">Appréhendé</span></div>
@@ -4092,13 +4318,6 @@
               this.#getGridColCount(evoGrid)
             ).forEach(addUnit);
           }
-          const splitGrid = section.querySelector(".stack-split-grid");
-          if (splitGrid) {
-            this.#chunkByRow(
-              Array.from(splitGrid.querySelectorAll(".skill-card")),
-              this.#getGridColCount(splitGrid)
-            ).forEach(addUnit);
-          }
           const domainsGrid = section.querySelector(".domains-grid");
           if (domainsGrid) {
             const cols = Array.from(domainsGrid.querySelectorAll(".skill-col"));
@@ -4196,7 +4415,6 @@
 
         [
           [".evolution-grid", ".evo-card"],
-          [".stack-split-grid", ".skill-card"],
           [".domains-grid", ".skill-card"],
           [".manifesto-grid", ".manifesto-card"],
           [".quotes-wall", ".quote-mini"],
@@ -4524,9 +4742,17 @@
         this.masterGain = this.ctx.createGain();
         this.masterGain.gain.value = 1.0;
 
+        this.uiLimiter = this.ctx.createDynamicsCompressor();
+        this.uiLimiter.threshold.value = -2.0;
+        this.uiLimiter.knee.value = 6;
+        this.uiLimiter.ratio.value = 12;
+        this.uiLimiter.attack.value = 0.001;
+        this.uiLimiter.release.value = 0.06;
+
         this.uiBus = this.ctx.createGain();
-        this.uiBus.gain.value = 0.85;
-        this.uiBus.connect(this.masterGain);
+        this.uiBus.gain.value = 1.0;
+        this.uiBus.connect(this.uiLimiter);
+        this.uiLimiter.connect(this.masterGain);
 
         this.masterIn = this.ctx.createGain();
         this.masterIn.gain.value = 0.85;
@@ -4737,9 +4963,16 @@
       getUiBus() {
         if (!this.ctx) return null;
         if (!this.uiBus) {
+          this.uiLimiter = this.ctx.createDynamicsCompressor();
+          this.uiLimiter.threshold.value = -2.0;
+          this.uiLimiter.knee.value = 6;
+          this.uiLimiter.ratio.value = 12;
+          this.uiLimiter.attack.value = 0.001;
+          this.uiLimiter.release.value = 0.06;
           this.uiBus = this.ctx.createGain();
-          this.uiBus.gain.value = 0.85;
-          this.uiBus.connect(this.masterGain);
+          this.uiBus.gain.value = 1.0;
+          this.uiBus.connect(this.uiLimiter);
+          this.uiLimiter.connect(this.masterGain);
         }
         return this.uiBus;
       }
@@ -4757,20 +4990,30 @@
       constructor(engine) {
         this.engine = engine;
         this.lastHoverAt = 0;
+        this.lastHoveredEl = null;
         this.#bindGlobalListeners();
       }
 
       #bindGlobalListeners() {
+        const interactiveSelector = "button, a.open-project-btn, a.btn-primary, a.btn-secondary, .brand, .orbital-sector, .orbital-scroll-icon";
+
         document.addEventListener("pointerenter", (e) => {
           if (e.pointerType && e.pointerType !== "mouse") return;
-          const target = e.target && e.target.closest
-            ? e.target.closest("button, a.open-project-btn, a.btn-primary, a.btn-secondary, .brand, .orbital-sector, .orbital-scroll-icon")
-            : null;
+          const target = e.target && e.target.closest ? e.target.closest(interactiveSelector) : null;
           if (!target || target.disabled) return;
+          if (this.lastHoveredEl === target) return;
           const now = performance.now();
-          if (now - this.lastHoverAt < 55) return;
+          if (now - this.lastHoverAt < 45) return;
+          this.lastHoveredEl = target;
           this.lastHoverAt = now;
           this.play("hover");
+        }, true);
+
+        document.addEventListener("pointerleave", (e) => {
+          const target = e.target && e.target.closest ? e.target.closest(interactiveSelector) : null;
+          if (target && target === this.lastHoveredEl && (!e.relatedTarget || !target.contains(e.relatedTarget))) {
+            this.lastHoveredEl = null;
+          }
         }, true);
 
         document.addEventListener("click", (e) => {
@@ -4834,69 +5077,128 @@
           if (!bus) return;
           const t = ctx.currentTime;
 
+          // Tous les sons des menus, boutons et animations de texte à 100% (sans toucher à la musique)
           if (type === "hover") {
-            this.#tone(ctx, bus, t, "sine", 2150, 1450, 0.022, 0.032);
+            this.#tone(ctx, bus, t, "sine", 2200, 1480, 0.024, 0.22);
             return;
           }
           if (type === "tab") {
-            this.#tone(ctx, bus, t, "triangle", 880, 920, 0.048, 0.095);
-            this.#tone(ctx, bus, t + 0.026, "sine", 1318.51, 1318.51, 0.068, 0.085);
+            this.#tone(ctx, bus, t, "triangle", 880, 920, 0.055, 0.62);
+            this.#tone(ctx, bus, t + 0.024, "sine", 1318.51, 1318.51, 0.075, 0.56);
             return;
           }
           if (type === "menuOpen") {
-            this.#tone(ctx, bus, t, "triangle", 659.25, 680, 0.045, 0.095);
-            this.#tone(ctx, bus, t + 0.032, "sine", 987.77, 1046.5, 0.075, 0.09);
+            this.#tone(ctx, bus, t, "triangle", 659.25, 690, 0.052, 0.64);
+            this.#tone(ctx, bus, t + 0.032, "sine", 987.77, 1046.5, 0.085, 0.60);
             return;
           }
           if (type === "menuClose") {
-            this.#tone(ctx, bus, t, "triangle", 987.77, 940, 0.042, 0.085);
-            this.#tone(ctx, bus, t + 0.028, "sine", 659.25, 620, 0.068, 0.08);
+            this.#tone(ctx, bus, t, "triangle", 987.77, 940, 0.048, 0.58);
+            this.#tone(ctx, bus, t + 0.028, "sine", 659.25, 620, 0.075, 0.54);
             return;
           }
           if (type === "filter") {
-            this.#tone(ctx, bus, t, "sine", 1108.73, 1318.51, 0.052, 0.095);
-            this.#tap(ctx, bus, t, 3600, 0.02, 0.055);
+            this.#tone(ctx, bus, t, "sine", 1108.73, 1318.51, 0.06, 0.62);
+            this.#tap(ctx, bus, t, 3600, 0.024, 0.42);
             return;
           }
           if (type === "dial") {
-            this.#tone(ctx, bus, t, "sine", 1046.5, 740, 0.036, 0.085);
+            this.#tone(ctx, bus, t, "sine", 1046.5, 740, 0.042, 0.58);
             return;
           }
           if (type === "back") {
-            this.#tone(ctx, bus, t, "triangle", 739.99, 554.37, 0.072, 0.095);
+            this.#tone(ctx, bus, t, "triangle", 739.99, 554.37, 0.082, 0.62);
             return;
           }
           if (type === "primary") {
-            this.#tap(ctx, bus, t, 4200, 0.024, 0.07);
-            this.#tone(ctx, bus, t, "triangle", 440, 440, 0.09, 0.085);
-            this.#tone(ctx, bus, t + 0.018, "sine", 659.25, 659.25, 0.1, 0.085);
-            this.#tone(ctx, bus, t + 0.038, "sine", 880, 880, 0.13, 0.095);
+            this.#tap(ctx, bus, t, 4200, 0.026, 0.48);
+            this.#tone(ctx, bus, t, "triangle", 440, 440, 0.095, 0.58);
+            this.#tone(ctx, bus, t + 0.018, "sine", 659.25, 659.25, 0.11, 0.58);
+            this.#tone(ctx, bus, t + 0.038, "sine", 880, 880, 0.14, 0.68);
             return;
           }
           if (type === "secondary") {
-            this.#tap(ctx, bus, t, 3200, 0.02, 0.06);
-            this.#tone(ctx, bus, t, "triangle", 660, 920, 0.052, 0.09);
+            this.#tap(ctx, bus, t, 3200, 0.022, 0.42);
+            this.#tone(ctx, bus, t, "triangle", 660, 920, 0.058, 0.60);
             return;
           }
           if (type === "enter") {
             [369.99, 554.37, 739.99, 880].forEach((freq, idx) => {
-              this.#tone(ctx, bus, t + idx * 0.042, "sine", freq, freq, 0.24, 0.09);
+              this.#tone(ctx, bus, t + idx * 0.042, "sine", freq, freq, 0.24, 0.62);
             });
             return;
           }
           if (type === "quit") {
             [880, 659.25, 440].forEach((freq, idx) => {
-              this.#tone(ctx, bus, t + idx * 0.038, "triangle", freq, freq * 0.96, 0.1, 0.095);
+              this.#tone(ctx, bus, t + idx * 0.038, "triangle", freq, freq * 0.96, 0.11, 0.64);
             });
             return;
           }
           if (type === "toggleOn") {
-            this.#tone(ctx, bus, t, "sine", 659.25, 659.25, 0.05, 0.09);
-            this.#tone(ctx, bus, t + 0.035, "sine", 987.77, 987.77, 0.09, 0.1);
+            this.#tone(ctx, bus, t, "sine", 659.25, 659.25, 0.055, 0.60);
+            this.#tone(ctx, bus, t + 0.035, "sine", 987.77, 987.77, 0.095, 0.68);
             return;
           }
           if (type === "toggleOff") {
-            this.#tone(ctx, bus, t, "sine", 659.25, 440, 0.07, 0.09);
+            this.#tone(ctx, bus, t, "sine", 659.25, 440, 0.075, 0.60);
+            return;
+          }
+
+          // Sons dédiés aux animations de texte d'introduction (100%)
+          if (type === "introBonjour") {
+            this.#sweepNoise(ctx, bus, t, 320, 2600, 0.34, 0.34);
+            [587.33, 739.99, 880, 1108.73, 1318.51].forEach((freq, idx) => {
+              this.#tone(ctx, bus, t + idx * 0.05, idx % 2 === 0 ? "sine" : "triangle", freq, freq * 1.004, 0.42, 0.56);
+            });
+            return;
+          }
+          if (type === "introRise") {
+            this.#tone(ctx, bus, t, "sine", 392, 783.99, 0.22, 0.58);
+            this.#tone(ctx, bus, t + 0.08, "triangle", 1174.66, 1318.51, 0.24, 0.54);
+            return;
+          }
+          if (type === "introSweep") {
+            this.#sweepNoise(ctx, bus, t, 450, 4200, 0.28, 0.48);
+            this.#tone(ctx, bus, t + 0.06, "sine", 987.77, 987.77, 0.22, 0.56);
+            this.#tone(ctx, bus, t + 0.12, "sine", 1479.98, 1479.98, 0.22, 0.50);
+            return;
+          }
+          if (type === "introFocus") {
+            this.#tone(ctx, bus, t, "sine", 130, 58, 0.18, 0.62);
+            this.#tone(ctx, bus, t + 0.02, "triangle", 440, 554.37, 0.20, 0.54);
+            this.#tone(ctx, bus, t + 0.08, "sine", 880, 880, 0.24, 0.54);
+            return;
+          }
+          if (type === "introLateral") {
+            this.#tap(ctx, bus, t, 3600, 0.032, 0.44);
+            this.#tone(ctx, bus, t, "triangle", 739.99, 739.99, 0.14, 0.58);
+            this.#tone(ctx, bus, t + 0.06, "sine", 1108.73, 1108.73, 0.22, 0.58);
+            return;
+          }
+          if (type === "introTilt") {
+            [329.63, 493.88, 659.25].forEach((freq, idx) => {
+              this.#tone(ctx, bus, t + idx * 0.03, "triangle", freq * 0.96, freq, 0.28, 0.48);
+            });
+            this.#tone(ctx, bus, t + 0.11, "sine", 1661.22, 1661.22, 0.22, 0.46);
+            return;
+          }
+          if (type === "introZoom") {
+            this.#tap(ctx, bus, t, 4600, 0.03, 0.52);
+            this.#tone(ctx, bus, t, "sawtooth", 554.37, 554.37, 0.14, 0.34);
+            this.#tone(ctx, bus, t + 0.03, "sine", 880, 1108.73, 0.22, 0.60);
+            return;
+          }
+          if (type === "introOpen") {
+            this.#tone(ctx, bus, t, "sine", 140, 42, 0.38, 0.72);
+            this.#sweepNoise(ctx, bus, t, 300, 5200, 0.36, 0.42);
+            [587.33, 739.99, 880, 1174.66, 1479.98].forEach((freq, idx) => {
+              this.#tone(ctx, bus, t + idx * 0.055, "sine", freq, freq, 0.38, 0.62);
+            });
+            return;
+          }
+          if (type === "introFadeOut") {
+            this.#sweepNoise(ctx, bus, t, 2400, 320, 0.24, 0.22);
+            this.#tone(ctx, bus, t, "sine", 659.25, 440, 0.2, 0.24);
           }
         } catch {}
       }
@@ -4910,7 +5212,7 @@
           osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), start + dur);
         }
         g.gain.setValueAtTime(0.0008, start);
-        g.gain.linearRampToValueAtTime(vol, start + 0.005);
+        g.gain.linearRampToValueAtTime(vol, start + 0.006);
         g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
         osc.connect(g);
         g.connect(bus);
@@ -4934,6 +5236,26 @@
         g.connect(bus);
         src.start(start);
         src.stop(start + dur + 0.01);
+      }
+
+      #sweepNoise(ctx, bus, start, fStart, fEnd, dur, vol) {
+        if (!this.engine.noiseBuffer) return;
+        const src = ctx.createBufferSource();
+        src.buffer = this.engine.noiseBuffer;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.Q.value = 2.2;
+        bp.frequency.setValueAtTime(fStart, start);
+        bp.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd), start + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0008, start);
+        g.gain.linearRampToValueAtTime(vol, start + dur * 0.3);
+        g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(bus);
+        src.start(start);
+        src.stop(start + dur + 0.02);
       }
     }
 
@@ -6723,9 +7045,8 @@
           "",
           "PROGRESSION & COMPETENCES TECHNIQUES",
           "- Fondamentaux : Variables (var/let/const), Algorithmique, Procedural -> POO",
-          "- Full-Stack   : HTML5, CSS3, JS/TS, React, Node.js, Express, Python",
-          "- Natif        : C#, Java, Python (Maitrise) | Rust (Apprehende)",
-          "- Donnees      : Modelisation SQL, MySQL, NoSQL, SQL Server, Integrite",
+          "- Web & UI     : HTML5, CSS3 Mobile-First, Flexbox/Grid, JavaScript, React",
+          "- Donnees      : Modelisation SQL, PostgreSQL, MySQL, Redis, Integrite",
           "- Securite     : Validation entrees, Anti-XSS/SQLi/CSRF, Hachage & Secrets",
           "- Qualite & IA : Clean Code, Refactoring continu, Selection & pilotage Multi-IA",
           "",
@@ -7120,6 +7441,253 @@
 
     /**
      * ============================================================================
+     * 7B. SÉQUENCE D'INTRODUCTION GUIDÉE POUR RECRUTEURS (ENTRE PRÉ-ACCUEIL ET ACCUEIL)
+     * ============================================================================
+     */
+    class IntroSequenceManager {
+      static STEPS = [
+        {
+          text: "Bonjour.",
+          isHero: true,
+          isGold: true,
+          animIn: "intro-anim-bloom",
+          animOut: "intro-exit-lift",
+          soundIn: "introBonjour",
+          holdMs: 1750
+        },
+        {
+          text: "Bienvenue, ravi de vous accueillir ici.",
+          isHero: false,
+          isGold: false,
+          animIn: "intro-anim-rise",
+          animOut: "intro-exit-up",
+          soundIn: "introRise",
+          holdMs: 2150
+        },
+        {
+          text: "Vous recherchez un profil fiable et engagé.",
+          isHero: false,
+          isGold: false,
+          animIn: "intro-anim-sweep",
+          animOut: "intro-exit-blur",
+          soundIn: "introSweep",
+          holdMs: 2300
+        },
+        {
+          text: "Hier, j'ai affiné chaque détail de cette interface.",
+          isHero: false,
+          isGold: true,
+          animIn: "intro-anim-tracking",
+          animOut: "intro-exit-scale",
+          soundIn: "introFocus",
+          holdMs: 2450
+        },
+        {
+          text: "Cette semaine, j'ai consolidé la POO et mes projets.",
+          isHero: false,
+          isGold: true,
+          animIn: "intro-anim-lateral",
+          animOut: "intro-exit-left",
+          soundIn: "introLateral",
+          holdMs: 2550
+        },
+        {
+          text: "Je vous guide : vision, stack, projets et CV.",
+          isHero: false,
+          isGold: false,
+          animIn: "intro-anim-tilt",
+          animOut: "intro-exit-drop",
+          soundIn: "introTilt",
+          holdMs: 2500
+        },
+        {
+          text: "Testez chaque preuve concrète à votre rythme.",
+          isHero: false,
+          isGold: false,
+          animIn: "intro-anim-zoom",
+          animOut: "intro-exit-blur",
+          soundIn: "introZoom",
+          holdMs: 2350
+        },
+        {
+          text: "Ouvrons le portfolio.",
+          isHero: true,
+          isGold: true,
+          animIn: "intro-anim-portal",
+          animOut: "intro-exit-portal",
+          soundIn: "introOpen",
+          holdMs: 1950
+        }
+      ];
+
+      constructor({ overlayEl, stageEl, lineEl, progressEl, skipBtnEl, uiSounds }) {
+        this.overlayEl = overlayEl;
+        this.stageEl = stageEl;
+        this.lineEl = lineEl;
+        this.progressEl = progressEl;
+        this.skipBtnEl = skipBtnEl;
+        this.uiSounds = uiSounds;
+
+        this.runToken = 0;
+        this.isRunning = false;
+        this.activeFinishResolve = null;
+        this.timers = [];
+
+        this.#bindEvents();
+      }
+
+      #bindEvents() {
+        window.addEventListener("resize", () => {
+          if (this.isRunning) this.#fitSingleLine();
+        });
+
+        if (this.skipBtnEl) {
+          this.skipBtnEl.addEventListener("click", () => {
+            if (this.isRunning) this.finishImmediately();
+          });
+        }
+
+        window.addEventListener("keydown", (e) => {
+          if (this.isRunning && e.key === "Escape") {
+            e.preventDefault();
+            this.finishImmediately();
+          }
+        });
+      }
+
+      #clearTimers() {
+        while (this.timers.length > 0) {
+          clearTimeout(this.timers.pop());
+        }
+      }
+
+      #wait(ms, token) {
+        return new Promise((resolve) => {
+          const id = setTimeout(() => {
+            resolve(token === this.runToken && this.isRunning);
+          }, ms);
+          this.timers.push(id);
+        });
+      }
+
+      #fitSingleLine() {
+        if (!this.lineEl || !this.stageEl) return;
+        this.lineEl.style.fontSize = "";
+        const availW = Math.max(220, this.stageEl.clientWidth * 0.94);
+        const scrollW = this.lineEl.scrollWidth;
+        if (scrollW > availW) {
+          const computedPx = parseFloat(window.getComputedStyle(this.lineEl).fontSize) || 32;
+          const fittedPx = Math.max(13, Math.floor(computedPx * (availW / scrollW) * 0.98));
+          this.lineEl.style.fontSize = `${fittedPx}px`;
+        }
+      }
+
+      async play() {
+        this.cancel();
+        this.runToken += 1;
+        const token = this.runToken;
+        this.isRunning = true;
+
+        this.overlayEl.classList.remove("fading-out");
+        this.overlayEl.classList.add("visible");
+        this.overlayEl.setAttribute("aria-hidden", "false");
+        if (this.progressEl) this.progressEl.style.width = "0%";
+
+        const steps = IntroSequenceManager.STEPS;
+        const completionPromise = new Promise((resolve) => {
+          this.activeFinishResolve = resolve;
+        });
+
+        (async () => {
+          for (let i = 0; i < steps.length; i++) {
+            if (token !== this.runToken || !this.isRunning) return;
+            const step = steps[i];
+
+            this.lineEl.className = "intro-line";
+            if (step.isHero) this.lineEl.classList.add("is-hero");
+            else if (step.isGold) this.lineEl.classList.add("is-gold");
+
+            this.lineEl.textContent = step.text;
+            this.#fitSingleLine();
+            void this.lineEl.offsetWidth;
+
+            this.lineEl.classList.add(step.animIn);
+            if (this.progressEl) {
+              this.progressEl.style.width = `${Math.round(((i + 1) / steps.length) * 100)}%`;
+            }
+
+            if (this.uiSounds && step.soundIn) {
+              this.uiSounds.play(step.soundIn);
+            }
+
+            const okHold = await this.#wait(step.holdMs, token);
+            if (!okHold) return;
+
+            this.lineEl.classList.remove(step.animIn);
+            this.lineEl.classList.add(step.animOut);
+            if (i < steps.length - 1 && this.uiSounds) {
+              this.uiSounds.play("introFadeOut");
+            }
+
+            const exitWait = i === steps.length - 1 ? 540 : 450;
+            const okExit = await this.#wait(exitWait, token);
+            if (!okExit) return;
+
+            if (i < steps.length - 1) {
+              const okGap = await this.#wait(120, token);
+              if (!okGap) return;
+            }
+          }
+
+          if (token === this.runToken && this.isRunning) {
+            this.#closeAndResolve();
+          }
+        })();
+
+        return completionPromise;
+      }
+
+      finishImmediately() {
+        if (!this.isRunning) return;
+        this.#closeAndResolve();
+      }
+
+      #closeAndResolve() {
+        this.runToken += 1;
+        this.isRunning = false;
+        this.#clearTimers();
+        this.overlayEl.classList.add("fading-out");
+        this.overlayEl.classList.remove("visible");
+        this.overlayEl.setAttribute("aria-hidden", "true");
+        if (this.activeFinishResolve) {
+          const resolve = this.activeFinishResolve;
+          this.activeFinishResolve = null;
+          resolve(true);
+        }
+      }
+
+      cancel() {
+        this.runToken += 1;
+        this.isRunning = false;
+        this.#clearTimers();
+        this.overlayEl.classList.remove("visible", "fading-out");
+        this.overlayEl.setAttribute("aria-hidden", "true");
+        if (this.lineEl) {
+          this.lineEl.className = "intro-line";
+          this.lineEl.textContent = "";
+          this.lineEl.style.fontSize = "";
+        }
+        if (this.progressEl) this.progressEl.style.width = "0%";
+        if (this.activeFinishResolve) {
+          const resolve = this.activeFinishResolve;
+          this.activeFinishResolve = null;
+          resolve(false);
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
      * 8. CONTRÔLEUR PRINCIPAL DE L'APPLICATION PORTFOLIO
      * ============================================================================
      */
@@ -7131,6 +7699,14 @@
         this.uiSounds = new UiSoundManager(this.engine);
         this.sequencer = new EdmSequencer(this.engine, this.palette, (state) => this.#updateAudioHUD(state));
         this.visualizer = new AudioVisualizer(document.getElementById("viz"), this.engine, this.sequencer);
+        this.introManager = new IntroSequenceManager({
+          overlayEl: document.getElementById("introOverlay"),
+          stageEl: document.getElementById("introStage"),
+          lineEl: document.getElementById("introTextLine"),
+          progressEl: document.getElementById("introProgressFill"),
+          skipBtnEl: document.getElementById("introSkipBtn"),
+          uiSounds: this.uiSounds
+        });
         this.audioSuspendedByGame = false;
         this.cardPreviewManager = new LiveProjectCardManager({
           engine: this.engine,
@@ -7545,6 +8121,8 @@
       }
 
       async enterPortfolio() {
+        if (this.introManager.isRunning) return;
+
         try {
           await this.engine.resume();
           this.sequencer.start();
@@ -7554,13 +8132,19 @@
           this.#syncAudioBtnUI(true);
         }
 
-        this.tabs.switchTo("accueil");
         document.getElementById("splashScreen").classList.add("hidden");
+        document.getElementById("portfolioApp").classList.remove("visible");
+
+        const completed = await this.introManager.play();
+        if (!completed) return;
+
+        this.tabs.switchTo("accueil");
         document.getElementById("portfolioApp").classList.add("visible");
         this.globalScroll.scheduleRefresh();
       }
 
       async quitPortfolio() {
+        this.introManager.cancel();
         this.uiSounds.play("quit");
         await new Promise((r) => setTimeout(r, 130));
         this.cardPreviewManager.closeAll();
